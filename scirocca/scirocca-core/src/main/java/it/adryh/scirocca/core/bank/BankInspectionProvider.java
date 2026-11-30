@@ -10,15 +10,12 @@ import it.adryh.scirocca.api.interaction.InspectionTarget;
 import it.adryh.scirocca.api.interaction.InteractionService;
 import it.adryh.scirocca.api.interaction.MenuContext;
 import it.adryh.scirocca.core.text.Messages;
-import java.util.List;
 import java.util.OptionalLong;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** Aggiunge "Paga" sui giocatori e trasforma il blocco configurato in uno sportello bancario. */
+/** Aggiunge "Paga" sui giocatori. Gli sportelli sono gestiti da {@link AtmModule}. */
 final class BankInspectionProvider implements InspectionProvider {
 
     private static final int MAX_QUICK_AMOUNTS = InspectionCard.MAX_ACTIONS - 1;
@@ -42,12 +39,6 @@ final class BankInspectionProvider implements InspectionProvider {
                 && entity instanceof Player recipient
                 && !recipient.equals(viewer)) {
             card.action(messages.get("menu-pay"), menu -> showAmounts(menu, recipient));
-        } else if (target instanceof InspectionTarget.OfBlock(var block)
-                && block.getType() == terminalMaterial()) {
-            card.title(messages.get("terminal-title"))
-                    .line(messages.get("terminal-subtitle"))
-                    .action(messages.get("menu-balance"), this::showBalance)
-                    .action(messages.get("menu-history"), this::showHistory);
         }
     }
 
@@ -91,30 +82,6 @@ final class BankInspectionProvider implements InspectionProvider {
                 .build());
     }
 
-    private void showBalance(MenuContext menu) {
-        menu.show(loading());
-        actions.balance(menu.viewer(), account -> menu.show(InspectionCard.builder()
-                .title(messages.get("terminal-title"))
-                .line(messages.get("terminal-balance",
-                        Placeholder.unparsed("balance", Money.format(account.balanceCents()))))
-                .action(messages.get("menu-back"), this::reopen)
-                .build()));
-    }
-
-    private void showHistory(MenuContext menu) {
-        menu.show(loading());
-        actions.history(menu.viewer(), lines -> {
-            List<Component> content = lines.isEmpty() ? List.of(messages.get("bank-history-empty")) : lines;
-            InspectionCard.Builder card = InspectionCard.builder().title(messages.get("terminal-title"));
-            content.forEach(card::line);
-            menu.show(card.action(messages.get("menu-back"), this::reopen).build());
-        });
-    }
-
-    private InspectionCard loading() {
-        return InspectionCard.builder().title(messages.get("loading")).build();
-    }
-
     private void reopen(MenuContext menu) {
         Player viewer = menu.viewer();
         InspectionTarget target = menu.target();
@@ -127,11 +94,5 @@ final class BankInspectionProvider implements InspectionProvider {
         return other.isOnline()
                 && other.getWorld().equals(viewer.getWorld())
                 && other.getLocation().distanceSquared(viewer.getLocation()) <= range * range;
-    }
-
-    private Material terminalMaterial() {
-        Material material = Material.matchMaterial(
-                plugin.getConfig().getString("bank.terminal-block", "LODESTONE"));
-        return material == null ? Material.LODESTONE : material;
     }
 }

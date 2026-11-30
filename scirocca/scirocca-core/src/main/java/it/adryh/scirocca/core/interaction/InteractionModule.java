@@ -114,6 +114,11 @@ public final class InteractionModule implements SciroccaModule, Listener {
             }
             return;
         }
+        if (!event.isCancelled() && event.getHand() == EquipmentSlot.HAND
+                && service.clickThrough(player, clicked)) {
+            event.setCancelled(true);
+            return;
+        }
         // Se un altro plugin (protezioni, NPC) ha già annullato l'evento, lo rispettiamo.
         if (event.isCancelled() || event.getHand() != EquipmentSlot.HAND || !isInspectGesture(player)) {
             return;
@@ -137,8 +142,14 @@ public final class InteractionModule implements SciroccaModule, Listener {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK
                 || event.getHand() != EquipmentSlot.HAND
                 || block == null
-                || event.useInteractedBlock() == Event.Result.DENY
-                || !isInspectGesture(event.getPlayer())) {
+                || event.useInteractedBlock() == Event.Result.DENY) {
+            return;
+        }
+        if (service.clickThrough(event.getPlayer(), block)) {
+            event.setCancelled(true);
+            return;
+        }
+        if (!isInspectGesture(event.getPlayer())) {
             return;
         }
         if (offCooldown(event.getPlayer())

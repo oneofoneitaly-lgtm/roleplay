@@ -14,13 +14,23 @@ database:
 modules:
   interaction: true
   bank: true
+  # Carta bancaria e sportelli ATM
+  atm: true
+  lavori: true
+  polizia: true
+  soccorso: true
+  gang: true
+  # Scoreboard e tablist
+  hud: true
+  # Invio della resource pack (impostazioni in citta.yml)
+  pack: true
   # Moduli esterni (si possono spegnere da qui senza togliere il jar)
   market: true
 
 bank:
   starting-balance: "250.00"
   max-transfer: "100000.00"
-  # Il blocco che diventa sportello bancario (accovacciato + click destro a mano vuota)
+  # Blocco che funziona da sportello oltre agli ATM (serve la carta in mano)
   terminal-block: LODESTONE
   # Massimo 5 importi rapidi
   quick-amounts: ["10", "50", "100", "500"]
@@ -31,5 +41,6 @@ interaction:
   max-target-distance: 6.0
 
 branding:
-  # Attivare solo dopo aver distribuito il resource pack della cartella resource-pack/
+  # Con pack.invio-automatico in citta.yml le icone sono gia' attive.
+  # Metti true qui solo se distribuisci la resource pack in un altro modo.
   resource-pack-icons: false

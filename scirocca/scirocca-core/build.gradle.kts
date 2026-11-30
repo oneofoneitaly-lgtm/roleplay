@@ -19,7 +19,17 @@ dependencies {
     testRuntimeOnly(libs.junit.launcher)
 }
 
+// La resource pack viaggia dentro il jar: il server la distribuisce ai giocatori.
+val resourcePack by tasks.registering(Zip::class) {
+    from(rootProject.file("resource-pack"))
+    archiveFileName.set("scirocca-pack.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("pack"))
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
+}
+
 tasks.processResources {
+    from(resourcePack)
     // HikariCP e il driver MariaDB vengono scaricati dal server tramite "libraries" in plugin.yml.
     val values = mapOf(
         "version" to project.version.toString(),

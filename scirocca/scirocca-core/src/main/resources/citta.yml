@@ -1,0 +1,130 @@
+# Impostazioni della citta': carta, ATM, lavori, gang, armi, HUD e resource pack.
+# Dopo una modifica riavvia il server.
+
+carta:
+  # true: ogni cittadino ottiene la carta con /carta richiedi. false: serve un bancario.
+  autoservizio: true
+  # La prima carta e' gratis, le successive costano
+  costo-sostituzione: "25"
+
+atm:
+  # Quanto resta aperto lo sportello dopo aver mostrato la carta
+  sessione-secondi: 60
+
+stipendi:
+  intervallo-minuti: 15
+
+# icona: ruolo_<id> e' quella predefinita (cittadino, polizia, medico, bancario, meccanico,
+# tassista, giornalista, sindaco). Un lavoro nuovo senza icona mostra la sigla.
+# I lavori "polizia", "medico", "bancario" e "sindaco" hanno poteri speciali: non cambiare questi nomi.
+# stipendio: pagato solo a chi e' in servizio (il cittadino lo riceve sempre).
+lavori:
+  cittadino:
+    nome: "Cittadino"
+    colore: "#F2E3C6"
+    sigla: ""
+    stipendio: "20"
+  polizia:
+    nome: "Polizia"
+    colore: "#4D8DFF"
+    sigla: "POL"
+    stipendio: "120"
+    dotazione: [manette]
+    chiamate: true
+    nomina-sindaco: true
+  medico:
+    nome: "Medico"
+    colore: "#FF3B5C"
+    sigla: "MED"
+    stipendio: "120"
+    dotazione: [medkit]
+    chiamate: true
+    nomina-sindaco: true
+  bancario:
+    nome: "Bancario"
+    colore: "#2EE6C5"
+    sigla: "BAN"
+    stipendio: "100"
+    nomina-sindaco: true
+  meccanico:
+    nome: "Meccanico"
+    colore: "#FFB547"
+    sigla: "MEC"
+    stipendio: "80"
+    chiamate: true
+    nomina-sindaco: true
+  tassista:
+    nome: "Tassista"
+    colore: "#FFE14D"
+    sigla: "TAXI"
+    stipendio: "70"
+    chiamate: true
+    nomina-sindaco: true
+  giornalista:
+    nome: "Giornalista"
+    colore: "#C58CFF"
+    sigla: "STAMPA"
+    stipendio: "70"
+    nomina-sindaco: true
+  sindaco:
+    nome: "Sindaco"
+    colore: "#FF6B4A"
+    sigla: "SINDACO"
+    stipendio: "200"
+
+polizia:
+  multa-massima: "5000"
+  multe-rapide: ["50", "150", "500"]
+  arresto-massimo-minuti: 30
+  # Le manette si aprono da sole dopo questo tempo
+  manette-massimo-minuti: 10
+  # Distanza massima dalla prigione per chi e' detenuto
+  raggio-prigione: 8
+
+soccorso:
+  secondi-a-terra: 90
+  # true: senza medici in servizio si muore normalmente
+  solo-con-medici-in-servizio: true
+  vita-dopo-rianimazione: 6
+  cura: 8
+  attesa-cura-secondi: 30
+
+gang:
+  costo: "1000"
+  membri-massimi: 12
+  fuoco-amico: false
+
+# Armi di WeaponMechanics. "arma" e' il titolo scritto in cima al file di configurazione dell'arma.
+# Con le liste vuote non c'e' niente da configurare: le tue armi compaiono da sole.
+armi:
+  comando: "wm give %giocatore% %arma% 1"
+  attesa-polizia-secondi: 300
+  # Lista vuota ([]) = TUTTE le armi trovate in plugins/WeaponMechanics/weapons.
+  # Per sceglierle a mano sostituisci [] con voci come queste (arma = titolo nel file dell'arma):
+  #   polizia:
+  #     - arma: AK_47
+  #       nome: "AK-47"
+  #       prezzo: "0"
+  polizia: []
+  mercato-nero: []
+  # Prezzo al mercato nero delle armi rilevate in automatico (la polizia non paga).
+  prezzo-predefinito: "1500"
+
+hud:
+  scoreboard: true
+  tab: true
+  # Icona del ruolo sopra la testa e in chat
+  nametag: true
+  chat: true
+  aggiorna-secondi: 2
+
+pack:
+  # Il server ospita la resource pack e la manda a chi entra
+  invio-automatico: true
+  # 127.0.0.1 funziona solo sul tuo PC. Per gli amici: il tuo IP pubblico o dominio,
+  # con la porta qui sotto aperta sul router.
+  indirizzo: "127.0.0.1"
+  porta: 8163
+  # true: chi rifiuta la pack viene disconnesso
+  obbligatoria: false
+  icone: true

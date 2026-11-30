@@ -1,6 +1,7 @@
 package it.adryh.scirocca.api.text;
 
 import java.util.Map;
+import java.util.Optional;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
@@ -24,15 +25,29 @@ public final class Theme {
     private static final Key ICON_FONT = Key.key("scirocca", "icons");
 
     /** Caratteri dell'area privata Unicode definiti in resource-pack/assets/scirocca/font/icons.json. */
-    private static final Map<String, String> ICONS = Map.of(
-            "logo", "",
-            "bank", "",
-            "person", "",
-            "market", "");
+    private static final Map<String, String> ICONS = Map.ofEntries(
+            Map.entry("logo", "\uE001"),
+            Map.entry("bank", "\uE002"),
+            Map.entry("person", "\uE003"),
+            Map.entry("market", "\uE004"),
+            Map.entry("police", "\uE005"),
+            Map.entry("medic", "\uE006"),
+            Map.entry("gang", "\uE007"),
+            Map.entry("job", "\uE008"),
+            Map.entry("ruolo_cittadino", "\uE010"),
+            Map.entry("ruolo_polizia", "\uE011"),
+            Map.entry("ruolo_medico", "\uE012"),
+            Map.entry("ruolo_bancario", "\uE013"),
+            Map.entry("ruolo_meccanico", "\uE014"),
+            Map.entry("ruolo_tassista", "\uE015"),
+            Map.entry("ruolo_giornalista", "\uE016"),
+            Map.entry("ruolo_sindaco", "\uE017"));
 
     private final TagResolver resolver;
+    private final boolean iconsEnabled;
 
     public Theme(boolean iconsEnabled) {
+        this.iconsEnabled = iconsEnabled;
         this.resolver = TagResolver.builder()
                 .resolver(TagResolver.resolver("accent", Tag.styling(CORAL)))
                 .resolver(TagResolver.resolver("warm", Tag.styling(AMBER)))
@@ -42,16 +57,23 @@ public final class Theme {
                 .resolver(TagResolver.resolver("err", Tag.styling(ALERT)))
                 .resolver(TagResolver.resolver("icon", (arguments, context) -> {
                     String name = arguments.popOr("Nome icona mancante").value();
-                    String glyph = ICONS.get(name);
-                    if (!iconsEnabled || glyph == null) {
-                        // Senza resource pack il carattere apparirebbe come un quadrato vuoto.
-                        return Tag.selfClosingInserting(Component.empty());
-                    }
-                    return Tag.selfClosingInserting(Component.text(glyph + " ")
-                            .font(ICON_FONT)
-                            .color(TextColor.color(0xFFFFFF)));
+                    return Tag.selfClosingInserting(icon(name).orElse(Component.empty()));
                 }))
                 .build();
+    }
+
+    /**
+     * L'icona seguita da uno spazio. Vuoto se il nome è sconosciuto o le icone sono spente:
+     * senza resource pack il carattere apparirebbe come un quadrato.
+     */
+    public Optional<Component> icon(String name) {
+        String glyph = ICONS.get(name);
+        if (!iconsEnabled || glyph == null) {
+            return Optional.empty();
+        }
+        return Optional.of(Component.text(glyph + " ")
+                .font(ICON_FONT)
+                .color(TextColor.color(0xFFFFFF)));
     }
 
     /**

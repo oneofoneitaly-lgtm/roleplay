@@ -69,21 +69,11 @@ colori o comandi cliccabili nei messaggi di sistema.
 
 ## Resource pack
 
-`resource-pack/` contiene un font `scirocca:icons` con quattro glifi originali 16×16:
+`resource-pack/` contiene il font `scirocca:icons` (icone 9×9 dell'interfaccia e targhette dei
+ruoli), gli oggetti `carta`, `documento`, `manette`, `medkit` e il modello 3D dell'ATM.
+I codici dei glifi sono in `Theme.java`: `U+E001`–`U+E008` interfaccia, `U+E010`–`U+E017` ruoli.
 
-| Glifo | Codice | Tag |
-|---|---|---|
-| logo | `U+E001` | `<icon:logo>` |
-| banca | `U+E002` | `<icon:bank>` |
-| persona | `U+E003` | `<icon:person>` |
-| mercato | `U+E004` | `<icon:market>` |
-
-Per attivarlo:
-1. Prendi `Scirocca-ResourcePack-<versione>.zip` da una release (o comprimi `pack.mcmeta` e `assets/`).
-2. In `server.properties` imposta `resource-pack=<link diretto allo zip>`,
-   `resource-pack-sha1=<risultato di sha1sum>` e `require-resource-pack=true`.
-   Il link deve essere scaricabile senza accesso: i file di un repository privato non lo sono.
-3. Nel Core metti `branding.resource-pack-icons: true` e riavvia.
+Il server lo distribuisce da solo: vedi [La città](06-citta.md#resource-pack-automatica).
 
 Il pack dichiara il formato **75** (Minecraft 1.21.11). Il testo usa il font di gioco:
 un carattere tipografico personalizzato è un passo successivo della roadmap.

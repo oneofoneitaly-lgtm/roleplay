@@ -112,6 +112,30 @@ public final class InteractionServiceImpl implements InteractionService {
         }
     }
 
+    /**
+     * Un ingombro (es. un ATM) può stare davanti ai pulsanti: se lo spettatore ne sta puntando uno,
+     * il click sul bersaglio del menu vale come click sul pulsante.
+     */
+    boolean clickThrough(Player viewer, Object clicked) {
+        HologramMenu menu = sessions.get(viewer.getUniqueId());
+        if (menu == null || menu.hoveredHitbox() == null || !isTargetOf(menu.target(), clicked)) {
+            return false;
+        }
+        Entity hitbox = Bukkit.getEntity(menu.hoveredHitbox());
+        if (hitbox == null) {
+            return false;
+        }
+        click(viewer, hitbox);
+        return true;
+    }
+
+    private static boolean isTargetOf(InspectionTarget target, Object clicked) {
+        if (target instanceof InspectionTarget.OfEntity(var entity)) {
+            return entity.equals(clicked);
+        }
+        return ((InspectionTarget.OfBlock) target).block().equals(clicked);
+    }
+
     void tick(int elapsed) {
         if (sessions.isEmpty()) {
             return;

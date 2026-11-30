@@ -279,6 +279,11 @@ final class HologramMenu implements MenuContext {
         return null;
     }
 
+    /** @return il pulsante che lo spettatore sta puntando, oppure {@code null} */
+    UUID hoveredHitbox() {
+        return hovered == null ? null : hovered.hitbox().getUniqueId();
+    }
+
     /** Chiamato solo dal service, che ha già rimosso la sessione. */
     void destroy() {
         open = false;

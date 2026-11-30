@@ -4,5 +4,9 @@ public enum TransactionType {
     OPENING,
     PAYMENT,
     MARKET_SALE,
-    ADMIN
+    ADMIN,
+    SALARY,
+    FINE,
+    FEE,
+    GANG
 }

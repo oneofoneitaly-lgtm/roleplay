@@ -41,8 +41,9 @@ public final class BankServiceImpl implements BankService {
 
     @Override
     public CompletableFuture<Account> openAccount(AccountId id, String name) {
-        long startingBalance = Money.parse(plugin.getConfig().getString("bank.starting-balance", "250.00"))
-                .orElse(0);
+        // Il bonus di apertura spetta solo alle persone, non alle casse (gang, enti).
+        long startingBalance = id.playerUuid().isEmpty() ? 0
+                : Money.parse(plugin.getConfig().getString("bank.starting-balance", "250.00")).orElse(0);
         return database.transaction(
                 connection -> repository.openAccount(connection, id, name, startingBalance));
     }

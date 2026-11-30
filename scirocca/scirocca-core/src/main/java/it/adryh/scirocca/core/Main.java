@@ -5,14 +5,29 @@ import it.adryh.scirocca.api.bank.BankService;
 import it.adryh.scirocca.api.interaction.InteractionService;
 import it.adryh.scirocca.api.module.ModuleRegistry;
 import it.adryh.scirocca.api.text.Theme;
+import it.adryh.scirocca.core.bank.AtmModule;
 import it.adryh.scirocca.core.bank.BankModule;
 import it.adryh.scirocca.core.bank.BankServiceImpl;
 import it.adryh.scirocca.core.bank.JdbcBankRepository;
+import it.adryh.scirocca.core.city.City;
+import it.adryh.scirocca.core.city.CityRepository;
+import it.adryh.scirocca.core.city.CitySettings;
+import it.adryh.scirocca.core.city.Items;
+import it.adryh.scirocca.core.city.Places;
 import it.adryh.scirocca.core.db.Database;
 import it.adryh.scirocca.core.db.DatabaseSettings;
+import it.adryh.scirocca.core.gang.GangModule;
+import it.adryh.scirocca.core.gang.GangService;
+import it.adryh.scirocca.core.hud.HudModule;
 import it.adryh.scirocca.core.interaction.InteractionModule;
 import it.adryh.scirocca.core.interaction.InteractionServiceImpl;
+import it.adryh.scirocca.core.jobs.JobService;
+import it.adryh.scirocca.core.jobs.JobsModule;
+import it.adryh.scirocca.core.jobs.Restraints;
+import it.adryh.scirocca.core.medic.MedicModule;
 import it.adryh.scirocca.core.module.ModuleManager;
+import it.adryh.scirocca.core.pack.PackModule;
+import it.adryh.scirocca.core.police.PoliceModule;
 import it.adryh.scirocca.core.text.Messages;
 import java.util.concurrent.Executor;
 import java.util.logging.Level;
@@ -52,7 +67,11 @@ public final class Main extends JavaPlugin implements SciroccaApi {
                 Bukkit.getScheduler().runTask(this, task);
             }
         };
-        theme = new Theme(getConfig().getBoolean("branding.resource-pack-icons", false));
+        CitySettings citySettings = CitySettings.load(this);
+        // Con l'invio automatico della pack le icone si possono usare senza altre impostazioni.
+        boolean automaticIcons = getConfig().getBoolean("modules.pack", true)
+                && citySettings.flag("pack.invio-automatico") && citySettings.flag("pack.icone");
+        theme = new Theme(automaticIcons || getConfig().getBoolean("branding.resource-pack-icons", false));
         messages = Messages.load(this, theme);
 
         DatabaseSettings settings;
@@ -72,11 +91,19 @@ public final class Main extends JavaPlugin implements SciroccaApi {
         modules.register(new InteractionModule(this, interactions, messages));
         modules.register(new BankModule(this, bank, interactions, messages, mainThread));
 
+        CityRepository cityRepository = new CityRepository(settings.dialect());
+        City city = new City(this, citySettings, database, cityRepository, bank, interactions,
+                messages, theme, new Items(this, messages), mainThread);
+        registerCityModules(city);
+
         // Pubblicata subito: i plugin dipendenti si registrano nel loro onEnable.
         getServer().getServicesManager().register(SciroccaApi.class, this, this, ServicePriority.Normal);
 
         long startedAt = System.nanoTime();
-        database.start(bank::initialize).whenCompleteAsync((ignored, error) -> {
+        database.start(connection -> {
+            bank.initialize(connection);
+            return cityRepository.createSchema(connection);
+        }).whenCompleteAsync((ignored, error) -> {
             if (error != null) {
                 getLogger().log(Level.SEVERE, "Database non disponibile, il Core si disattiva.", error);
                 getServer().getPluginManager().disablePlugin(this);
@@ -90,6 +117,21 @@ public final class Main extends JavaPlugin implements SciroccaApi {
                 Bukkit.getScheduler().runTask(this, task);
             }
         });
+    }
+
+    private void registerCityModules(City city) {
+        JobService jobs = new JobService(city.settings());
+        Restraints restraints = new Restraints(city);
+        GangService gangs = new GangService();
+        Places places = new Places(this);
+        AtmModule atm = new AtmModule(city);
+        modules.register(atm);
+        modules.register(new JobsModule(city, jobs, restraints, atm, () -> modules.isEnabled("atm")));
+        modules.register(new PoliceModule(city, jobs, restraints, places));
+        modules.register(new MedicModule(city, jobs, restraints));
+        modules.register(new GangModule(city, gangs, places));
+        modules.register(new HudModule(city, jobs, gangs));
+        modules.register(new PackModule(city));
     }
 
     @Override
