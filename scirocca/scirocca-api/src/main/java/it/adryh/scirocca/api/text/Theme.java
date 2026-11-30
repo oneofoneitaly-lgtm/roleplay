@@ -59,12 +59,7 @@ public final class Theme {
             Map.entry("ruolo_meccanico", "\uE014"),
             Map.entry("ruolo_tassista", "\uE015"),
             Map.entry("ruolo_giornalista", "\uE016"),
-            Map.entry("ruolo_sindaco", "\uE017"),
-            Map.entry("hud_lavoro", "\uE020"),
-            Map.entry("hud_gang", "\uE021"),
-            Map.entry("hud_banca", "\uE022"),
-            Map.entry("hud_online", "\uE023"),
-            Map.entry("hud_ora", "\uE024"));
+            Map.entry("ruolo_sindaco", "\uE017"));
 
     private final TagResolver resolver;
     private final boolean iconsEnabled;

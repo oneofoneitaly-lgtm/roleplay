@@ -38,7 +38,7 @@ Gli ATM non sono blocchi solidi: appoggiali a un muro.
 | Sindaco | `sindaco` | nomina e licenzia i ruoli |
 
 `/servizio` entra ed esce dal servizio. **L'icona del ruolo compare solo in servizio**: sopra la
-testa, in TAB e in chat; fuori servizio si vede quella del cittadino. La tua scoreboard mostra
+testa, in TAB e in chat; fuori servizio si vede quella del cittadino. La tua HUD mostra
 sempre il tuo lavoro.
 
 Comandi per tutti: `/lavoro info|lista|lascia`, `/chiama <servizio> [messaggio]`,
@@ -90,12 +90,19 @@ con `1-INSTALLA.bat`.
 
 ## HUD, TAB e icone
 
-La HUD sta a destra: lavoro (con il distintivo quando sei in servizio), gang, banca, cittadini in
-linea, data e ora (`hud.fuso-orario`). Usa la barra laterale del gioco, quindi è centrata in
-altezza e conserva il lieve sfondo scuro di Minecraft.
+La HUD sta **in alto a destra**: banca, lavoro (con lo scudo quando sei in servizio), gang, cittadini
+in linea, data e ora (`hud.fuso-orario`). Non usa la scoreboard: è il testo di una barra del boss
+gialla resa invisibile, che la resource pack ancora all'angolo con una piccola aggiunta allo shader
+del testo (`tools/hud.py`).
 
-Sezione `hud`: `scoreboard`, `tab`, `nametag`, `chat` si spengono uno per uno. I testi sono in
-`messages.yml` (`hud-*`, `tab-*`, `chat-line`).
+- Serve il client **1.21.11** con la resource pack del server accettata.
+- Le barre del boss **gialle** di altri plugin risultano invisibili (resta la scritta). Quelle
+  aperte dopo la HUD compaiono sotto il suo posto, al centro dello schermo.
+- Con effetti di pozione attivi, le loro icone di gioco condividono lo stesso angolo.
+- Un altro pack che sostituisce `rendertype_text` entra in conflitto: la HUD finirebbe fuori posto.
+
+Sezione `hud`: `schermo`, `tab`, `nametag`, `chat` si spengono uno per uno. Le due scritte
+modificabili sono `hud-screen-duty` e `hud-screen-no-gang` in `messages.yml`.
 
 ## Resource pack automatica
 

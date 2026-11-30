@@ -15,6 +15,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hud
 import menu  # noqa: E402  (grafica dei menu, nella stessa cartella)
 
 ROOT = Path(__file__).resolve().parent.parent / "resource-pack"
@@ -129,7 +130,6 @@ def build_font():
     # I codici devono coincidere con quelli di Theme.java.
     glyphs = [(name, 0xE001 + i, ui_icon(name)) for i, name in enumerate(UI_ORDER)]
     glyphs += [("ruolo_" + role, 0xE010 + i, role_badge(role)) for i, role in enumerate(ROLE_ORDER)]
-    glyphs += [(name, 0xE020 + i, menu.hud_icon(name)) for i, name in enumerate(menu.HUD_ORDER)]
     for name, code, image in glyphs:
         save(image, ASSETS / "textures" / "font" / f"{name}.png")
         providers.append({"type": "bitmap", "file": f"scirocca:font/{name}.png",
@@ -233,6 +233,7 @@ def build_items():
 def build_gang():
     menu.gui_font(save, write_json, ASSETS)
     menu.small_font(save, write_json, ASSETS)
+    hud.build(save, write_json, ASSETS.parents[1])
     # Oggetto invisibile: copre i riquadri disegnati nei menu.
     write_json(ASSETS / "items" / "vuoto.json", {"model": {"type": "minecraft:empty"}})
     save(menu.contact_skin(), ASSETS / "textures" / "entity" / "contatto.png")

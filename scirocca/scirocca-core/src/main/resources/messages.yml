@@ -328,14 +328,9 @@ gui-back-lore: "<muted>Torna al menu precedente.</muted>"
 gui-previous: "<text>Pagina precedente</text>"
 gui-next: "<text>Avanti</text>"
 
-# HUD a destra dello schermo. Le etichette sono in maiuscoletto.
-hud-brand: "SCIROCCA"
-hud-label-job: "LAVORO"
-hud-label-duty: "IN SERVIZIO"
-hud-label-no-gang: "NO GANG"
-hud-no-gang: "Libero"
-hud-label-bank: "BANCA"
-hud-label-online: "ONLINE"
+# Scritte della HUD in alto a destra: solo testo, senza colori
+hud-screen-duty: "Servizio"
+hud-screen-no-gang: "Nessuna gang"
 chat-line: "<white><name></white> <muted>›</muted> <white><message></white>"
 tab-header: "<icon:logo><bold><gradient:#FF6B4A:#FFB547>SCIROCCA</gradient></bold><newline><muted>La città che non si raffredda mai</muted>"
 tab-footer: "<muted>Cittadini</muted> <text><online></text> <muted>· Ping</muted> <text><ping> ms</text>"

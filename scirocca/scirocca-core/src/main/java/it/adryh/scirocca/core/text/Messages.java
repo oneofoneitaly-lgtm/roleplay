@@ -54,6 +54,13 @@ public final class Messages {
         return theme.render(template, placeholders);
     }
 
+    /** Il testo com'è scritto nel file, per chi lo disegna da sé (la HUD). */
+    public String raw(String key) {
+        // Senza secondo argomento: solo così Bukkit usa le riserve del jar per le chiavi nuove.
+        String value = texts.getString(key);
+        return value == null ? key : value;
+    }
+
     /** Un testo su più righe ({@code <newline>} nel file), per le descrizioni degli oggetti. */
     public List<Component> lines(String key, TagResolver... placeholders) {
         String template = texts.getString(key);

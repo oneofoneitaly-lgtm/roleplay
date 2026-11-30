@@ -145,8 +145,8 @@ armi:
   prezzo-predefinito: "1500"
 
 hud:
-  # La HUD a destra dello schermo
-  scoreboard: true
+  # La HUD in alto a destra (serve la resource pack inviata dal server)
+  schermo: true
   fuso-orario: "Europe/Rome"
   tab: true
   # Icona del ruolo sopra la testa e in chat

@@ -2,7 +2,6 @@ package it.adryh.scirocca.core.hud;
 
 import io.papermc.paper.chat.ChatRenderer;
 import io.papermc.paper.event.player.AsyncChatEvent;
-import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import it.adryh.scirocca.api.bank.AccountId;
 import it.adryh.scirocca.api.bank.BankTransferEvent;
 import it.adryh.scirocca.api.bank.Money;
@@ -12,6 +11,10 @@ import it.adryh.scirocca.core.city.CityRepository.MemberRow;
 import it.adryh.scirocca.core.gang.Gang;
 import it.adryh.scirocca.core.gang.GangRules;
 import it.adryh.scirocca.core.gang.GangService;
+import it.adryh.scirocca.core.hud.HudCanvas.Icon;
+import it.adryh.scirocca.core.hud.HudCanvas.Run;
+import it.adryh.scirocca.core.hud.HudCanvas.Text;
+import it.adryh.scirocca.core.hud.HudCanvas.Tint;
 import it.adryh.scirocca.core.jobs.Job;
 import it.adryh.scirocca.core.jobs.JobService;
 import java.time.DateTimeException;
@@ -22,14 +25,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import net.kyori.adventure.bossbar.BossBar;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
-import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
@@ -41,22 +45,16 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scheduler.BukkitTask;
-import org.bukkit.scoreboard.Criteria;
-import org.bukkit.scoreboard.DisplaySlot;
-import org.bukkit.scoreboard.Objective;
-import org.bukkit.scoreboard.Score;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 
 /**
- * HUD a destra, tablist, icona del ruolo sopra la testa e in chat.
+ * HUD in alto a destra, tablist, icona del ruolo sopra la testa e in chat.
  * Tutto si aggiorna a intervalli regolari.
  */
 public final class HudModule implements SciroccaModule, Listener {
 
-    private static final String OBJECTIVE = "scirocca";
     private static final String TEAM_PREFIX = "sc_";
-    private static final TextColor LABEL = TextColor.color(0xB4BCCB);
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ITALY);
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ITALY);
     /** Ogni quanti aggiornamenti si rileggono i saldi, oltre alle notifiche di trasferimento. */
@@ -67,6 +65,7 @@ public final class HudModule implements SciroccaModule, Listener {
     private final GangService gangs;
     private final Map<UUID, Scoreboard> boards = new HashMap<>();
     private final Map<UUID, Long> balances = new HashMap<>();
+    private final Map<UUID, BossBar> screens = new HashMap<>();
     /** Letta dal thread della chat: deve essere concorrente. */
     private final Map<UUID, Component> badges = new ConcurrentHashMap<>();
     private BukkitTask ticker;
@@ -111,6 +110,10 @@ public final class HudModule implements SciroccaModule, Listener {
         }
         HandlerList.unregisterAll(this);
         for (Player player : Bukkit.getOnlinePlayers()) {
+            BossBar screen = screens.get(player.getUniqueId());
+            if (screen != null) {
+                player.hideBossBar(screen);
+            }
             if (boards.containsKey(player.getUniqueId())) {
                 player.setScoreboard(Bukkit.getScoreboardManager().getMainScoreboard());
             }
@@ -119,6 +122,7 @@ public final class HudModule implements SciroccaModule, Listener {
                 player.sendPlayerListHeaderAndFooter(Component.empty(), Component.empty());
             }
         }
+        screens.clear();
         boards.clear();
         balances.clear();
         badges.clear();
@@ -134,6 +138,10 @@ public final class HudModule implements SciroccaModule, Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
+        BossBar screen = screens.remove(player.getUniqueId());
+        if (screen != null) {
+            player.hideBossBar(screen);
+        }
         boards.remove(player.getUniqueId());
         balances.remove(player.getUniqueId());
         badges.remove(player.getUniqueId());
@@ -185,17 +193,13 @@ public final class HudModule implements SciroccaModule, Listener {
                 refreshBalance(player.getUniqueId());
             }
             TagResolver values = values(player, police, medics);
-            boolean sidebar = city.settings().flag("hud.scoreboard");
-            boolean nametag = city.settings().flag("hud.nametag");
-            if (sidebar || nametag) {
+            if (city.settings().flag("hud.schermo")) {
+                updateScreen(player);
+            }
+            if (city.settings().flag("hud.nametag")) {
                 Scoreboard board = boards.computeIfAbsent(player.getUniqueId(),
                         uuid -> Bukkit.getScoreboardManager().getNewScoreboard());
-                if (sidebar) {
-                    updateSidebar(board, player);
-                }
-                if (nametag) {
-                    updateNametags(board);
-                }
+                updateNametags(board);
                 if (player.getScoreboard() != board) {
                     player.setScoreboard(board);
                 }
@@ -228,81 +232,64 @@ public final class HudModule implements SciroccaModule, Listener {
     }
 
     /**
-     * La HUD: usa la barra laterale senza punteggi, mettendo ogni riga nella colonna del
-     * punteggio, che il gioco allinea al bordo destro dello schermo.
+     * La HUD: il testo di una barra del boss resa invisibile. La resource pack lo porta
+     * nell'angolo in alto a destra.
      */
-    private void updateSidebar(Scoreboard board, Player player) {
-        Component title = label(Component.empty()
-                .append(city.messages().get("hud-brand"))
-                .append(Component.text("  -  " + Bukkit.getOnlinePlayers().size() + "/" + Bukkit.getMaxPlayers())));
-        Objective objective = board.getObjective(OBJECTIVE);
-        if (objective == null) {
-            objective = board.registerNewObjective(OBJECTIVE, Criteria.DUMMY, title);
-            objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+    private void updateScreen(Player player) {
+        Component content = screen(player);
+        BossBar bar = screens.get(player.getUniqueId());
+        if (bar == null) {
+            // Il giallo è il colore reso trasparente dalla resource pack.
+            bar = BossBar.bossBar(content, 0, BossBar.Color.YELLOW, BossBar.Overlay.PROGRESS);
+            screens.put(player.getUniqueId(), bar);
+            player.showBossBar(bar);
         } else {
-            objective.displayName(title);
-        }
-        List<Component> rows = rows(player);
-        for (int i = 0; i < rows.size(); i++) {
-            Score score = objective.getScore("riga" + i);
-            score.setScore(rows.size() - i);
-            score.customName(Component.empty());
-            score.numberFormat(NumberFormat.fixed(rows.get(i)));
+            bar.name(content);
         }
     }
 
-    /** Dall'alto: lavoro, gang, banca, cittadini in linea, data e ora. */
-    private List<Component> rows(Player player) {
+    /** Dall'alto: banca, lavoro, gang, cittadini in linea, data e ora. */
+    private Component screen(Player player) {
         Job job = jobs.of(player.getUniqueId());
         boolean onDuty = jobs.isOnDuty(player.getUniqueId());
         Long balance = balances.get(player.getUniqueId());
         MemberRow member = gangs.member(player.getUniqueId()).orElse(null);
         Gang gang = member == null ? null : gangs.gang(member.gangId()).orElse(null);
         ZonedDateTime now = ZonedDateTime.now(zone);
-        Component blank = Component.empty();
-        return List.of(
-                row(city.messages().get(onDuty ? "hud-label-duty" : "hud-label-job"),
-                        value(job.name()),
-                        // In servizio al posto della valigetta compare il distintivo del ruolo.
-                        onDuty ? city.theme().glyph(job.icon()) : city.theme().glyph("hud_lavoro")),
-                blank,
-                row(gang == null ? city.messages().get("hud-label-no-gang")
-                                : Component.text(GangRules.rankName(member.rank()).toUpperCase(Locale.ITALY)),
-                        gang == null ? city.messages().get("hud-no-gang")
-                                .colorIfAbsent(NamedTextColor.WHITE).decorate(TextDecoration.BOLD)
-                                : value(gang.name()),
-                        city.theme().glyph("hud_gang")),
-                blank,
-                row(city.messages().get("hud-label-bank"),
-                        value(balance == null ? "..." : compact(balance)),
-                        city.theme().glyph("hud_banca")),
-                blank,
-                row(city.messages().get("hud-label-online"),
-                        value(Integer.toString(Bukkit.getOnlinePlayers().size()))
-                                .append(label(Component.text(" /" + Bukkit.getMaxPlayers()))
-                                        .decoration(TextDecoration.BOLD, false)),
-                        city.theme().glyph("hud_online")),
-                blank,
-                row(Component.text(DATE.format(now).replace(".", "").toUpperCase(Locale.ITALY)),
-                        value(TIME.format(now)),
-                        city.theme().glyph("hud_ora")));
+
+        List<Text> work = onDuty
+                ? List.of(new Text(city.messages().raw("hud-screen-duty") + " ", Tint.GREEN),
+                        new Text(job.name(), Tint.WHITE))
+                : List.of(new Text(job.name(), Tint.WHITE));
+        List<Text> crew = gang == null
+                ? List.of(new Text(city.messages().raw("hud-screen-no-gang"), Tint.GRAY))
+                : List.of(new Text(GangRules.rankName(member.rank()) + " ", Tint.GRAY),
+                        new Text(gang.name(), Tint.valueOf(gang.color().name())));
+
+        Component screen = Component.empty();
+        screen = screen.append(line(0, Icon.BANK, List.of(
+                new Text(balance == null ? "..." : compact(balance), Tint.WHITE))));
+        screen = screen.append(line(1, onDuty ? Icon.DUTY : Icon.JOB, work));
+        screen = screen.append(line(2, Icon.GANG, crew));
+        screen = screen.append(line(3, Icon.ONLINE, List.of(
+                new Text(Integer.toString(Bukkit.getOnlinePlayers().size()), Tint.WHITE),
+                new Text(" /" + Bukkit.getMaxPlayers(), Tint.GRAY))));
+        return screen.append(line(4, Icon.CLOCK, List.of(
+                new Text(DATE.format(now).replace(".", "") + "  ", Tint.GRAY),
+                new Text(TIME.format(now), Tint.WHITE))));
     }
 
-    /** Etichetta piccola, valore grande, icona. */
-    private Component row(Component label, Component value, Optional<Component> icon) {
-        Component line = Component.empty()
-                .append(label(label))
-                .append(Component.text(" "))
-                .append(value);
-        return icon.map(found -> line.append(Component.text("  ")).append(found)).orElse(line);
-    }
-
-    private Component label(Component text) {
-        return city.theme().small(text.colorIfAbsent(LABEL));
-    }
-
-    private static Component value(String text) {
-        return Component.text(text, NamedTextColor.WHITE).decorate(TextDecoration.BOLD);
+    /** Ogni riga ha il suo font, che la disegna alla giusta altezza. */
+    private static Component line(int row, Icon icon, List<Text> texts) {
+        Key font = Key.key("scirocca", "hud_" + row);
+        Component line = Component.empty();
+        for (Run run : HudCanvas.row(icon, texts)) {
+            line = line.append(Component.text(run.glyphs())
+                    .font(font)
+                    .color(TextColor.color(run.tint().marker()))
+                    .shadowColor(ShadowColor.none()));
+        }
+        return line;
     }
 
     /** Senza i centesimi quando sono zero: 5.160 €. */

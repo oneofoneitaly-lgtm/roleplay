@@ -1,4 +1,4 @@
-"""Grafica dei menu del Contatto, font piccolo, icone della HUD e skin del contatto.
+"""Grafica dei menu del Contatto, font piccolo e skin del contatto.
 
 Usato da tools/pack.py. Le posizioni dei riquadri devono coincidere con GangLayout.java.
 """
@@ -74,33 +74,6 @@ def small_font(save, write_json, assets):
         {**base, "chars": grid(lower)},
         {"type": "reference", "id": "minecraft:default"},
     ]})
-
-
-# ---------------------------------------------------------------- icone della HUD (9x9)
-
-HUD_ART = {
-    "hud_lavoro": ("...###...", "...#.#...", "#########", "#########", "####.####",
-                   "....#....", "#########", "#########", "........."),
-    "hud_gang": ("..#####..", ".#######.", "#########", "#..###..#", "#..###..#",
-                 "####.####", ".#######.", "..#.#.#..", "........."),
-    "hud_banca": ("....#....", "..#####..", "#########", ".#..#..#.", ".#..#..#.",
-                  ".#..#..#.", "#########", "#########", "........."),
-    "hud_online": ("..##.....", ".####.##.", ".####.##.", "..##.....", ".....###.",
-                   "####.####", "######.##", "######...", "........."),
-    "hud_ora": ("..#####..", ".###.###.", "####.####", "####.####", "####...##",
-                "#########", ".#######.", "..#####..", "........."),
-}
-HUD_ORDER = ["hud_lavoro", "hud_gang", "hud_banca", "hud_online", "hud_ora"]
-
-
-def hud_icon(name):
-    image = Image.new("RGBA", (9, 9), (0, 0, 0, 0))
-    for y, row in enumerate(HUD_ART[name]):
-        for x, pixel in enumerate(row):
-            if pixel == "#":
-                shade = 235 - y * 8
-                image.putpixel((x, y), (shade, shade + 3, shade + 12, 255))
-    return image
 
 
 # ---------------------------------------------------------------- sfondi dei menu
