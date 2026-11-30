@@ -36,14 +36,25 @@ void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
     vec4 color = Color;
 
-    // Il colore riservato (254, 253, n) nell'interfaccia sposta il testo dal centro
-    // dello schermo al bordo destro e lo colora con la tinta n.
     ivec3 code = ivec3(round(Color.rgb * 255.0));
-    if (code.r == 254 && code.g == 253 && code.b < 11 && ProjMat[2][3] == 0.0) {
-        float width = 2.0 / ProjMat[0][0];
-        float centre = floor(ceil(width - 0.001) / 2.0);
-        gl_Position.x += (width - centre) * ProjMat[0][0];
-        color.rgb = SCIROCCA_TINTS[code.b];
+    if (ProjMat[2][3] == 0.0) {
+        vec2 screen = abs(vec2(2.0 / ProjMat[0][0], 2.0 / ProjMat[1][1]));
+        // Colori riservati: (254, 253, n) porta il testo al bordo destro, (254, 252, n)
+        // in fondo allo schermo. In entrambi i casi la scritta prende la tinta n.
+        if (code.r == 254 && (code.g == 253 || code.g == 252) && code.b < 11) {
+            if (code.g == 253) {
+                float centre = floor(ceil(screen.x - 0.001) / 2.0);
+                gl_Position.x += (screen.x - centre) * ProjMat[0][0];
+            } else {
+                gl_Position.y += (ceil(screen.y - 0.001) - 100.0) * ProjMat[1][1];
+            }
+            color.rgb = SCIROCCA_TINTS[code.b];
+        } else if ((code == ivec3(128, 255, 32) || code == ivec3(0, 0, 0))
+                && Position.y > screen.y - 40.0 && Position.y < screen.y - 22.0
+                && abs(Position.x - screen.x * 0.5) < 24.0) {
+            // Il numero del livello starebbe sopra la barra della vita.
+            color.a = 0.0;
+        }
     }
 
     sphericalVertexDistance = fog_spherical_distance(Position);
