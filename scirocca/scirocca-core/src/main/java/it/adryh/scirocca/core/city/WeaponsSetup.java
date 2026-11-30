@@ -5,10 +5,8 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
-import java.util.stream.Stream;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
@@ -65,7 +63,7 @@ public final class WeaponsSetup implements SciroccaModule {
             return;
         }
         try {
-            List<String> added = copyMissing(source.toPath(), weapons);
+            List<String> added = WeaponFiles.copyMissing(source.toPath(), weapons);
             if (!added.isEmpty()) {
                 city.plugin().getLogger().info("Armi installate in WeaponMechanics: " + added);
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "wm reload");
@@ -74,34 +72,5 @@ public final class WeaponsSetup implements SciroccaModule {
         } catch (IOException e) {
             city.plugin().getLogger().log(Level.SEVERE, "Impossibile installare le armi", e);
         }
-    }
-
-    /** Copia le sottocartelle di {@code source} che in {@code target} non ci sono ancora. */
-    static List<String> copyMissing(Path source, Path target) throws IOException {
-        List<String> added = new ArrayList<>();
-        List<Path> folders;
-        try (Stream<Path> entries = Files.list(source)) {
-            folders = entries.filter(Files::isDirectory).sorted().toList();
-        }
-        for (Path folder : folders) {
-            Path destination = target.resolve(folder.getFileName().toString());
-            if (Files.exists(destination)) {
-                continue;
-            }
-            List<Path> contents;
-            try (Stream<Path> walk = Files.walk(folder)) {
-                contents = walk.sorted().toList();
-            }
-            for (Path path : contents) {
-                Path copy = destination.resolve(folder.relativize(path).toString());
-                if (Files.isDirectory(path)) {
-                    Files.createDirectories(copy);
-                } else {
-                    Files.copy(path, copy);
-                }
-            }
-            added.add(folder.getFileName().toString());
-        }
-        return added;
     }
 }

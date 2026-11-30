@@ -17,11 +17,11 @@ class WeaponsSetupTest {
         Files.createDirectories(source.resolve("adryh"));
         Files.writeString(source.resolve("adryh").resolve("pistola.yml"), "nuovo");
 
-        assertEquals(List.of("adryh"), WeaponsSetup.copyMissing(source, target));
+        assertEquals(List.of("adryh"), WeaponFiles.copyMissing(source, target));
         assertEquals("nuovo", Files.readString(target.resolve("adryh").resolve("pistola.yml")));
 
         Files.writeString(target.resolve("adryh").resolve("pistola.yml"), "modificato");
-        assertEquals(List.of(), WeaponsSetup.copyMissing(source, target));
+        assertEquals(List.of(), WeaponFiles.copyMissing(source, target));
         assertEquals("modificato", Files.readString(target.resolve("adryh").resolve("pistola.yml")));
     }
 }
