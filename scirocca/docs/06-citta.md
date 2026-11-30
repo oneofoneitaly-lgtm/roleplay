@@ -9,10 +9,11 @@ Tutto si configura in `plugins/SciroccaCore/citta.yml`. Dopo una modifica riavvi
 | Piazzare un ATM dove sei, rivolto verso di te | `/atm piazza` |
 | Girarlo di 90° o toglierlo | `/atm ruota` · `/atm rimuovi` |
 | Prendere la tua carta | `/carta richiedi` |
+| Dare soldi a un giocatore (anche offline) | `/banca dai <nick> 10000` |
 | Assegnare un lavoro | `/lavoro imposta <nick> polizia` |
 | Punto della prigione e punto di uscita | `/prigione imposta` · `/prigione uscita` |
 | Armeria della polizia (dove sei) | `/armeria imposta` |
-| Mercato nero delle gang (dove sei) | `/gang mercatonero imposta` |
+| Contatto delle gang (dove sei, rivolto come te) | `/gang npc` · `/gang npc rimuovi` |
 
 Gli ATM non sono blocchi solidi: appoggiali a un muro.
 
@@ -45,35 +46,65 @@ Comandi per tutti: `/lavoro info|lista|lascia`, `/chiama <servizio> [messaggio]`
 
 ## Gang
 
-`/gang crea <nome> <sigla>`, `invita`, `accetta`, `lascia`, `espelli`, `promuovi`, `degrada`,
-`deposita`, `preleva`, `sciogli`, `info`, `lista`, e `/gc <messaggio>` per la chat privata.
-L'appartenenza non è pubblica: in TAB e sopra la testa si vede solo il ruolo.
+Un'attività **secondaria**: si tiene insieme al proprio lavoro e non è pubblica (niente sigla
+sopra la testa, in TAB o in chat). Si gestisce dal **Contatto**, un personaggio che lo staff
+posiziona con `/gang npc`. I menu funzionano solo restando davanti a lui.
+
+| Dal Contatto | Chi |
+|---|---|
+| Fondare la gang: nome, sigla, colore (quota `gang.costo-fondazione`, 10.000 €) | chi non ne ha una |
+| Accettare o rifiutare una proposta | chi è stato invitato |
+| Membri, assumere, licenziare i gradi inferiori | capo e vice |
+| Promuovere, degradare, cedere il comando | capo |
+| Cassa: depositare (tutti), prelevare (capo), ultimi movimenti | membri |
+| Armeria: armi pagate dalla cassa | capo e vice |
+| Pacchetto di partenza | uno a testa |
+| Classifica delle gang | tutti |
+| Lasciare la gang / scioglierla (la cassa torna al capo) | membri / capo |
+
+La proposta di assunzione arriva in chat con i pulsanti **ACCETTA** e **RIFIUTA** e vale
+`gang.invito-secondi`. Restano i comandi `/gang info|lista|accetta|rifiuta` e `/gc <messaggio>`.
+
+### Pacchetto di partenza (`gang.kit`)
+
+- **Capo** (uno per gang): mitraglietta compatta, revolver pesante, coltello, giubbotto del colore
+  della gang, 16 bistecche.
+- **Membri** (i primi 5 che lo ritirano): pistola compatta, coltello, giubbotto, 16 bistecche.
+- **Cassa iniziale**: 1.000 €.
+
+Ognuno ritira un solo pacchetto per gang, anche se esce e rientra.
 
 ## Armi (WeaponMechanics)
 
-Servono nel server **WeaponMechanics**, **MechanicsCore** e **PacketEvents**, nelle versioni per 1.21.11.
-Copia poi la tua cartella `plugins/WeaponMechanics` con le armi che hai creato.
+Servono **WeaponMechanics**, **MechanicsCore** e **PacketEvents**. La cartella server li scarica
+con `1-INSTALLA.bat`.
 
-- Con `armi.polizia: []` e `armi.mercato-nero: []` armeria e mercato nero elencano **tutte** le armi
-  trovate in `plugins/WeaponMechanics/weapons`, comprese quelle di esempio del plugin.
-- Per limitarle, scrivi le voci a mano (`arma` è il titolo in cima al file dell'arma).
-- La polizia usa `/armeria <arma>`; il vice o il capo di una gang usa `/gang armeria <arma>` e paga
-  dalla cassa della gang.
-- Il pack delle armi è quello di WeaponMechanics o il tuo: Scirocca aggiunge il proprio senza toccarlo.
+- Metti i file delle armi in `plugins/SciroccaCore/armi/<cartella>/`: qualche secondo dopo l'avvio
+  il Core copia in `plugins/WeaponMechanics/weapons/` le cartelle che mancano ed esegue `wm reload`.
+  Una cartella già presente non viene sovrascritta.
+- La loro resource pack va in `plugins/SciroccaCore/packs/*.zip`: parte insieme a quella di Scirocca.
+- Armeria delle gang: `gang.armeria` (arma, nome, prezzo, custom model data per l'icona).
+- Armeria della polizia: `armi.polizia`; con `[]` elenca tutte le armi installate.
+- Le armi acquistate nel pacchetto Adryh Weapons Pack **non vanno caricate su un repository
+  pubblico**: restano nella cartella del server.
 
-## Scoreboard, TAB e icone
+## HUD, TAB e icone
 
-Sezione `hud`: `scoreboard`, `tab`, `nametag`, `chat` si spengono uno per uno. Spegnili se usi
-già un altro plugin per la stessa cosa (per esempio TAB). I testi sono in `messages.yml`
-(`hud-*`, `tab-*`, `chat-line`).
+La HUD sta a destra: lavoro (con il distintivo quando sei in servizio), gang, banca, cittadini in
+linea, data e ora (`hud.fuso-orario`). Usa la barra laterale del gioco, quindi è centrata in
+altezza e conserva il lieve sfondo scuro di Minecraft.
+
+Sezione `hud`: `scoreboard`, `tab`, `nametag`, `chat` si spengono uno per uno. I testi sono in
+`messages.yml` (`hud-*`, `tab-*`, `chat-line`).
 
 ## Resource pack automatica
 
-Il pack è dentro il jar del Core: il server lo ospita sulla porta `8163` e lo manda a chi entra.
+La pack di Scirocca è dentro il jar del Core: il server la ospita sulla porta `8163`, insieme a
+quelle di `plugins/SciroccaCore/packs`, e le manda a chi entra.
 
 - Giochi dal PC che ospita il server: non devi fare niente.
 - Giocano altri: in `pack.indirizzo` metti il tuo IP pubblico o dominio e apri la porta TCP 8163.
 - Lascia vuoto `resource-pack=` in `server.properties`: non serve più.
-- Chi rifiuta il pack vede quadratini al posto delle icone: `pack.obbligatoria: true` lo evita.
+- Chi rifiuta il pack vede quadratini al posto di icone e menu: `pack.obbligatoria: true` lo evita.
 
 Le immagini si rigenerano con `python3 tools/pack.py` (serve Pillow).

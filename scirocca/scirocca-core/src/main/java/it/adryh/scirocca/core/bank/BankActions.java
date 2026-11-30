@@ -12,12 +12,15 @@ import it.adryh.scirocca.core.text.Messages;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -82,6 +85,40 @@ final class BankActions {
             pay(sender, TransferRequest.of(own, recipient.id(), cents, TransactionType.PAYMENT, reason),
                     recipient.name());
         });
+    }
+
+    /** Accredito dello staff dalla tesoreria; il destinatario può essere offline. */
+    void give(CommandSender staff, String recipientName, long cents) {
+        bank.findByName(recipientName).thenCompose(found -> {
+            if (found.isEmpty()) {
+                return CompletableFuture.completedFuture(Optional.<Account>empty());
+            }
+            TransferRequest request = TransferRequest.of(AccountId.TREASURY, found.get().id(), cents,
+                    TransactionType.ADMIN, "Accredito staff: " + staff.getName());
+            return bank.transfer(request).thenApply(result -> {
+                if (!result.successful()) {
+                    throw new IllegalStateException("Accredito rifiutato: " + result.status());
+                }
+                return found;
+            });
+        }).whenCompleteAsync((recipient, error) -> {
+            if (error != null) {
+                plugin.getLogger().log(Level.SEVERE, "Accredito fallito", error);
+                messages.send(staff, "bank-error");
+                return;
+            }
+            if (recipient.isEmpty()) {
+                messages.send(staff, "player-unknown", Placeholder.unparsed("player", recipientName));
+                return;
+            }
+            String amount = Money.format(cents);
+            messages.send(staff, "bank-given", Placeholder.unparsed("amount", amount),
+                    Placeholder.unparsed("player", recipient.get().name()));
+            // Le entrate dalla tesoreria non vengono notificate in automatico.
+            recipient.get().id().playerUuid().map(Bukkit::getPlayer).ifPresent(online ->
+                    messages.send(online, "bank-received", Placeholder.unparsed("amount", amount),
+                            Placeholder.unparsed("reason", "Accredito staff")));
+        }, mainThread);
     }
 
     /** Esegue una richiesta già costruita; la stessa richiesta non può essere addebitata due volte. */

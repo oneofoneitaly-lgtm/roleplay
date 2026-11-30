@@ -149,6 +149,51 @@
       "chars": [
         "\ue017"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/hud_lavoro.png",
+      "ascent": 8,
+      "height": 9,
+      "chars": [
+        "\ue020"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/hud_gang.png",
+      "ascent": 8,
+      "height": 9,
+      "chars": [
+        "\ue021"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/hud_banca.png",
+      "ascent": 8,
+      "height": 9,
+      "chars": [
+        "\ue022"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/hud_online.png",
+      "ascent": 8,
+      "height": 9,
+      "chars": [
+        "\ue023"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/hud_ora.png",
+      "ascent": 8,
+      "height": 9,
+      "chars": [
+        "\ue024"
+      ]
     }
   ]
 }

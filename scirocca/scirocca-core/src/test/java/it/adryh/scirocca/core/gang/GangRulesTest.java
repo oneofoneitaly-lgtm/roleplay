@@ -11,7 +11,10 @@ class GangRulesTest {
     void acceptsOnlySimpleNamesAndTags() {
         assertTrue(GangRules.validName("Vento_Rosso"));
         assertFalse(GangRules.validName("ab"));
-        assertFalse(GangRules.validName("nome con spazi"));
+        assertTrue(GangRules.validName("Vento Rosso"));
+        assertFalse(GangRules.validName("doppio  spazio"));
+        assertFalse(GangRules.validName(" Spazio"));
+        assertFalse(GangRules.validName("un nome troppo lungo"));
         assertFalse(GangRules.validName("<red>furbo"));
         assertTrue(GangRules.validTag("VR9"));
         assertFalse(GangRules.validTag("vr"));
@@ -23,6 +26,18 @@ class GangRulesTest {
         assertFalse(GangRules.canManage(GangRules.MEMBER));
         assertTrue(GangRules.canManage(GangRules.DEPUTY));
         assertTrue(GangRules.canManage(GangRules.LEADER));
+    }
+
+    @Test
+    void onlyTheLeaderIsBoss() {
+        assertTrue(GangRules.isBoss(GangRules.LEADER));
+        assertFalse(GangRules.isBoss(GangRules.DEPUTY));
+    }
+
+    @Test
+    void fallsBackToADefaultColor() {
+        assertTrue(GangColor.fromHex("#3ecf6b") == GangColor.VERDE);
+        assertTrue(GangColor.fromHex("boh") == GangColor.ARANCIO);
     }
 
     @Test

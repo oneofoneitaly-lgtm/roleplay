@@ -14,6 +14,7 @@ import it.adryh.scirocca.core.city.CityRepository;
 import it.adryh.scirocca.core.city.CitySettings;
 import it.adryh.scirocca.core.city.Items;
 import it.adryh.scirocca.core.city.Places;
+import it.adryh.scirocca.core.city.WeaponsSetup;
 import it.adryh.scirocca.core.db.Database;
 import it.adryh.scirocca.core.db.DatabaseSettings;
 import it.adryh.scirocca.core.gang.GangModule;
@@ -132,6 +133,7 @@ public final class Main extends JavaPlugin implements SciroccaApi {
         modules.register(new GangModule(city, gangs, places));
         modules.register(new HudModule(city, jobs, gangs));
         modules.register(new PackModule(city));
+        modules.register(new WeaponsSetup(city));
     }
 
     @Override

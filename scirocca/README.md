@@ -3,7 +3,7 @@
 **La città che non si raffredda mai.**
 Server Minecraft Java *Modern RP* per Paper/Purpur 1.21.11. Nessuna mod: solo server e resource pack.
 
-## Cosa c'è in questa versione (0.2.0)
+## Cosa c'è in questa versione (0.3.0)
 
 | Funzione | Stato |
 |---|---|
@@ -14,7 +14,7 @@ Server Minecraft Java *Modern RP* per Paper/Purpur 1.21.11. Nessuna mod: solo se
 | Carta bancaria e ATM 3D | Nel codice |
 | Ruoli con icona, servizio, stipendi, chiamate, radio, fatture, documenti | Nel codice |
 | Polizia (manette, multe, prigione) e soccorso (stato a terra) | Nel codice |
-| Gang con cassa e mercato nero; armi di WeaponMechanics | Nel codice |
+| Gang dal Contatto con menu grafici, armeria e pacchetto di partenza; HUD a destra | Nel codice |
 | Scoreboard, TAB, icone sopra la testa e in chat, pack automatica | Nel codice |
 | Smartphone, fotografia, case, politica avanzata | Progettati in `docs/` |
 
@@ -39,7 +39,7 @@ scirocca/
 ├── scirocca-api/                 contratti pubblici (banca, interazione, moduli, tema)
 ├── scirocca-core/                plugin SciroccaCore (include l'API)
 ├── scirocca-economy/             plugin SciroccaEconomy (Borsa Viva)
-├── resource-pack/                icone, oggetti e ATM 3D
+├── resource-pack/                icone, menu, HUD, oggetti e ATM 3D
 ├── tools/pack.py                 rigenera il resource pack
 ├── docker-compose.yml            MariaDB per i test
 └── docs/

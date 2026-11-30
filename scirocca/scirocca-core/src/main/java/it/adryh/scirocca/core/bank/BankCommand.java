@@ -14,8 +14,13 @@ import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-/** Alternativa testuale ai menu: /banca [saldo | movimenti | paga &lt;nome&gt; &lt;importo&gt; [causale]]. */
+/**
+ * Alternativa testuale ai menu: /banca [saldo | movimenti | paga &lt;nome&gt; &lt;importo&gt; [causale]].
+ * Lo staff ha in più /banca dai &lt;nome&gt; &lt;importo&gt;, usabile anche dalla console.
+ */
 final class BankCommand implements TabExecutor {
+
+    private static final String ADMIN = "scirocca.admin";
 
     private final BankActions actions;
     private final Messages messages;
@@ -28,6 +33,10 @@ final class BankCommand implements TabExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
                              @NotNull String label, String @NotNull [] args) {
+        if (args.length > 0 && args[0].equalsIgnoreCase("dai")) {
+            give(sender, args);
+            return true;
+        }
         if (!(sender instanceof Player player)) {
             messages.send(sender, "players-only");
             return true;
@@ -62,13 +71,34 @@ final class BankCommand implements TabExecutor {
         actions.payByName(player, args[1], amount.getAsLong(), reason);
     }
 
+    private void give(CommandSender sender, String[] args) {
+        if (!sender.hasPermission(ADMIN)) {
+            messages.send(sender, "no-permission");
+            return;
+        }
+        if (args.length != 3) {
+            messages.send(sender, "bank-give-usage");
+            return;
+        }
+        OptionalLong amount = Money.parse(args[2]);
+        if (amount.isEmpty() || amount.getAsLong() <= 0) {
+            messages.send(sender, "bank-invalid-amount");
+            return;
+        }
+        actions.give(sender, args[1], amount.getAsLong());
+    }
+
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                       @NotNull String label, String @NotNull [] args) {
         if (args.length == 1) {
-            return matching(List.of("saldo", "paga", "movimenti"), args[0]);
+            return matching(sender.hasPermission(ADMIN)
+                    ? List.of("saldo", "paga", "movimenti", "dai")
+                    : List.of("saldo", "paga", "movimenti"), args[0]);
         }
-        if (args.length == 2 && args[0].equalsIgnoreCase("paga") && sender instanceof Player viewer) {
+        boolean wantsName = args.length == 2 && (args[0].equalsIgnoreCase("paga")
+                || (args[0].equalsIgnoreCase("dai") && sender.hasPermission(ADMIN)));
+        if (wantsName && sender instanceof Player viewer) {
             return matching(Bukkit.getOnlinePlayers().stream()
                     .filter(viewer::canSee)
                     .map(Player::getName)

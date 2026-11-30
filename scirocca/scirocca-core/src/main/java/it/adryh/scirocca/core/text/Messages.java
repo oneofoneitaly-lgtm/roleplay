@@ -7,6 +7,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -50,6 +52,17 @@ public final class Messages {
             return Component.text("Messaggio mancante: " + key);
         }
         return theme.render(template, placeholders);
+    }
+
+    /** Un testo su più righe ({@code <newline>} nel file), per le descrizioni degli oggetti. */
+    public List<Component> lines(String key, TagResolver... placeholders) {
+        String template = texts.getString(key);
+        if (template == null) {
+            return List.of(Component.text("Messaggio mancante: " + key));
+        }
+        return Arrays.stream(template.split("<newline>"))
+                .map(line -> theme.render(line, placeholders))
+                .toList();
     }
 
     /** Messaggio in chat con il prefisso cittadino. */

@@ -3,7 +3,7 @@ version: '${version}'
 main: it.adryh.scirocca.core.Main
 api-version: '1.21.11'
 authors: [Adryh01]
-# Facoltativo: serve solo per armeria della polizia e mercato nero delle gang.
+# Facoltativo: serve per le armi (armeria della polizia, kit e armeria delle gang).
 softdepend: [WeaponMechanics]
 description: Core del server Roleplay Scirocca
 # Scaricate dal server al primo avvio. Le versioni arrivano da gradle/libs.versions.toml.
@@ -17,7 +17,7 @@ commands:
     permission: scirocca.admin
   banca:
     description: Saldo, movimenti e pagamenti
-    usage: /banca [saldo|movimenti|paga <giocatore> <importo> [causale]]
+    usage: /banca [saldo|movimenti|paga <giocatore> <importo> [causale]|dai <giocatore> <importo>]
     permission: scirocca.banca
   ispeziona:
     description: Apre il menu olografico su ciò che stai guardando

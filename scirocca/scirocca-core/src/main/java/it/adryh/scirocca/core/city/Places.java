@@ -8,13 +8,13 @@ import org.bukkit.Location;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** Luoghi impostati dallo staff (prigione, armeria, mercato nero), salvati in luoghi.yml. */
+/** Luoghi impostati dallo staff (prigione, armeria, contatto delle gang), salvati in luoghi.yml. */
 public final class Places {
 
     public static final String JAIL = "prigione";
     public static final String JAIL_EXIT = "uscita";
     public static final String ARMORY = "armeria";
-    public static final String BLACK_MARKET = "mercato-nero";
+    public static final String GANG_NPC = "gang-npc";
 
     private final JavaPlugin plugin;
     private final File file;
@@ -37,6 +37,15 @@ public final class Places {
 
     public void set(String name, Location location) {
         values.set(name, location);
+        save();
+    }
+
+    public void remove(String name) {
+        values.set(name, null);
+        save();
+    }
+
+    private void save() {
         try {
             values.save(file);
         } catch (IOException e) {

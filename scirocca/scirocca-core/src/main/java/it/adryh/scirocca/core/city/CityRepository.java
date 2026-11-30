@@ -7,8 +7,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.UUID;
@@ -24,6 +26,11 @@ public final class CityRepository {
 
     public record MemberRow(UUID uuid, String gangId, int rank, String name) {
     }
+
+    public record KitState(boolean claimed, boolean bossTaken, int memberKits) {
+    }
+
+    public enum KitClaim { BOSS, MEMBER, ALREADY, EMPTY }
 
     private final Dialect dialect;
 
@@ -63,6 +70,19 @@ public final class CityRepository {
                         gang_id VARCHAR(36) NOT NULL,
                         gang_rank INTEGER NOT NULL,
                         name VARCHAR(16) NOT NULL
+                    )""");
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS sc_gang_info (
+                        gang_id VARCHAR(36) NOT NULL PRIMARY KEY,
+                        color VARCHAR(7) NOT NULL
+                    )""");
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS sc_gang_kit (
+                        gang_id VARCHAR(36) NOT NULL,
+                        uuid VARCHAR(36) NOT NULL,
+                        boss INTEGER NOT NULL,
+                        claimed_at BIGINT NOT NULL,
+                        PRIMARY KEY (gang_id, uuid)
                     )""");
             statement.execute("CREATE INDEX IF NOT EXISTS sc_card_owner ON sc_card (owner)");
         }
@@ -199,6 +219,93 @@ public final class CityRepository {
         }
     }
 
+    /** Colore di ogni gang; quelle senza riga usano il colore predefinito. */
+    public Map<String, String> loadGangColors(Connection connection) throws SQLException {
+        try (PreparedStatement select = connection.prepareStatement("SELECT gang_id, color FROM sc_gang_info");
+             ResultSet rows = select.executeQuery()) {
+            Map<String, String> colors = new HashMap<>();
+            while (rows.next()) {
+                colors.put(rows.getString(1), rows.getString(2));
+            }
+            return colors;
+        }
+    }
+
+    public Void saveGangColor(Connection connection, String gangId, String color) throws SQLException {
+        try (PreparedStatement delete = connection.prepareStatement(
+                "DELETE FROM sc_gang_info WHERE gang_id = ?")) {
+            delete.setString(1, gangId);
+            delete.executeUpdate();
+        }
+        try (PreparedStatement insert = connection.prepareStatement(
+                "INSERT INTO sc_gang_info (gang_id, color) VALUES (?, ?)")) {
+            insert.setString(1, gangId);
+            insert.setString(2, color);
+            insert.executeUpdate();
+        }
+        return null;
+    }
+
+    // ---- kit di partenza ----
+
+    /** Chi ha già ritirato il kit in questa gang, quanti kit da membro sono usciti, quello del capo. */
+    public KitState kitState(Connection connection, String gangId, UUID uuid) throws SQLException {
+        try (PreparedStatement select = connection.prepareStatement(
+                "SELECT uuid, boss FROM sc_gang_kit WHERE gang_id = ?")) {
+            select.setString(1, gangId);
+            try (ResultSet rows = select.executeQuery()) {
+                boolean claimed = false;
+                boolean bossTaken = false;
+                int members = 0;
+                while (rows.next()) {
+                    claimed |= rows.getString(1).equals(uuid.toString());
+                    if (rows.getInt(2) == 1) {
+                        bossTaken = true;
+                    } else {
+                        members++;
+                    }
+                }
+                return new KitState(claimed, bossTaken, members);
+            }
+        }
+    }
+
+    /**
+     * Registra il ritiro. Il kit del capo esce una volta sola per gang; quelli da membro sono
+     * al massimo {@code limit}; ogni persona ne ritira uno. Va eseguito in transazione.
+     */
+    public KitClaim claimKit(Connection connection, String gangId, UUID uuid, boolean leader,
+                             int limit, long now) throws SQLException {
+        KitState state = kitState(connection, gangId, uuid);
+        if (state.claimed()) {
+            return KitClaim.ALREADY;
+        }
+        boolean boss = leader && !state.bossTaken();
+        if (!boss && state.memberKits() >= limit) {
+            return KitClaim.EMPTY;
+        }
+        try (PreparedStatement insert = connection.prepareStatement(
+                "INSERT INTO sc_gang_kit (gang_id, uuid, boss, claimed_at) VALUES (?, ?, ?, ?)")) {
+            insert.setString(1, gangId);
+            insert.setString(2, uuid.toString());
+            insert.setInt(3, boss ? 1 : 0);
+            insert.setLong(4, now);
+            insert.executeUpdate();
+        }
+        return boss ? KitClaim.BOSS : KitClaim.MEMBER;
+    }
+
+    /** Annulla un ritiro quando la consegna non è riuscita. */
+    public Void releaseKit(Connection connection, String gangId, UUID uuid) throws SQLException {
+        try (PreparedStatement delete = connection.prepareStatement(
+                "DELETE FROM sc_gang_kit WHERE gang_id = ? AND uuid = ?")) {
+            delete.setString(1, gangId);
+            delete.setString(2, uuid.toString());
+            delete.executeUpdate();
+        }
+        return null;
+    }
+
     /** Crea la gang con il suo capo. Va eseguito in transazione. */
     public Void createGang(Connection connection, GangRow gang, MemberRow leader) throws SQLException {
         try (PreparedStatement insert = connection.prepareStatement(
@@ -237,6 +344,16 @@ public final class CityRepository {
     public Void deleteGang(Connection connection, String gangId) throws SQLException {
         try (PreparedStatement delete = connection.prepareStatement(
                 "DELETE FROM sc_gang_member WHERE gang_id = ?")) {
+            delete.setString(1, gangId);
+            delete.executeUpdate();
+        }
+        try (PreparedStatement delete = connection.prepareStatement(
+                "DELETE FROM sc_gang_kit WHERE gang_id = ?")) {
+            delete.setString(1, gangId);
+            delete.executeUpdate();
+        }
+        try (PreparedStatement delete = connection.prepareStatement(
+                "DELETE FROM sc_gang_info WHERE gang_id = ?")) {
             delete.setString(1, gangId);
             delete.executeUpdate();
         }

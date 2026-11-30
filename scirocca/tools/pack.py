@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rigenera il resource pack di Scirocca: icone, oggetti e ATM 3D.
+"""Rigenera il resource pack di Scirocca: icone, menu, HUD, oggetti e ATM 3D.
 
 Uso (dalla radice del progetto, serve Pillow):
     python3 tools/pack.py                      # riscrive resource-pack/
@@ -13,6 +13,9 @@ import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import menu  # noqa: E402  (grafica dei menu, nella stessa cartella)
 
 ROOT = Path(__file__).resolve().parent.parent / "resource-pack"
 ASSETS = ROOT / "assets" / "scirocca"
@@ -126,6 +129,7 @@ def build_font():
     # I codici devono coincidere con quelli di Theme.java.
     glyphs = [(name, 0xE001 + i, ui_icon(name)) for i, name in enumerate(UI_ORDER)]
     glyphs += [("ruolo_" + role, 0xE010 + i, role_badge(role)) for i, role in enumerate(ROLE_ORDER)]
+    glyphs += [(name, 0xE020 + i, menu.hud_icon(name)) for i, name in enumerate(menu.HUD_ORDER)]
     for name, code, image in glyphs:
         save(image, ASSETS / "textures" / "font" / f"{name}.png")
         providers.append({"type": "bitmap", "file": f"scirocca:font/{name}.png",
@@ -224,6 +228,14 @@ def build_items():
                    {"parent": "minecraft:item/generated",
                     "textures": {"layer0": f"scirocca:item/{name}"}})
         item_definition(name)
+
+
+def build_gang():
+    menu.gui_font(save, write_json, ASSETS)
+    menu.small_font(save, write_json, ASSETS)
+    # Oggetto invisibile: copre i riquadri disegnati nei menu.
+    write_json(ASSETS / "items" / "vuoto.json", {"model": {"type": "minecraft:empty"}})
+    save(menu.contact_skin(), ASSETS / "textures" / "entity" / "contatto.png")
 
 
 def item_definition(name):
@@ -462,6 +474,7 @@ if __name__ == "__main__":
     build_font()
     build_items()
     build_atm()
+    build_gang()
     if len(sys.argv) == 3 and sys.argv[1] == "--anteprima":
         preview(sys.argv[2])
     print("resource pack rigenerato in", ROOT)

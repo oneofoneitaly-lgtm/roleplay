@@ -20,7 +20,8 @@ public final class Weapons {
     /** Solo lettere, numeri, trattini: il titolo finisce dentro un comando da console. */
     private static final Pattern SAFE = Pattern.compile("[A-Za-z0-9_-]{1,48}");
 
-    public record Offer(String weapon, String name, long priceCents) {
+    /** {@code model} è il custom model data dell'arma, 0 se sconosciuto: serve per l'icona. */
+    public record Offer(String weapon, String name, long priceCents, int model) {
     }
 
     /** Per quanto tempo si riusa l'elenco letto dai file (evita di rileggerli a ogni tasto). */
@@ -43,7 +44,7 @@ public final class Weapons {
             long price = Money.parse(city.settings().text("armi.prezzo-predefinito"))
                     .orElse(FALLBACK_PRICE_CENTS);
             return detected().stream()
-                    .map(weapon -> new Offer(weapon, weapon.replace('_', ' '), price))
+                    .map(weapon -> new Offer(weapon, weapon.replace('_', ' '), price, 0))
                     .toList();
         }
         List<Offer> offers = new ArrayList<>();
@@ -54,8 +55,10 @@ public final class Weapons {
             }
             Object name = entry.get("nome");
             Object price = entry.get("prezzo");
+            Object model = entry.get("modello");
             offers.add(new Offer(weapon.toString(), name == null ? weapon.toString() : name.toString(),
-                    price == null ? 0 : Money.parse(price.toString()).orElse(0)));
+                    price == null ? 0 : Money.parse(price.toString()).orElse(0),
+                    model instanceof Number number ? number.intValue() : 0));
         }
         return offers;
     }
@@ -108,6 +111,16 @@ public final class Weapons {
                 }
             }
         }
+    }
+
+    /** Fa rileggere subito l'elenco, dopo aver aggiunto armi. */
+    static void forget() {
+        detectedAt = 0;
+    }
+
+    /** Vero se il file dell'arma è nella cartella di WeaponMechanics. */
+    public static boolean installed(String weapon) {
+        return detected().stream().anyMatch(found -> found.equalsIgnoreCase(weapon));
     }
 
     public static boolean available() {

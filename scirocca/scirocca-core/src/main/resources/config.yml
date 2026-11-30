@@ -24,6 +24,8 @@ modules:
   hud: true
   # Invio della resource pack (impostazioni in citta.yml)
   pack: true
+  # Copia le armi di plugins/SciroccaCore/armi dentro WeaponMechanics
+  armi: true
   # Moduli esterni (si possono spegnere da qui senza togliere il jar)
   market: true
 

@@ -23,6 +23,24 @@ public final class Theme {
     public static final TextColor ALERT = TextColor.color(0xFF3B5C);
 
     private static final Key ICON_FONT = Key.key("scirocca", "icons");
+    private static final Key GUI_FONT = Key.key("scirocca", "gui");
+    private static final Key SMALL_FONT = Key.key("scirocca", "small");
+
+    /** Spazi negativi di gui.json: portano il cursore sull'angolo del menu e poi sul titolo. */
+    private static final String TO_CORNER = "\uF801";
+    private static final String TO_TITLE = "\uF802";
+
+    /** Sfondi dei menu definiti in resource-pack/assets/scirocca/font/gui.json. */
+    private static final Map<String, String> MENUS = Map.ofEntries(
+            Map.entry("principale", "\uE101"),
+            Map.entry("principale_capo", "\uE102"),
+            Map.entry("fonda", "\uE103"),
+            Map.entry("fonda_invito", "\uE104"),
+            Map.entry("elenco", "\uE105"),
+            Map.entry("membro", "\uE106"),
+            Map.entry("cassa", "\uE107"),
+            Map.entry("conferma", "\uE108"),
+            Map.entry("kit", "\uE109"));
 
     /** Caratteri dell'area privata Unicode definiti in resource-pack/assets/scirocca/font/icons.json. */
     private static final Map<String, String> ICONS = Map.ofEntries(
@@ -41,7 +59,12 @@ public final class Theme {
             Map.entry("ruolo_meccanico", "\uE014"),
             Map.entry("ruolo_tassista", "\uE015"),
             Map.entry("ruolo_giornalista", "\uE016"),
-            Map.entry("ruolo_sindaco", "\uE017"));
+            Map.entry("ruolo_sindaco", "\uE017"),
+            Map.entry("hud_lavoro", "\uE020"),
+            Map.entry("hud_gang", "\uE021"),
+            Map.entry("hud_banca", "\uE022"),
+            Map.entry("hud_online", "\uE023"),
+            Map.entry("hud_ora", "\uE024"));
 
     private final TagResolver resolver;
     private final boolean iconsEnabled;
@@ -62,6 +85,11 @@ public final class Theme {
                 .build();
     }
 
+    /** Vero se i giocatori ricevono la resource pack: senza, niente glifi o modelli propri. */
+    public boolean iconsEnabled() {
+        return iconsEnabled;
+    }
+
     /**
      * L'icona seguita da uno spazio. Vuoto se il nome è sconosciuto o le icone sono spente:
      * senza resource pack il carattere apparirebbe come un quadrato.
@@ -74,6 +102,38 @@ public final class Theme {
         return Optional.of(Component.text(glyph + " ")
                 .font(ICON_FONT)
                 .color(TextColor.color(0xFFFFFF)));
+    }
+
+    /** L'icona senza spazi attorno; vuoto alle stesse condizioni di {@link #icon}. */
+    public Optional<Component> glyph(String name) {
+        String glyph = ICONS.get(name);
+        if (!iconsEnabled || glyph == null) {
+            return Optional.empty();
+        }
+        return Optional.of(Component.text(glyph)
+                .font(ICON_FONT)
+                .color(TextColor.color(0xFFFFFF)));
+    }
+
+    /** Testo in maiuscoletto piccolo; senza resource pack resta testo normale. */
+    public Component small(Component text) {
+        return iconsEnabled ? text.font(SMALL_FONT) : text;
+    }
+
+    /**
+     * Titolo di un menu da sei righe: davanti al testo mette lo sfondo disegnato.
+     * Senza resource pack resta il solo testo.
+     */
+    public Component menuTitle(String background, Component title) {
+        String glyph = MENUS.get(background);
+        if (!iconsEnabled || glyph == null) {
+            return title;
+        }
+        return Component.empty()
+                .append(Component.text(TO_CORNER + glyph + TO_TITLE)
+                        .font(GUI_FONT)
+                        .color(TextColor.color(0xFFFFFF)))
+                .append(title);
     }
 
     /**
