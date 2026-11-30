@@ -1,0 +1,35 @@
+# Scirocca Core
+
+database:
+  # sqlite  -> nessuna installazione, adatto al server di test
+  # mariadb -> consigliato in produzione
+  type: sqlite
+  host: 127.0.0.1
+  port: 3306
+  name: scirocca
+  user: scirocca
+  password: ""
+  pool-size: 8
+
+modules:
+  interaction: true
+  bank: true
+  # Moduli esterni (si possono spegnere da qui senza togliere il jar)
+  market: true
+
+bank:
+  starting-balance: "250.00"
+  max-transfer: "100000.00"
+  # Il blocco che diventa sportello bancario (accovacciato + click destro a mano vuota)
+  terminal-block: LODESTONE
+  # Massimo 5 importi rapidi
+  quick-amounts: ["10", "50", "100", "500"]
+
+interaction:
+  timeout-seconds: 20
+  # Distanza massima dal bersaglio (menu e pagamenti di persona)
+  max-target-distance: 6.0
+
+branding:
+  # Attivare solo dopo aver distribuito il resource pack della cartella resource-pack/
+  resource-pack-icons: false

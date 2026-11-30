@@ -1,0 +1,59 @@
+package it.adryh.scirocca.core.text;
+
+import it.adryh.scirocca.api.text.Theme;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.util.logging.Level;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** Testi di messages.yml, con i valori del jar come riserva per le chiavi mancanti. */
+public final class Messages {
+
+    private final YamlConfiguration texts;
+    private final Theme theme;
+
+    private Messages(YamlConfiguration texts, Theme theme) {
+        this.texts = texts;
+        this.theme = theme;
+    }
+
+    public static Messages load(JavaPlugin plugin, Theme theme) {
+        File file = new File(plugin.getDataFolder(), "messages.yml");
+        if (!file.exists()) {
+            plugin.saveResource("messages.yml", false);
+        }
+        YamlConfiguration texts = YamlConfiguration.loadConfiguration(file);
+        try (InputStream bundled = plugin.getResource("messages.yml")) {
+            if (bundled != null) {
+                try (Reader reader = new InputStreamReader(bundled, StandardCharsets.UTF_8)) {
+                    texts.setDefaults(YamlConfiguration.loadConfiguration(reader));
+                }
+            }
+        } catch (IOException e) {
+            plugin.getLogger().log(Level.WARNING, "Impossibile leggere i messaggi predefiniti", e);
+        }
+        return new Messages(texts, theme);
+    }
+
+    /** Testo senza prefisso, per menu e righe di elenco. */
+    public Component get(String key, TagResolver... placeholders) {
+        String template = texts.getString(key);
+        if (template == null) {
+            return Component.text("Messaggio mancante: " + key);
+        }
+        return theme.render(template, placeholders);
+    }
+
+    /** Messaggio in chat con il prefisso cittadino. */
+    public void send(CommandSender receiver, String key, TagResolver... placeholders) {
+        receiver.sendMessage(get("prefix").append(get(key, placeholders)));
+    }
+}

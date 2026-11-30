@@ -1,0 +1,30 @@
+name: SciroccaCore
+version: '${version}'
+main: it.adryh.scirocca.core.Main
+api-version: '1.21.11'
+authors: [Adryh01]
+description: Core del server Roleplay Scirocca
+# Scaricate dal server al primo avvio. Le versioni arrivano da gradle/libs.versions.toml.
+libraries:
+  - com.zaxxer:HikariCP:${hikariVersion}
+  - org.mariadb.jdbc:mariadb-java-client:${mariadbVersion}
+
+commands:
+  scirocca:
+    description: Stato del Core e dei moduli
+    permission: scirocca.admin
+  banca:
+    description: Saldo, movimenti e pagamenti
+    usage: /banca [saldo|movimenti|paga <giocatore> <importo> [causale]]
+    permission: scirocca.banca
+  ispeziona:
+    description: Apre il menu olografico su ciò che stai guardando
+    permission: scirocca.interazione
+
+permissions:
+  scirocca.admin:
+    default: op
+  scirocca.banca:
+    default: true
+  scirocca.interazione:
+    default: true
