@@ -14,63 +14,7 @@ atm:
 stipendi:
   intervallo-minuti: 15
 
-# icona: ruolo_<id> e' quella predefinita (cittadino, polizia, medico, bancario, meccanico,
-# tassista, giornalista, sindaco). Un lavoro nuovo senza icona mostra la sigla.
-# I lavori "polizia", "medico", "bancario" e "sindaco" hanno poteri speciali: non cambiare questi nomi.
-# stipendio: pagato solo a chi e' in servizio (il cittadino lo riceve sempre).
-lavori:
-  cittadino:
-    nome: "Cittadino"
-    colore: "#F2E3C6"
-    sigla: ""
-    stipendio: "20"
-  polizia:
-    nome: "Polizia"
-    colore: "#4D8DFF"
-    sigla: "POL"
-    stipendio: "120"
-    dotazione: [manette]
-    chiamate: true
-    nomina-sindaco: true
-  medico:
-    nome: "Medico"
-    colore: "#FF3B5C"
-    sigla: "MED"
-    stipendio: "120"
-    dotazione: [medkit]
-    chiamate: true
-    nomina-sindaco: true
-  bancario:
-    nome: "Bancario"
-    colore: "#2EE6C5"
-    sigla: "BAN"
-    stipendio: "100"
-    nomina-sindaco: true
-  meccanico:
-    nome: "Meccanico"
-    colore: "#FFB547"
-    sigla: "MEC"
-    stipendio: "80"
-    chiamate: true
-    nomina-sindaco: true
-  tassista:
-    nome: "Tassista"
-    colore: "#FFE14D"
-    sigla: "TAXI"
-    stipendio: "70"
-    chiamate: true
-    nomina-sindaco: true
-  giornalista:
-    nome: "Giornalista"
-    colore: "#C58CFF"
-    sigla: "STAMPA"
-    stipendio: "70"
-    nomina-sindaco: true
-  sindaco:
-    nome: "Sindaco"
-    colore: "#FF6B4A"
-    sigla: "SINDACO"
-    stipendio: "200"
+# I lavori sono nel file lavori.yml.
 
 polizia:
   multa-massima: "5000"
@@ -133,6 +77,11 @@ gang:
 # Con le liste vuote non c'e' niente da configurare: le tue armi compaiono da sole.
 armi:
   comando: "wm give %giocatore% %arma% 1"
+  # true: tutti possono usare le armi (di base WeaponMechanics le lascia usare solo agli OP)
+  permesso-per-tutti: true
+  # true: spegne l'invio automatico della resource pack di WeaponMechanics, che sostituirebbe
+  # quella di Scirocca. Le armi di Adryh hanno gia' la loro pack inviata da Scirocca.
+  disattiva-pack-weaponmechanics: true
   attesa-polizia-secondi: 300
   # Lista vuota ([]) = TUTTE le armi trovate in plugins/WeaponMechanics/weapons.
   # Per sceglierle a mano sostituisci [] con voci come queste (arma = titolo nel file dell'arma):
@@ -147,9 +96,12 @@ armi:
 hud:
   # La HUD in alto a destra (serve la resource pack inviata dal server)
   schermo: true
+  # Vita, armatura, cibo e colpi sopra la hotbar. La resource pack nasconde i cuori:
+  # con false i giocatori restano senza indicatori.
+  barre: true
   fuso-orario: "Europe/Rome"
   tab: true
-  # Icona del ruolo sopra la testa e in chat
+  # Targhetta del ruolo sopra la testa e in chat
   nametag: true
   chat: true
   aggiorna-secondi: 2

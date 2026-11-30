@@ -1,5 +1,6 @@
 package it.adryh.scirocca.economy;
 
+import it.adryh.scirocca.api.text.SmallCapsText;
 import it.adryh.scirocca.api.SciroccaApi;
 import it.adryh.scirocca.api.bank.AccountId;
 import it.adryh.scirocca.api.bank.Money;
@@ -115,6 +116,6 @@ final class MarketCommands implements CommandExecutor {
 
     private void send(CommandSender receiver, String template,
                       net.kyori.adventure.text.minimessage.tag.resolver.TagResolver... placeholders) {
-        receiver.sendMessage(api.theme().render(template, placeholders));
+        receiver.sendMessage(SmallCapsText.of(api.theme().render(template, placeholders)));
     }
 }

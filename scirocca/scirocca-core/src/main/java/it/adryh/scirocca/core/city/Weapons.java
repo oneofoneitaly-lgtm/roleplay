@@ -10,8 +10,12 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
 /** Consegna delle armi di WeaponMechanics tramite il suo comando da console. */
@@ -27,6 +31,9 @@ public final class Weapons {
     /** Per quanto tempo si riusa l'elenco letto dai file (evita di rileggerli a ogni tasto). */
     private static final long CACHE_MILLIS = 30_000;
     private static final long FALLBACK_PRICE_CENTS = 150_000;
+
+    /** Dove WeaponMechanics scrive il nome dell'arma sull'oggetto. */
+    private static final NamespacedKey TITLE = new NamespacedKey("weaponmechanics", "weapon-title");
 
     private static List<String> detected = List.of();
     private static long detectedAt;
@@ -127,6 +134,24 @@ public final class Weapons {
         return Bukkit.getPluginManager().isPluginEnabled("WeaponMechanics");
     }
 
+    /** Le armi dell'elenco di cui manca il file. */
+    public static List<String> missing(List<String> weapons) {
+        return weapons.stream().filter(weapon -> !installed(weapon)).toList();
+    }
+
+    private static int carried(Player player, String weapon) {
+        int count = 0;
+        for (ItemStack item : player.getInventory().getContents()) {
+            ItemMeta meta = item == null ? null : item.getItemMeta();
+            if (meta != null && weapon.equalsIgnoreCase(
+                    meta.getPersistentDataContainer().get(TITLE, PersistentDataType.STRING))) {
+                count += item.getAmount();
+            }
+        }
+        return count;
+    }
+
+    /** Vero se l'arma è stata consegnata. */
     public static boolean give(City city, Player player, Offer offer) {
         // I nomi dei giocatori con spazi (client non Java) romperebbero il comando.
         if (!available() || player.getName().contains(" ")) {
@@ -135,6 +160,17 @@ public final class Weapons {
         String command = city.settings().text("armi.comando")
                 .replace("%giocatore%", player.getName())
                 .replace("%arma%", offer.weapon());
-        return Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+        // Con il comando di WeaponMechanics si controlla che l'arma sia arrivata davvero: il
+        // comando risulta eseguito anche quando WeaponMechanics la rifiuta.
+        boolean verify = command.startsWith("wm ") || command.startsWith("weaponmechanics ");
+        int before = verify ? carried(player, offer.weapon()) : 0;
+        boolean ran = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+        if (ran && verify && carried(player, offer.weapon()) <= before) {
+            city.plugin().getLogger().warning("Arma non consegnata a " + player.getName()
+                    + " con il comando: " + command + ". Controlla gli errori di WeaponMechanics "
+                    + "all'avvio o dopo /wm reload.");
+            return false;
+        }
+        return ran;
     }
 }

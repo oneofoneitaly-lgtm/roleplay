@@ -4,20 +4,20 @@ Usato da tools/pack.py. Codici, larghezze e colori devono coincidere con HudCanv
 """
 from PIL import Image
 
+# Le lettere sono in maiuscoletto (alte 5, appoggiate in basso); le cifre sono alte 7.
+SMALL_CAPS = {
+    "A": ".###.|#...#|#####|#...#|#...#", "B": "####.|#...#|####.|#...#|####.", "C": ".####|#....|#....|#....|.####",
+    "D": "####.|#...#|#...#|#...#|####.", "E": "#####|#....|####.|#....|#####", "F": "#####|#....|####.|#....|#....",
+    "G": ".####|#....|#..##|#...#|.###.", "H": "#...#|#...#|#####|#...#|#...#", "I": "###|.#.|.#.|.#.|###",
+    "J": "....#|....#|....#|#...#|.###.", "K": "#...#|#..#.|###..|#..#.|#...#", "L": "#....|#....|#....|#....|#####",
+    "M": "#...#|##.##|#.#.#|#...#|#...#", "N": "#...#|##..#|#.#.#|#..##|#...#", "O": ".###.|#...#|#...#|#...#|.###.",
+    "P": "####.|#...#|####.|#....|#....", "Q": ".###.|#...#|#...#|.####|....#", "R": "####.|#...#|####.|#..#.|#...#",
+    "S": ".####|#....|.###.|....#|####.", "T": "#####|..#..|..#..|..#..|..#..", "U": "#...#|#...#|#...#|#...#|.###.",
+    "V": "#...#|#...#|#...#|.#.#.|..#..", "W": "#...#|#...#|#.#.#|##.##|#...#", "X": "#...#|.#.#.|..#..|.#.#.|#...#",
+    "Y": "#...#|.#.#.|..#..|..#..|..#..", "Z": "#####|...#.|..#..|.#...|#####",
+}
 LETTERS = {
-    "A": ".###.|#...#|#...#|#####|#...#|#...#|#...#", "B": "####.|#...#|#...#|####.|#...#|#...#|####.",
-    "C": ".###.|#...#|#....|#....|#....|#...#|.###.", "D": "####.|#...#|#...#|#...#|#...#|#...#|####.",
-    "E": "#####|#....|#....|####.|#....|#....|#####", "F": "#####|#....|#....|####.|#....|#....|#....",
-    "G": ".###.|#...#|#....|#.###|#...#|#...#|.###.", "H": "#...#|#...#|#...#|#####|#...#|#...#|#...#",
-    "I": "###|.#.|.#.|.#.|.#.|.#.|###", "J": "....#|....#|....#|....#|#...#|#...#|.###.",
-    "K": "#...#|#..#.|#.#..|##...|#.#..|#..#.|#...#", "L": "#....|#....|#....|#....|#....|#....|#####",
-    "M": "#...#|##.##|#.#.#|#...#|#...#|#...#|#...#", "N": "#...#|##..#|#.#.#|#..##|#...#|#...#|#...#",
-    "O": ".###.|#...#|#...#|#...#|#...#|#...#|.###.", "P": "####.|#...#|#...#|####.|#....|#....|#....",
-    "Q": ".###.|#...#|#...#|#...#|#.#.#|#..#.|.##.#", "R": "####.|#...#|#...#|####.|#.#..|#..#.|#...#",
-    "S": ".####|#....|#....|.###.|....#|....#|####.", "T": "#####|..#..|..#..|..#..|..#..|..#..|..#..",
-    "U": "#...#|#...#|#...#|#...#|#...#|#...#|.###.", "V": "#...#|#...#|#...#|#...#|#...#|.#.#.|..#..",
-    "W": "#...#|#...#|#...#|#...#|#.#.#|##.##|#...#", "X": "#...#|#...#|.#.#.|..#..|.#.#.|#...#|#...#",
-    "Y": "#...#|#...#|.#.#.|..#..|..#..|..#..|..#..", "Z": "#####|....#|...#.|..#..|.#...|#....|#####",
+    **{name: "|".join(["." * len(art.split("|")[0])] * 2 + [art]) for name, art in SMALL_CAPS.items()},
     "0": ".###.|#...#|#..##|#.#.#|##..#|#...#|.###.", "1": "..#..|.##..|..#..|..#..|..#..|..#..|#####",
     "2": ".###.|#...#|....#|..##.|.#...|#....|#####", "3": ".###.|#...#|....#|..##.|....#|#...#|.###.",
     "4": "...##|..#.#|.#..#|#...#|#####|....#|....#", "5": "#####|#....|####.|....#|....#|#...#|.###.",
@@ -54,6 +54,65 @@ TOP = 4
 PILL_HEIGHT = 15
 PILL = (10, 12, 20, 168)
 FILL_COUNT = 8
+
+# Barre in basso: nome, larghezza e altezza di ogni blocco, colore, stati (pieno, mezzo, vuoto).
+# L'ordine dei codici (da U+E300) e' quello di HudBars.java.
+SEGMENTS = [("vita", 9, 8, (232, 48, 58), ("full", "empty")),
+            ("armatura", 6, 7, (45, 135, 240), ("full", "half", "empty")),
+            ("cibo", 5, 7, (240, 178, 44), ("full", "half", "empty"))]
+GUN = "..............|#############|#############|.###########.|..###...##...|..###....#...|.####........|.###.........|.###........."
+BORDER = (6, 8, 13, 215)
+EMPTY = (44, 48, 62, 175)
+# Distanza del bordo superiore di ogni elemento dal fondo dello schermo.
+FROM_BOTTOM = {"vita": 31, "armatura": 40, "cibo": 40, "cifre": 42, "arma": 43}
+
+
+def segment_sheet(width, height, color, states):
+    sheet = Image.new("RGBA", (width, height * len(states)), (0, 0, 0, 0))
+    for index, state in enumerate(states):
+        for y in range(height):
+            for x in range(width):
+                pixel = BORDER
+                if 0 < x < width - 1 and 0 < y < height - 1:
+                    inner = x - 1
+                    filled = state == "full" or (state == "half" and inner < (width - 2 + 1) // 2)
+                    shade = 1.18 if y == 1 else (0.82 if y == height - 2 else 1.0)
+                    pixel = tuple(min(255, int(c * shade)) for c in color) + (255,) if filled else EMPTY
+                sheet.putpixel((x, index * height + y), pixel)
+    return sheet
+
+
+def gun_icon():
+    rows = GUN.split("|")
+    image = Image.new("RGBA", (13, 9), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, bit in enumerate(row[:13]):
+            if bit == "#":
+                image.putpixel((x, y), (255, 190 - y * 6, 46, 255))
+    return image
+
+
+def stats_ascent(name):
+    # Lo shader aggiunge (altezza dello schermo - 100): il bordo superiore sta a 100 - distanza.
+    return FROM_BOTTOM[name] - 90
+
+
+def build_stats(save, write_json, assets, spaces, letter_chars):
+    providers = [{"type": "space", "advances": spaces},
+                 {"type": "bitmap", "file": "scirocca:hud/lettere.png", "ascent": stats_ascent("cifre"),
+                  "height": 7, "chars": letter_chars}]
+    code = 0xE300
+    for name, width, height, color, states in SEGMENTS:
+        save(segment_sheet(width, height, color, states), assets / "textures" / "hud" / f"barra_{name}.png")
+        providers.append({"type": "bitmap", "file": f"scirocca:hud/barra_{name}.png",
+                          "ascent": stats_ascent(name), "height": height,
+                          "chars": [chr(code + i) for i in range(len(states))]})
+        code += len(states)
+    save(gun_icon(), assets / "textures" / "hud" / "arma.png")
+    providers.append({"type": "bitmap", "file": "scirocca:hud/arma.png", "ascent": stats_ascent("arma"),
+                      "height": 9, "chars": [chr(code)]})
+    write_json(assets / "font" / "hud_stats.json", {"providers": providers})
+
 
 # Il testo del primo boss bar e' disegnato a y = 3 e un glifo parte da y + 7 - ascent.
 def ascent(row, offset):
@@ -139,14 +198,25 @@ void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
     vec4 color = Color;
 
-    // Il colore riservato (254, 253, n) nell'interfaccia sposta il testo dal centro
-    // dello schermo al bordo destro e lo colora con la tinta n.
     ivec3 code = ivec3(round(Color.rgb * 255.0));
-    if (code.r == 254 && code.g == 253 && code.b < %d && ProjMat[2][3] == 0.0) {
-        float width = 2.0 / ProjMat[0][0];
-        float centre = floor(ceil(width - 0.001) / 2.0);
-        gl_Position.x += (width - centre) * ProjMat[0][0];
-        color.rgb = SCIROCCA_TINTS[code.b];
+    if (ProjMat[2][3] == 0.0) {
+        vec2 screen = abs(vec2(2.0 / ProjMat[0][0], 2.0 / ProjMat[1][1]));
+        // Colori riservati: (254, 253, n) porta il testo al bordo destro, (254, 252, n)
+        // in fondo allo schermo. In entrambi i casi la scritta prende la tinta n.
+        if (code.r == 254 && (code.g == 253 || code.g == 252) && code.b < %d) {
+            if (code.g == 253) {
+                float centre = floor(ceil(screen.x - 0.001) / 2.0);
+                gl_Position.x += (screen.x - centre) * ProjMat[0][0];
+            } else {
+                gl_Position.y += (ceil(screen.y - 0.001) - 100.0) * ProjMat[1][1];
+            }
+            color.rgb = SCIROCCA_TINTS[code.b];
+        } else if ((code == ivec3(128, 255, 32) || code == ivec3(0, 0, 0))
+                && Position.y > screen.y - 40.0 && Position.y < screen.y - 22.0
+                && abs(Position.x - screen.x * 0.5) < 24.0) {
+            // Il numero del livello starebbe sopra la barra della vita.
+            color.a = 0.0;
+        }
     }
 
     sphericalVertexDistance = fog_spherical_distance(Position);
@@ -180,6 +250,7 @@ def build(save, write_json, root):
             bitmap("riquadro", row, 0, PILL_HEIGHT, pill_chars),
             bitmap("icone", row, 2, 11, tile_chars),
         ]})
+    build_stats(save, write_json, assets, spaces, letter_chars)
     vanilla = root / "assets" / "minecraft"
     # La barra gialla porta la HUD: il suo disegno diventa trasparente.
     for part in ("background", "progress"):

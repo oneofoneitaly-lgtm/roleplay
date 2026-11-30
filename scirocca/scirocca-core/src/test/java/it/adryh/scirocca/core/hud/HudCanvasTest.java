@@ -25,14 +25,50 @@ class HudCanvasTest {
     @Test
     void everyRowHasNoWidth() {
         for (String value : List.of("", "1", "101.295,00 €", "GIORNALISTA", "x".repeat(80))) {
-            int total = 0;
-            for (Run run : HudCanvas.row(Icon.BANK, List.of(new Text(value, Tint.WHITE)))) {
-                for (char c : run.glyphs().toCharArray()) {
-                    total += advance(c);
-                }
-            }
-            assertEquals(0, total, value);
+            assertEquals(0, total(HudCanvas.row(Icon.BANK, List.of(new Text(value, Tint.WHITE)), 90)),
+                    value);
         }
+    }
+
+    @Test
+    void barsHaveNoWidthAndShowAmmoOnlyWithAWeapon() {
+        List<Run> armed = HudBars.compose(20, 7, 13, 288);
+        List<Run> unarmed = HudBars.compose(0, 0, 0, -1);
+        assertEquals(0, total(armed), "con arma");
+        assertEquals(0, total(unarmed), "senza arma");
+        assertTrue(glyphs(armed).contains("288"));
+        assertTrue(glyphs(armed).indexOf(HudBars.GUN) >= 0);
+        assertTrue(glyphs(unarmed).indexOf(HudBars.GUN) < 0);
+        assertEquals(20, count(armed, HudBars.HEALTH_FULL));
+        assertEquals(20, count(unarmed, HudBars.HEALTH_EMPTY));
+        assertEquals(3, count(armed, HudBars.ARMOR_FULL));
+        assertEquals(6, count(armed, HudBars.FOOD_FULL));
+    }
+
+    @Test
+    void healthKeepsOneBlockWhileAlive() {
+        assertEquals(0, HudBars.healthBlocks(0, 20));
+        assertEquals(1, HudBars.healthBlocks(0.1, 20));
+        assertEquals(10, HudBars.healthBlocks(20, 40));
+        assertEquals(20, HudBars.healthBlocks(30, 20));
+    }
+
+    private static String glyphs(List<Run> runs) {
+        StringBuilder all = new StringBuilder();
+        runs.forEach(run -> all.append(run.glyphs()));
+        return all.toString();
+    }
+
+    private static long count(List<Run> runs, char glyph) {
+        return glyphs(runs).chars().filter(c -> c == glyph).count();
+    }
+
+    private static int total(List<Run> runs) {
+        int total = 0;
+        for (char c : glyphs(runs).toCharArray()) {
+            total += advance(c);
+        }
+        return total;
     }
 
     @Test
@@ -44,9 +80,10 @@ class HudCanvasTest {
     @Test
     void colorsAreSeparatedByTint() {
         List<Run> runs = HudCanvas.row(Icon.ONLINE,
-                List.of(new Text("1", Tint.WHITE), new Text(" /20", Tint.GRAY)));
+                List.of(new Text("1", Tint.WHITE), new Text(" /20", Tint.GRAY)), 0);
         assertTrue(runs.stream().anyMatch(run -> run.tint() == Tint.GRAY && run.glyphs().startsWith(" /20")));
         assertEquals(0xFEFD01, Tint.GRAY.marker());
+        assertEquals(0xFEFC00, Tint.WHITE.bottomMarker());
     }
 
     /** Le larghezze scritte nel codice devono essere quelle dei disegni nella resource pack. */
@@ -114,6 +151,18 @@ class HudCanvasTest {
         }
         if (c >= '\uE220' && c <= '\uE225') {
             return 12;
+        }
+        if (c == '\uE300' || c == '\uE301') {
+            return 10;
+        }
+        if (c >= '\uE302' && c <= '\uE304') {
+            return 7;
+        }
+        if (c >= '\uE305' && c <= '\uE307') {
+            return 6;
+        }
+        if (c == HudBars.GUN) {
+            return 14;
         }
         return HudCanvas.advance(c);
     }

@@ -1,5 +1,6 @@
 package it.adryh.scirocca.core.text;
 
+import it.adryh.scirocca.api.text.SmallCapsText;
 import it.adryh.scirocca.api.text.Theme;
 import java.io.File;
 import java.io.IOException;
@@ -72,8 +73,13 @@ public final class Messages {
                 .toList();
     }
 
+    /** Come {@link #get}, in maiuscoletto: per chat e barra delle azioni. */
+    public Component chat(String key, TagResolver... placeholders) {
+        return SmallCapsText.of(get(key, placeholders));
+    }
+
     /** Messaggio in chat con il prefisso cittadino. */
     public void send(CommandSender receiver, String key, TagResolver... placeholders) {
-        receiver.sendMessage(get("prefix").append(get(key, placeholders)));
+        receiver.sendMessage(chat("prefix").append(chat(key, placeholders)));
     }
 }

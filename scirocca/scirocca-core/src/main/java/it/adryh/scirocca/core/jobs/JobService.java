@@ -21,7 +21,6 @@ import org.bukkit.entity.Player;
 public final class JobService {
 
     public static final String CITIZEN = "cittadino";
-    public static final String POLICE = "polizia";
     public static final String MEDIC = "medico";
     public static final String BANKER = "bancario";
     public static final String MAYOR = "sindaco";
@@ -46,11 +45,13 @@ public final class JobService {
                         Money.parse(settings.raw().getString(path + "stipendio", "0")).orElse(0),
                         settings.raw().getStringList(path + "dotazione"),
                         settings.raw().getBoolean(path + "chiamate", false),
-                        settings.raw().getBoolean(path + "nomina-sindaco", false)));
+                        settings.raw().getBoolean(path + "nomina-sindaco", false),
+                        settings.raw().getBoolean(path + "polizia", false),
+                        settings.raw().getBoolean(path + "libero", false)));
             }
         }
         jobs.putIfAbsent(CITIZEN, new Job(CITIZEN, "Cittadino", "#F2E3C6", "", "ruolo_cittadino",
-                0, List.of(), false, false));
+                0, List.of(), false, false, false, false));
     }
 
     public Map<String, Job> all() {
@@ -67,7 +68,7 @@ public final class JobService {
     }
 
     void assign(UUID uuid, String job) {
-        assigned.put(uuid, job);
+        assigned.put(uuid, JobIds.normalize(job));
         onDuty.remove(uuid);
     }
 
@@ -103,7 +104,21 @@ public final class JobService {
                 .map(Player.class::cast)
                 .toList();
     }
-    /** L'icona del ruolo; senza resource pack, o per un lavoro senza icona, la sigla colorata. */
+
+    /** Vero se è in servizio in un corpo di polizia. */
+    public boolean isPoliceOnDuty(Player player) {
+        return isOnDuty(player.getUniqueId()) && of(player.getUniqueId()).police();
+    }
+
+    /** Tutti gli agenti in servizio, di qualunque corpo. */
+    public List<Player> policeOnDuty() {
+        return Bukkit.getOnlinePlayers().stream()
+                .filter(this::isPoliceOnDuty)
+                .map(Player.class::cast)
+                .toList();
+    }
+
+    /** La targhetta del ruolo; senza resource pack, o per un lavoro senza targhetta, la sigla colorata. */
     public static Component badge(Theme theme, Job job) {
         return theme.icon(job.icon()).orElseGet(() -> job.tag().isEmpty()
                 ? Component.empty()

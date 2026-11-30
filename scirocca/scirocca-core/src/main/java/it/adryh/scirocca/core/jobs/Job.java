@@ -2,7 +2,7 @@ package it.adryh.scirocca.core.jobs;
 
 import java.util.List;
 
-/** Un lavoro definito in citta.yml. */
+/** Un lavoro definito in lavori.yml. */
 public record Job(
         String id,
         String name,
@@ -12,5 +12,7 @@ public record Job(
         long salaryCents,
         List<String> kit,
         boolean callable,
-        boolean mayorAssignable) {
+        boolean mayorAssignable,
+        boolean police,
+        boolean free) {
 }

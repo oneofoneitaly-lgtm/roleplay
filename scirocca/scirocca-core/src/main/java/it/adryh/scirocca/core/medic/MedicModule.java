@@ -163,7 +163,7 @@ public final class MedicModule implements SciroccaModule, Listener, InspectionPr
             } else if (entry.getValue() <= now) {
                 die(player);
             } else {
-                player.sendActionBar(city.messages().get("downed-countdown", Placeholder.unparsed(
+                player.sendActionBar(city.messages().chat("downed-countdown", Placeholder.unparsed(
                         "seconds", Long.toString((entry.getValue() - now) / 1000 + 1))));
             }
         }

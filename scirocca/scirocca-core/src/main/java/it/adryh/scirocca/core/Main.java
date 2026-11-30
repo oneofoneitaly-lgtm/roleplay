@@ -121,7 +121,7 @@ public final class Main extends JavaPlugin implements SciroccaApi {
     }
 
     private void registerCityModules(City city) {
-        JobService jobs = new JobService(city.settings());
+        JobService jobs = new JobService(CitySettings.load(this, "lavori.yml"));
         Restraints restraints = new Restraints(city);
         GangService gangs = new GangService();
         Places places = new Places(this);

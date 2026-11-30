@@ -26,14 +26,12 @@ import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 
@@ -126,7 +124,7 @@ final class GangMenus {
         GangColor[] colors = GangColor.values();
         for (int i = 0; i < colors.length; i++) {
             GangColor color = colors[i];
-            button(menu, slots[i], vestIcon(color, Component.text(color.label(), TextColor.color(color.rgb())),
+            button(menu, slots[i], item(swatch(color), Component.text(color.label(), TextColor.color(color.rgb())),
                     lines("gui-color-lore")), viewer -> confirmFounding(viewer, name, tag, color));
         }
         back(menu, this::visitor);
@@ -138,7 +136,8 @@ final class GangMenus {
                 Placeholder.unparsed("gang", name), Placeholder.unparsed("tag", tag),
                 Placeholder.unparsed("color", color.label()), price());
         confirm(player, text("gui-confirm-found-title"),
-                vestIcon(color, text("gui-confirm-found", values), lines("gui-confirm-found-lore", values)),
+                item(swatch(color), text("gui-confirm-found", values),
+                        lines("gui-confirm-found-lore", values)),
                 viewer -> {
                     viewer.closeInventory();
                     actions.create(viewer, name, tag, color, () -> reopen(viewer, this::kit));
@@ -171,7 +170,7 @@ final class GangMenus {
                     Placeholder.unparsed("amount", Integer.toString(gangs.membersOf(gang.id()).size())),
                     Placeholder.unparsed("max", Integer.toString(actions.maxMembers())),
                     Placeholder.unparsed("balance", Money.format(balance)));
-            menu.item(GangLayout.HEADER_SLOT, vestIcon(gang.color(),
+            menu.item(GangLayout.HEADER_SLOT, item(swatch(gang.color()),
                     text("gui-gang-card", values), lines("gui-gang-card-lore", values)));
 
             tile(menu, GangLayout.MEMBERS, Material.PLAYER_HEAD, "gui-members", "gui-members-lore",
@@ -466,7 +465,7 @@ final class GangMenus {
                     text("gui-weapon-name", Placeholder.unparsed("name", name)),
                     lines("gui-kit-item")));
         }
-        contents.add(vestIcon(gang.color(), text("gang-vest", GangActions.gangName(gang)),
+        contents.add(vestIcon(text("gang-vest-item", GangActions.gangName(gang)),
                 lines("gui-kit-item")));
         if (kit.food() > 0) {
             ItemStack food = item(Material.COOKED_BEEF, text("gui-kit-food",
@@ -504,7 +503,7 @@ final class GangMenus {
                     Placeholder.unparsed("tag", gang.tag()),
                     Placeholder.unparsed("position", Integer.toString(sorted.indexOf(gang) + 1)),
                     Placeholder.unparsed("amount", Integer.toString(gangs.membersOf(gang.id()).size())));
-            menu.item(slot, vestIcon(gang.color(), text("gui-ranking-name", values),
+            menu.item(slot, item(swatch(gang.color()), text("gui-ranking-name", values),
                     lines("gui-ranking-entry", values)));
         });
         if (sorted.isEmpty()) {
@@ -666,12 +665,27 @@ final class GangMenus {
         return item;
     }
 
-    private static ItemStack vestIcon(GangColor color, Component name, List<Component> lore) {
-        ItemStack item = new ItemStack(Material.LEATHER_CHESTPLATE);
-        LeatherArmorMeta meta = (LeatherArmorMeta) item.getItemMeta();
-        meta.setColor(Color.fromRGB(color.rgb()));
-        describe(meta, name, lore);
-        item.setItemMeta(meta);
+    /** Il campione del colore da scegliere. */
+    private static Material swatch(GangColor color) {
+        return switch (color) {
+            case ROSSO -> Material.RED_WOOL;
+            case ARANCIO -> Material.ORANGE_WOOL;
+            case GIALLO -> Material.YELLOW_WOOL;
+            case VERDE -> Material.LIME_WOOL;
+            case AZZURRO -> Material.LIGHT_BLUE_WOOL;
+            case VIOLA -> Material.PURPLE_WOOL;
+            case BIANCO -> Material.WHITE_WOOL;
+            case NERO -> Material.GRAY_WOOL;
+        };
+    }
+
+    private ItemStack vestIcon(Component name, List<Component> lore) {
+        ItemStack item = item(Material.LEATHER_CHESTPLATE, name, lore);
+        if (city.theme().iconsEnabled()) {
+            ItemMeta meta = item.getItemMeta();
+            meta.setItemModel(GangActions.VEST);
+            item.setItemMeta(meta);
+        }
         return item;
     }
 

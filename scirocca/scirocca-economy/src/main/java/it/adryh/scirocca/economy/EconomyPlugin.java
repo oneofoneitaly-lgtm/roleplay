@@ -1,5 +1,6 @@
 package it.adryh.scirocca.economy;
 
+import it.adryh.scirocca.api.text.SmallCapsText;
 import it.adryh.scirocca.api.SciroccaApi;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -35,8 +36,8 @@ public final class EconomyPlugin extends JavaPlugin {
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
                              @NotNull String label, String @NotNull [] args) {
         if (api != null) {
-            sender.sendMessage(api.theme().render(
-                    "<warm>Il mercato è in avvio o disattivato. Riprova tra poco.</warm>"));
+            sender.sendMessage(SmallCapsText.of(api.theme().render(
+                    "<warm>Il mercato è in avvio o disattivato. Riprova tra poco.</warm>")));
         }
         return true;
     }

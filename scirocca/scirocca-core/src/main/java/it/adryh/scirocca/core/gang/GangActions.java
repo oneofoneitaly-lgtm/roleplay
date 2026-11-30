@@ -27,11 +27,13 @@ import java.util.logging.Level;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.LeatherArmorMeta;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.components.EquippableComponent;
 
 /**
  * Tutto ciò che cambia una gang. Ogni metodo ricontrolla gradi e condizioni al momento
@@ -42,6 +44,9 @@ final class GangActions {
 
     record Invite(String gangId, String inviter, long expiresAt) {
     }
+
+    /** Modello dell'oggetto e dell'armatura indossata nella resource pack. */
+    static final NamespacedKey VEST = new NamespacedKey("scirocca", "giubbotto");
 
     private final City city;
     private final GangService gangs;
@@ -409,9 +414,18 @@ final class GangActions {
             possible.add(StarterKit.load(city.settings(), true));
         }
         // Senza le armi installate il ritiro non parte: non si consuma niente a vuoto.
-        if (!Weapons.available() || possible.stream().flatMap(kit -> kit.weapons().stream())
-                .anyMatch(weapon -> !Weapons.installed(weapon))) {
+        List<String> missing = Weapons.missing(possible.stream()
+                .flatMap(kit -> kit.weapons().stream()).distinct().toList());
+        if (!Weapons.available() || !missing.isEmpty()) {
             city.send(player, "gang-kit-unavailable");
+            if (player.hasPermission(City.ADMIN)) {
+                if (Weapons.available()) {
+                    city.send(player, "weapons-missing-files",
+                            Placeholder.unparsed("weapons", String.join(", ", missing)));
+                } else {
+                    city.send(player, "weapons-missing-plugin");
+                }
+            }
             return;
         }
         if (freeSlots(player) < possible.stream().mapToInt(StarterKit::slots).max().orElse(0)) {
@@ -458,12 +472,21 @@ final class GangActions {
         city.send(player, "gang-kit-claimed", gangName(gang));
     }
 
-    /** Il giubbotto di cuoio del colore della gang. */
+    /**
+     * Il giubbotto antiproiettile: uguale per tutte le gang, con l'aspetto della resource pack.
+     * Protegge come il corpetto di cuoio su cui si basa.
+     */
     ItemStack vest(Gang gang) {
         ItemStack item = new ItemStack(Material.LEATHER_CHESTPLATE);
-        LeatherArmorMeta meta = (LeatherArmorMeta) item.getItemMeta();
-        meta.setColor(Color.fromRGB(gang.color().rgb()));
-        meta.displayName(city.messages().get("gang-vest", gangName(gang))
+        ItemMeta meta = item.getItemMeta();
+        if (city.theme().iconsEnabled()) {
+            meta.setItemModel(VEST);
+            EquippableComponent worn = meta.getEquippable();
+            worn.setSlot(EquipmentSlot.CHEST);
+            worn.setModel(VEST);
+            meta.setEquippable(worn);
+        }
+        meta.displayName(city.messages().get("gang-vest-item", gangName(gang))
                 .decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false));
         item.setItemMeta(meta);
         return item;

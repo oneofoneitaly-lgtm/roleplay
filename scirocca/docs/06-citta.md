@@ -1,6 +1,7 @@
 # La città: carta, ATM, ruoli, gang, armi, HUD
 
-Tutto si configura in `plugins/SciroccaCore/citta.yml`. Dopo una modifica riavvia il server.
+Tutto si configura in `plugins/SciroccaCore/citta.yml` (i lavori in `lavori.yml`). Dopo una modifica
+riavvia il server.
 
 ## Prima configurazione (da operatore)
 
@@ -10,7 +11,7 @@ Tutto si configura in `plugins/SciroccaCore/citta.yml`. Dopo una modifica riavvi
 | Girarlo di 90° o toglierlo | `/atm ruota` · `/atm rimuovi` |
 | Prendere la tua carta | `/carta richiedi` |
 | Dare soldi a un giocatore (anche offline) | `/banca dai <nick> 10000` |
-| Assegnare un lavoro | `/lavoro imposta <nick> polizia` |
+| Assegnare un lavoro | `/lavoro imposta <nick> lspd` |
 | Punto della prigione e punto di uscita | `/prigione imposta` · `/prigione uscita` |
 | Armeria della polizia (dove sei) | `/armeria imposta` |
 | Contatto delle gang (dove sei, rivolto come te) | `/gang npc` · `/gang npc rimuovi` |
@@ -27,22 +28,29 @@ Gli ATM non sono blocchi solidi: appoggiali a un muro.
 
 ## Ruoli
 
+I lavori stanno in `lavori.yml`: nome, colore, scritta, stipendio e poteri.
+
 | Ruolo | Id | Cosa fa |
 |---|---|---|
 | Cittadino | `cittadino` | stipendio base |
-| Polizia | `polizia` | manette, perquisizione, `/multa`, `/arresta`, `/rilascia`, `/armeria`, `/radio` |
+| LSPD, Sceriffo, FBI | `lspd`, `sceriffo`, `fbi` | manette, perquisizione, `/multa`, `/arresta`, `/rilascia`, `/armeria`, radio comune |
 | Medico | `medico` | medikit: rianima chi è a terra e cura |
 | Bancario | `bancario` | rilascia le carte |
-| Meccanico, tassista | `meccanico`, `tassista` | ricevono le chiamate, emettono fatture |
-| Giornalista | `giornalista` | ruolo narrativo |
+| Pompiere, avvocato, meccanico | `pompiere`, `avvocato`, `meccanico` | ricevono le chiamate, emettono fatture |
+| Giudice, giornalista | `giudice`, `giornalista` | ruoli narrativi |
+| Liberi | `tassista`, `corriere`, `camionista`, `netturbino`, `contadino`, `pescatore`, `minatore`, `boscaiolo`, `cuoco`, `barista` | chiunque li prende con `/lavoro scegli <nome>` |
 | Sindaco | `sindaco` | nomina e licenzia i ruoli |
 
-`/servizio` entra ed esce dal servizio. **L'icona del ruolo compare solo in servizio**: sopra la
-testa, in TAB e in chat; fuori servizio si vede quella del cittadino. La tua HUD mostra
-sempre il tuo lavoro.
+I lavori nuovi hanno nome, targhetta, stipendio in servizio e (alcuni) le chiamate: non hanno
+ancora meccaniche proprie. Chi nelle versioni precedenti era `polizia` ora è `lspd`.
 
-Comandi per tutti: `/lavoro info|lista|lascia`, `/chiama <servizio> [messaggio]`,
-`/fattura <nick> <importo>` e `/fattura accetta|rifiuta`, `/documento`, `/arrenditi`.
+`/servizio` entra ed esce dal servizio. **La targhetta del ruolo compare solo in servizio**: sopra
+la testa, in TAB e in chat; fuori servizio si vede quella del cittadino. La tua HUD mostra sempre
+il tuo lavoro.
+
+Comandi per tutti: `/lavoro info|lista|scegli|lascia`, `/chiama <servizio> [messaggio]`
+(`/chiama polizia` avvisa tutti gli agenti in servizio), `/fattura <nick> <importo>` e
+`/fattura accetta|rifiuta`, `/documento`, `/arrenditi`.
 
 ## Gang
 
@@ -67,14 +75,26 @@ La proposta di assunzione arriva in chat con i pulsanti **ACCETTA** e **RIFIUTA*
 
 ### Pacchetto di partenza (`gang.kit`)
 
-- **Capo** (uno per gang): mitraglietta compatta, revolver pesante, coltello, giubbotto del colore
-  della gang, 16 bistecche.
+- **Capo** (uno per gang): mitraglietta compatta, revolver pesante, coltello, giubbotto
+  antiproiettile, 16 bistecche.
 - **Membri** (i primi 5 che lo ritirano): pistola compatta, coltello, giubbotto, 16 bistecche.
 - **Cassa iniziale**: 1.000 €.
 
 Ognuno ritira un solo pacchetto per gang, anche se esce e rientra.
 
+Il **giubbotto antiproiettile** è nero opaco e uguale per tutte le gang; il colore scelto alla
+fondazione resta sul nome della gang (menu, HUD, nome del giubbotto). Protegge quanto il corpetto
+di cuoio su cui si basa: cambia solo l'aspetto, e serve la resource pack.
+
 ## Armi (WeaponMechanics)
+
+Il Core prepara WeaponMechanics da solo (`armi` in `citta.yml`):
+
+- dà a tutti il permesso `weaponmechanics.use.*` (di base spara solo chi è OP);
+- spegne `Resource_Pack_Download.Automatically_Send_To_Player`, perché la pack di WeaponMechanics
+  può sostituire quella di Scirocca;
+- controlla che le armi dei pacchetti gang esistano e che arrivino davvero in inventario. Se manca
+  qualcosa lo scrive in console, e allo staff anche in chat quando si ritira il pacchetto.
 
 Servono **WeaponMechanics**, **MechanicsCore** e **PacketEvents**. La cartella server li scarica
 con `1-INSTALLA.bat`.
@@ -88,7 +108,14 @@ con `1-INSTALLA.bat`.
 - Le armi acquistate nel pacchetto Adryh Weapons Pack **non vanno caricate su un repository
   pubblico**: restano nella cartella del server.
 
-## HUD, TAB e icone
+## HUD, TAB e targhette
+
+In basso, sopra la hotbar: **armatura** (blu), **cibo** (giallo), **vita** (rossa) e, con un'arma di
+WeaponMechanics in mano, i colpi nel caricatore. La resource pack nasconde cuori, cibo, armatura e
+barra dell'esperienza del gioco; con `hud.barre: false` i giocatori restano senza indicatori.
+La hotbar e le schermate di inventario, bauli e banco da lavoro sono scure; le altre schermate
+(fornace, incudine e così via) restano quelle del gioco. Se compaiono dei punti colorati sopra la
+hotbar è la barra di localizzazione: `/gamerule locator_bar false`.
 
 La HUD sta **in alto a destra**: banca, lavoro (con lo scudo quando sei in servizio), gang, cittadini
 in linea, data e ora (`hud.fuso-orario`). Non usa la scoreboard: è il testo di una barra del boss
@@ -100,6 +127,9 @@ del testo (`tools/hud.py`).
   aperte dopo la HUD compaiono sotto il suo posto, al centro dello schermo.
 - Con effetti di pozione attivi, le loro icone di gioco condividono lo stesso angolo.
 - Un altro pack che sostituisce `rendertype_text` entra in conflitto: la HUD finirebbe fuori posto.
+
+HUD, TAB, chat (anche quella dei giocatori) e messaggi di Scirocca sono in maiuscoletto
+(`SmallCaps`). I messaggi del gioco, come ingressi e morti, restano normali.
 
 Sezione `hud`: `schermo`, `tab`, `nametag`, `chat` si spengono uno per uno. Le due scritte
 modificabili sono `hud-screen-duty` e `hud-screen-no-gang` in `messages.yml`.

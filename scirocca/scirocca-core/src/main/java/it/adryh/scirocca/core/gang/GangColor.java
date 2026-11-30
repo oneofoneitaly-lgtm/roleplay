@@ -1,6 +1,6 @@
 package it.adryh.scirocca.core.gang;
 
-/** I colori che si possono scegliere alla fondazione: giubbotto del kit e scritte nei menu. */
+/** I colori che si possono scegliere alla fondazione: nome della gang nei menu e nella HUD. */
 public enum GangColor {
 
     ROSSO("Rosso", "#E5383B"),

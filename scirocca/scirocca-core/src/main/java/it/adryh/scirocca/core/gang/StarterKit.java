@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * Il pacchetto di partenza (citta.yml, {@code gang.kit}): armi di WeaponMechanics, un
- * giubbotto del colore della gang e provviste.
+ * giubbotto antiproiettile e provviste.
  */
 public record StarterKit(List<String> weapons, int food) {
 

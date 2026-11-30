@@ -122,7 +122,7 @@ public final class PoliceModule implements SciroccaModule, Listener, InspectionP
     }
 
     private boolean onDuty(Player player) {
-        return jobs.isOnDuty(player, JobService.POLICE);
+        return jobs.isPoliceOnDuty(player);
     }
 
     /** Controlli comuni a ogni azione di polizia fatta di persona. */
@@ -232,7 +232,7 @@ public final class PoliceModule implements SciroccaModule, Listener, InspectionP
             card.line(city.messages().get("frisk-more",
                     Placeholder.unparsed("amount", Integer.toString(found.size() - FRISK_LINES))));
             // L'elenco completo arriva in chat.
-            found.forEach((name, amount) -> officer.sendMessage(city.messages().get("frisk-line",
+            found.forEach((name, amount) -> officer.sendMessage(city.messages().chat("frisk-line",
                     Placeholder.component("item", name),
                     Placeholder.unparsed("amount", Integer.toString(amount)))));
         }
@@ -441,7 +441,7 @@ public final class PoliceModule implements SciroccaModule, Listener, InspectionP
             if (remaining <= 0) {
                 release(player);
             } else {
-                player.sendActionBar(city.messages().get("jail-countdown", Placeholder.unparsed("time",
+                player.sendActionBar(city.messages().chat("jail-countdown", Placeholder.unparsed("time",
                         String.format(Locale.ROOT, "%d:%02d", remaining / 60_000, remaining / 1000 % 60))));
             }
         }
@@ -517,7 +517,7 @@ public final class PoliceModule implements SciroccaModule, Listener, InspectionP
         Weapons.Offer offer = args.length == 0 ? null : Weapons.find(offers, args[0]).orElse(null);
         if (offer == null) {
             city.send(player, "armory-header");
-            offers.forEach(entry -> player.sendMessage(city.messages().get("armory-line",
+            offers.forEach(entry -> player.sendMessage(city.messages().chat("armory-line",
                     Placeholder.unparsed("command", "/armeria " + entry.weapon()),
                     Placeholder.unparsed("name", entry.name()),
                     Placeholder.unparsed("price", "dotazione"))));

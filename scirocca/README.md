@@ -3,7 +3,7 @@
 **La città che non si raffredda mai.**
 Server Minecraft Java *Modern RP* per Paper/Purpur 1.21.11. Nessuna mod: solo server e resource pack.
 
-## Cosa c'è in questa versione (0.3.1)
+## Cosa c'è in questa versione (0.4.0)
 
 | Funzione | Stato |
 |---|---|
@@ -12,10 +12,10 @@ Server Minecraft Java *Modern RP* per Paper/Purpur 1.21.11. Nessuna mod: solo se
 | Banca civica con registro immutabile e richieste idempotenti | Nel codice |
 | **Borsa Viva**: mercato a domanda e offerta | Nel codice (base) |
 | Carta bancaria e ATM 3D | Nel codice |
-| Ruoli con icona, servizio, stipendi, chiamate, radio, fatture, documenti | Nel codice |
-| Polizia (manette, multe, prigione) e soccorso (stato a terra) | Nel codice |
+| Lavori con targhetta scritta, servizio, stipendi, chiamate, radio, fatture, documenti | Nel codice |
+| LSPD, Sceriffo e FBI (manette, multe, prigione) e soccorso (stato a terra) | Nel codice |
 | Gang dal Contatto con menu grafici, armeria e pacchetto di partenza; HUD in alto a destra | Nel codice |
-| TAB, icone sopra la testa e in chat, pack automatica | Nel codice |
+| TAB, targhette sopra la testa e in chat, barre e inventario scuri, pack automatica | Nel codice |
 | Smartphone, fotografia, case, politica avanzata | Progettati in `docs/` |
 
 ## Avvio rapido

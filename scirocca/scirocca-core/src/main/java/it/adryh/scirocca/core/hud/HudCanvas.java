@@ -10,8 +10,8 @@ import java.util.Map;
  * Compone le righe della HUD con i caratteri dei font {@code scirocca:hud_0..4}.
  *
  * <p>La coordinata orizzontale 0 è il bordo destro dello schermo: ci pensa lo shader della
- * resource pack. Ogni riga parte da 0, disegna verso sinistra e torna a 0, così il testo
- * intero è largo zero. Codici e larghezze devono coincidere con {@code tools/hud.py}.
+ * resource pack. Ogni riga parte da 0, disegna e torna a 0, così il testo intero è largo
+ * zero. Codici e larghezze devono coincidere con {@code tools/hud.py}.
  */
 final class HudCanvas {
 
@@ -30,7 +30,9 @@ final class HudCanvas {
     private static final int LARGEST_SPACE = 8;
     private static final int CAP_WIDTH = 3;
     private static final int TILE_WIDTH = 11;
-    /** Spazio tra gli estremi oltre alle scritte: margine, distacco e icona. */
+    /** Distacco tra l'icona e le scritte. */
+    private static final int GAP = 5;
+    /** Spazio tra gli estremi oltre alle scritte: icona, distacco e margine. */
     private static final int PADDING = 19;
 
     private static final String SUPPORTED =
@@ -45,9 +47,14 @@ final class HudCanvas {
     /** Colore di una scritta: la posizione è quella di {@code TINTS} in tools/hud.py. */
     enum Tint { WHITE, GRAY, GREEN, ROSSO, ARANCIO, GIALLO, VERDE, AZZURRO, VIOLA, BIANCO, NERO;
 
-        /** Il colore riservato che lo shader riconosce. */
+        /** Il colore riservato per la HUD ancorata in alto a destra. */
         int marker() {
             return 0xFEFD00 + ordinal();
+        }
+
+        /** Il colore riservato per le barre ancorate in basso al centro. */
+        int bottomMarker() {
+            return 0xFEFC00 + ordinal();
         }
     }
 
@@ -63,17 +70,25 @@ final class HudCanvas {
     private Tint tint = Tint.WHITE;
     private int cursor;
 
-    private HudCanvas() {
+    HudCanvas() {
     }
 
-    /** Una riga: riquadro scuro lungo quanto le scritte, con l'icona sul lato destro. */
-    static List<Run> row(Icon icon, List<Text> texts) {
+    /** Larghezza delle scritte di una riga, in pixel. */
+    static int width(List<Text> texts) {
+        return Math.max(0, fit(texts).stream().mapToInt(text -> advanceOf(text.value())).sum() - 1);
+    }
+
+    /**
+     * Una riga: icona a sinistra e scritte, in un riquadro scuro. Con la stessa {@code width}
+     * per tutte le righe i riquadri risultano uguali e le icone incolonnate.
+     */
+    static List<Run> row(Icon icon, List<Text> texts, int width) {
         List<Text> fitted = fit(texts);
-        int textWidth = Math.max(0, fitted.stream().mapToInt(text -> advanceOf(text.value())).sum() - 1);
-        int middle = textWidth + PADDING;
+        int middle = Math.min(MAX_TEXT, Math.max(width, width(fitted))) + PADDING;
+        int left = -(MARGIN + middle + 2 * CAP_WIDTH);
         HudCanvas canvas = new HudCanvas();
 
-        canvas.moveTo(-(MARGIN + middle + 2 * CAP_WIDTH));
+        canvas.moveTo(left);
         canvas.glyph(CAP_LEFT, CAP_WIDTH + 1);
         canvas.moveTo(canvas.cursor - 1);
         int remaining = middle;
@@ -87,17 +102,26 @@ final class HudCanvas {
         }
         canvas.glyph(CAP_RIGHT, CAP_WIDTH + 1);
 
-        canvas.moveTo(-(MARGIN + middle));
+        canvas.moveTo(left + CAP_WIDTH);
+        canvas.glyph((char) (TILE + icon.ordinal()), TILE_WIDTH + 1);
+        canvas.moveTo(left + CAP_WIDTH + TILE_WIDTH + GAP);
         for (Text text : fitted) {
             canvas.use(text.tint());
-            text.value().chars().forEach(c -> canvas.glyph((char) c, advance((char) c)));
+            canvas.write(text.value());
         }
         canvas.use(Tint.WHITE);
-        canvas.moveTo(-(MARGIN + CAP_WIDTH + TILE_WIDTH));
-        canvas.glyph((char) (TILE + icon.ordinal()), TILE_WIDTH + 1);
-        canvas.moveTo(0);
-        canvas.flush();
-        return List.copyOf(canvas.runs);
+        return canvas.finish();
+    }
+
+    void write(String text) {
+        text.chars().forEach(c -> glyph((char) c, advance((char) c)));
+    }
+
+    /** Torna al punto di partenza e restituisce quanto disegnato. */
+    List<Run> finish() {
+        moveTo(0);
+        flush();
+        return List.copyOf(runs);
     }
 
     /** Maiuscole senza accenti; i caratteri che il font non ha diventano punti di domanda. */
@@ -114,7 +138,7 @@ final class HudCanvas {
         return ADVANCES.getOrDefault(c, 6);
     }
 
-    private static int advanceOf(String text) {
+    static int advanceOf(String text) {
         return text.chars().map(c -> advance((char) c)).sum();
     }
 
@@ -136,7 +160,7 @@ final class HudCanvas {
         return result;
     }
 
-    private void use(Tint next) {
+    void use(Tint next) {
         if (next != tint) {
             flush();
             tint = next;
@@ -150,13 +174,13 @@ final class HudCanvas {
         }
     }
 
-    private void glyph(char c, int advance) {
+    void glyph(char c, int advance) {
         current.append(c);
         cursor += advance;
     }
 
     /** Sposta il cursore con i caratteri vuoti, larghi potenze di due. */
-    private void moveTo(int target) {
+    void moveTo(int target) {
         int distance = Math.abs(target - cursor);
         char base = target < cursor ? SPACE_BACK : SPACE_FORWARD;
         for (int power = LARGEST_SPACE; power >= 0; power--) {

@@ -11,7 +11,7 @@ import java.util.logging.Level;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** citta.yml, con i valori del jar come riserva per le chiavi mancanti. */
+/** citta.yml e lavori.yml, con i valori del jar come riserva per le chiavi mancanti. */
 public final class CitySettings {
 
     private final YamlConfiguration values;
@@ -21,19 +21,24 @@ public final class CitySettings {
     }
 
     public static CitySettings load(JavaPlugin plugin) {
-        File file = new File(plugin.getDataFolder(), "citta.yml");
+        return load(plugin, "citta.yml");
+    }
+
+    /** Un altro file di impostazioni con le stesse regole. */
+    public static CitySettings load(JavaPlugin plugin, String name) {
+        File file = new File(plugin.getDataFolder(), name);
         if (!file.exists()) {
-            plugin.saveResource("citta.yml", false);
+            plugin.saveResource(name, false);
         }
         YamlConfiguration values = YamlConfiguration.loadConfiguration(file);
-        try (InputStream bundled = plugin.getResource("citta.yml")) {
+        try (InputStream bundled = plugin.getResource(name)) {
             if (bundled != null) {
                 try (Reader reader = new InputStreamReader(bundled, StandardCharsets.UTF_8)) {
                     values.setDefaults(YamlConfiguration.loadConfiguration(reader));
                 }
             }
         } catch (IOException e) {
-            plugin.getLogger().log(Level.WARNING, "Impossibile leggere citta.yml predefinito", e);
+            plugin.getLogger().log(Level.WARNING, "Impossibile leggere " + name + " predefinito", e);
         }
         return new CitySettings(values);
     }

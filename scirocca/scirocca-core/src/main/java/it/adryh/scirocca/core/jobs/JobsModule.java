@@ -137,11 +137,12 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
                         Placeholder.component("duty", city.messages().get(
                                 jobs.isOnDuty(player.getUniqueId()) ? "word-yes" : "word-no")));
             }
-            case "lista" -> jobs.all().values().forEach(job -> player.sendMessage(city.messages().get(
+            case "lista" -> jobs.all().values().forEach(job -> player.sendMessage(city.messages().chat(
                     "job-list-line", Placeholder.unparsed("id", job.id()), jobName(job),
                     Placeholder.unparsed("salary", Money.format(job.salaryCents())))));
             case "lascia" -> setJob(player, player, jobs.citizen());
             case "imposta" -> assignCommand(player, args);
+            case "scegli" -> chooseCommand(player, args);
             default -> city.send(player, "job-usage");
         }
     }
@@ -151,7 +152,7 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
             city.send(player, "job-usage");
             return;
         }
-        Job job = jobs.all().get(args[2].toLowerCase(Locale.ROOT));
+        Job job = jobs.all().get(JobIds.normalize(args[2]));
         if (job == null) {
             city.send(player, "job-unknown");
             return;
@@ -173,6 +174,19 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
         setJob(player, target, job);
     }
 
+    /** I lavori liberi si prendono da soli. */
+    private void chooseCommand(Player player, String[] args) {
+        Job job = args.length < 2 ? null : jobs.all().get(JobIds.normalize(args[1]));
+        if (job == null || !job.free()) {
+            city.send(player, "job-choose-usage", Placeholder.unparsed("jobs", String.join(", ",
+                    jobs.all().values().stream().filter(Job::free).map(Job::id).toList())));
+            return;
+        }
+        if (!restraints.isRestrained(player)) {
+            setJob(player, player, job);
+        }
+    }
+
     private void setJob(Player author, Player target, Job job) {
         city.await(author, city.database().transaction(connection ->
                 city.repository().saveJob(connection, target.getUniqueId(), job.id())), ignored -> {
@@ -191,7 +205,11 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
 
     private List<String> completeJob(Player player, String[] args) {
         if (args.length == 1) {
-            return City.matching(List.of("info", "lista", "lascia", "imposta"), args[0]);
+            return City.matching(List.of("info", "lista", "scegli", "lascia", "imposta"), args[0]);
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("scegli")) {
+            return City.matching(jobs.all().values().stream()
+                    .filter(Job::free).map(Job::id).toList(), args[1]);
         }
         if (args.length == 3) {
             return City.matching(List.copyOf(jobs.all().keySet()), args[2]);
@@ -204,10 +222,8 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
     }
 
     private Component jobLabel(Job job) {
-        return Component.empty()
-                .append(city.theme().icon(job.icon()).orElse(Component.empty()))
-                .append(city.theme().render("<" + job.color() + "><name>",
-                        Placeholder.unparsed("name", job.name())));
+        return city.theme().render("<" + job.color() + "><name>",
+                Placeholder.unparsed("name", job.name()));
     }
 
     // ---- servizio e stipendi ----
@@ -252,11 +268,13 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
     // ---- chiamate e radio ----
 
     private List<String> callable() {
-        return jobs.all().values().stream().filter(Job::callable).map(Job::id).toList();
+        // I corpi di polizia si chiamano tutti insieme con "polizia".
+        return jobs.all().values().stream().filter(Job::callable)
+                .map(job -> job.police() ? JobIds.LAW : job.id()).distinct().toList();
     }
 
     private void call(Player player, String[] args) {
-        Job service = args.length == 0 ? null : jobs.all().get(args[0].toLowerCase(Locale.ROOT));
+        Job service = args.length == 0 ? null : jobs.all().get(JobIds.normalize(args[0]));
         if (service == null || !service.callable()) {
             city.send(player, "call-usage", Placeholder.unparsed("services", String.join(", ", callable())));
             return;
@@ -266,9 +284,12 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
             city.send(player, "call-wait");
             return;
         }
-        List<Player> responders = jobs.onDuty(service.id());
+        List<Player> responders = service.police() ? jobs.policeOnDuty() : jobs.onDuty(service.id());
+        TagResolver called = service.police()
+                ? Placeholder.component("job", city.messages().get("word-police"))
+                : jobName(service);
         if (responders.isEmpty()) {
-            city.send(player, "call-nobody", jobName(service));
+            city.send(player, "call-nobody", called);
             return;
         }
         lastCall.put(player.getUniqueId(), now);
@@ -287,7 +308,7 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
             }
             responder.playSound(responder.getLocation(), "minecraft:block.bell.use", 0.8f, 1.4f);
         });
-        city.send(player, "call-sent", jobName(service));
+        city.send(player, "call-sent", called);
     }
 
     private void radio(Player player, String[] args) {
@@ -301,7 +322,8 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
         }
         Job job = jobs.of(player.getUniqueId());
         String text = String.join(" ", args);
-        jobs.onDuty(job.id()).forEach(colleague -> colleague.sendMessage(city.messages().get("radio-line",
+        // Le forze dell'ordine hanno una radio comune.
+        (job.police() ? jobs.policeOnDuty() : jobs.onDuty(job.id())).forEach(colleague -> colleague.sendMessage(city.messages().chat("radio-line",
                 Placeholder.component("badge", JobService.badge(city.theme(), job)),
                 Placeholder.unparsed("player", player.getName()),
                 Placeholder.unparsed("message", text))));
@@ -405,10 +427,10 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
 
     private void showDocument(Player owner, Player reader) {
         Component job = jobLabel(jobs.of(owner.getUniqueId()));
-        reader.sendMessage(city.messages().get("document-header"));
-        reader.sendMessage(city.messages().get("card-lore-owner",
+        reader.sendMessage(city.messages().chat("document-header"));
+        reader.sendMessage(city.messages().chat("card-lore-owner",
                 Placeholder.unparsed("player", owner.getName())));
-        reader.sendMessage(city.messages().get("document-job", Placeholder.component("job", job)));
+        reader.sendMessage(city.messages().chat("document-job", Placeholder.component("job", job)));
         city.send(owner, "document-shown", Placeholder.unparsed("player", reader.getName()));
     }
 

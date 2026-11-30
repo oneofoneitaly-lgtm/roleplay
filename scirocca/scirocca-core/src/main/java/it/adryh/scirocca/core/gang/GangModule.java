@@ -152,7 +152,7 @@ public final class GangModule implements SciroccaModule, Listener {
         city.send(player, "gang-card", GangActions.gangName(gang),
                 Placeholder.unparsed("tag", gang.tag()),
                 Placeholder.unparsed("rank", GangRules.rankName(own.rank())));
-        gangs.membersOf(gang.id()).forEach(row -> player.sendMessage(city.messages().get("gang-member-line",
+        gangs.membersOf(gang.id()).forEach(row -> player.sendMessage(city.messages().chat("gang-member-line",
                 Placeholder.unparsed("rank", GangRules.rankName(row.rank())),
                 Placeholder.unparsed("player", row.name()))));
     }
@@ -161,7 +161,7 @@ public final class GangModule implements SciroccaModule, Listener {
         if (gangs.all().isEmpty()) {
             city.send(player, "gang-list-empty");
         }
-        gangs.all().forEach(gang -> player.sendMessage(city.messages().get("gang-list-line",
+        gangs.all().forEach(gang -> player.sendMessage(city.messages().chat("gang-list-line",
                 GangActions.gangName(gang), Placeholder.unparsed("tag", gang.tag()),
                 Placeholder.unparsed("amount", Integer.toString(gangs.membersOf(gang.id()).size())))));
     }
@@ -183,7 +183,7 @@ public final class GangModule implements SciroccaModule, Listener {
         gangs.membersOf(gang.id()).forEach(row -> {
             Player online = Bukkit.getPlayer(row.uuid());
             if (online != null) {
-                online.sendMessage(city.messages().get("gang-chat-line",
+                online.sendMessage(city.messages().chat("gang-chat-line",
                         Placeholder.unparsed("tag", gang.tag()),
                         Placeholder.unparsed("player", player.getName()),
                         Placeholder.unparsed("message", text)));

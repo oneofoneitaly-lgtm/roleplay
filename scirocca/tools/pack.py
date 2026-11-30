@@ -17,6 +17,8 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hud
 import menu  # noqa: E402  (grafica dei menu, nella stessa cartella)
+import stile
+import vest
 
 ROOT = Path(__file__).resolve().parent.parent / "resource-pack"
 ASSETS = ROOT / "assets" / "scirocca"
@@ -53,26 +55,42 @@ def save(image, path):
 
 # ---------------------------------------------------------------- icone del font
 
-# Pittogrammi 7x7 dei ruoli: '#' pixel pieno.
-ROLE_ART = {
-    "cittadino": ("..###..", "..###..", "..###..", ".......", ".#####.", "#######", "#######"),
-    "polizia": ("...#...", "..###..", "#######", ".#####.", "..###..", ".##.##.", ".#...#."),
-    "medico": (".##.##.", "#######", "###.###", "##.#.##", ".....#.", "..###..", "...#..."),
-    "bancario": ("..####.", ".##....", "#####..", ".##....", "#####..", ".##....", "..####."),
-    "meccanico": (".....##", "....##.", "#..###.", "######.", ".###...", "###....", "##....."),
-    "tassista": ("..###..", ".#...#.", ".#...#.", "#######", "#.###.#", "#######", "##...##"),
-    "giornalista": ("..###..", "..###..", "#.###.#", "#.###.#", ".#####.", "...#...", ".#####."),
-    "sindaco": (".......", "#..#..#", "##.#.##", "#######", "#######", ".......", "#######"),
-}
-ROLE_COLORS = {
-    "cittadino": (SAND, NIGHT),
-    "polizia": (BLUE, WHITE),
-    "medico": (RED, WHITE),
-    "bancario": (TEAL, NIGHT),
-    "meccanico": (AMBER, NIGHT),
-    "tassista": (YELLOW, NIGHT),
-    "giornalista": (PURPLE, NIGHT),
-    "sindaco": (CORAL, WHITE),
+# Targhette dei lavori: id, scritta, colore del fondo. L'ordine fissa i codici di Theme.java.
+ROLE_TAGS = [
+    ("cittadino", "CITTADINO", "#5A6178"),
+    ("lspd", "LSPD", "#2563D9"),
+    ("sceriffo", "SCERIFFO", "#A8761F"),
+    ("fbi", "FBI", "#23305F"),
+    ("medico", "MEDICO", "#D62848"),
+    ("pompiere", "POMPIERE", "#E5602B"),
+    ("bancario", "BANCA", "#12917E"),
+    ("avvocato", "AVVOCATO", "#6F3FBF"),
+    ("giudice", "GIUDICE", "#8C2F39"),
+    ("meccanico", "MECCANICO", "#C77A12"),
+    ("tassista", "TAXI", "#F2CC0C"),
+    ("corriere", "CORRIERE", "#8F6238"),
+    ("camionista", "CAMIONISTA", "#56607F"),
+    ("netturbino", "NETTURBINO", "#3F8F3C"),
+    ("contadino", "CONTADINO", "#6E8F23"),
+    ("pescatore", "PESCATORE", "#1F86AD"),
+    ("minatore", "MINATORE", "#474B55"),
+    ("boscaiolo", "BOSCAIOLO", "#6A4226"),
+    ("cuoco", "CUOCO", "#E8E8E8"),
+    ("barista", "BARISTA", "#C2486A"),
+    ("giornalista", "STAMPA", "#8B52C9"),
+    ("sindaco", "SINDACO", "#E0492A"),
+]
+TAG_LETTERS = {
+    "A": ("010", "101", "111", "101", "101"), "B": ("110", "101", "110", "101", "110"),
+    "C": ("011", "100", "100", "100", "011"), "D": ("110", "101", "101", "101", "110"),
+    "E": ("111", "100", "110", "100", "111"), "F": ("111", "100", "110", "100", "100"),
+    "G": ("011", "100", "101", "101", "011"), "I": ("111", "010", "010", "010", "111"),
+    "L": ("100", "100", "100", "100", "111"), "M": ("10001", "11011", "10101", "10001", "10001"),
+    "N": ("1001", "1101", "1011", "1001", "1001"), "O": ("010", "101", "101", "101", "010"),
+    "P": ("110", "101", "110", "100", "100"), "R": ("110", "101", "110", "101", "101"),
+    "S": ("011", "100", "010", "001", "110"), "T": ("111", "010", "010", "010", "010"),
+    "U": ("101", "101", "101", "101", "111"), "V": ("101", "101", "101", "010", "010"),
+    "X": ("101", "101", "010", "101", "101"),
 }
 
 # Icone 9x9 dell'interfaccia: lettere = colori della palette.
@@ -96,23 +114,26 @@ UI_ART = {
             "AAAAAAAAA", "AAAAAAAAA", "AAAAAAAAA", "........."),
 }
 UI_ORDER = ["logo", "bank", "person", "market", "police", "medic", "gang", "job"]
-ROLE_ORDER = ["cittadino", "polizia", "medico", "bancario", "meccanico", "tassista",
-              "giornalista", "sindaco"]
-
-
-def role_badge(role):
-    """Targhetta 11x9 con angoli arrotondati e pittogramma, stile distintivo."""
-    background, ink = ROLE_COLORS[role]
-    image = Image.new("RGBA", (11, 9), (0, 0, 0, 0))
+def role_badge(text, color):
+    """Targhetta alta 9 con la scritta, angoli smussati e bordo inferiore piu' scuro."""
+    letters = [TAG_LETTERS[letter] for letter in text]
+    width = sum(len(rows[0]) for rows in letters) + len(letters) - 1 + 6
+    background = rgba(color)
+    light = sum(w * c for w, c in zip((0.3, 0.6, 0.1), background)) > 170
+    ink = rgba(NIGHT if light else WHITE)
+    image = Image.new("RGBA", (width, 9), (0, 0, 0, 0))
     for y in range(9):
-        for x in range(11):
-            if x in (0, 10) and y in (0, 8):
+        for x in range(width):
+            if x in (0, width - 1) and y in (0, 8):
                 continue
-            image.putpixel((x, y), rgba(background, 0.7 if y == 8 else 1.0))
-    for y, row in enumerate(ROLE_ART[role]):
-        for x, pixel in enumerate(row):
-            if pixel == "#":
-                image.putpixel((x + 2, y + 1), rgba(ink))
+            image.putpixel((x, y), rgba(color, 0.65 if y == 8 else 1.0))
+    left = 3
+    for rows in letters:
+        for y, row in enumerate(rows):
+            for x, bit in enumerate(row):
+                if bit == "1":
+                    image.putpixel((left + x, y + 2), ink)
+        left += len(rows[0]) + 1
     return image
 
 
@@ -129,7 +150,8 @@ def build_font():
     providers = [{"type": "space", "advances": {" ": 4}}]
     # I codici devono coincidere con quelli di Theme.java.
     glyphs = [(name, 0xE001 + i, ui_icon(name)) for i, name in enumerate(UI_ORDER)]
-    glyphs += [("ruolo_" + role, 0xE010 + i, role_badge(role)) for i, role in enumerate(ROLE_ORDER)]
+    glyphs += [("ruolo_" + role, 0xE010 + i, role_badge(text, color))
+               for i, (role, text, color) in enumerate(ROLE_TAGS)]
     for name, code, image in glyphs:
         save(image, ASSETS / "textures" / "font" / f"{name}.png")
         providers.append({"type": "bitmap", "file": f"scirocca:font/{name}.png",
@@ -456,10 +478,10 @@ def preview(path):
     atm = render_atm()
     sheet.alpha_composite(atm, (30, (640 - atm.height) // 2))
     left = 400
-    for i, role in enumerate(ROLE_ORDER):
-        x, y = left + (i % 4) * 170, 40 + (i // 4) * 120
-        sheet.alpha_composite(role_badge(role).resize((110, 90), Image.NEAREST), (x, y))
-        draw.text((x + 2, y + 96), role, fill=(255, 255, 255, 255))
+    for i, (_, text, color) in enumerate(ROLE_TAGS):
+        tag = role_badge(text, color)
+        sheet.alpha_composite(tag.resize((tag.width * 3, 27), Image.NEAREST),
+                              (left + (i % 4) * 170, 20 + (i // 4) * 44))
     for i, name in enumerate(UI_ORDER):
         sheet.alpha_composite(ui_icon(name).resize((63, 63), Image.NEAREST), (left + i * 84, 305))
         draw.text((left + i * 84 + 2, 374), name, fill=(255, 255, 255, 255))
@@ -476,6 +498,8 @@ if __name__ == "__main__":
     build_items()
     build_atm()
     build_gang()
+    vest.build(ASSETS, save, write_json)
+    stile.build(ROOT, save)
     if len(sys.argv) == 3 and sys.argv[1] == "--anteprima":
         preview(sys.argv[2])
     print("resource pack rigenerato in", ROOT)

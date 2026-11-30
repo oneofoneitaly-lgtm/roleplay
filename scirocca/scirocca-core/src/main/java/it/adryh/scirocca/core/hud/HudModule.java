@@ -6,6 +6,8 @@ import it.adryh.scirocca.api.bank.AccountId;
 import it.adryh.scirocca.api.bank.BankTransferEvent;
 import it.adryh.scirocca.api.bank.Money;
 import it.adryh.scirocca.api.module.SciroccaModule;
+import it.adryh.scirocca.api.text.SmallCaps;
+import it.adryh.scirocca.api.text.SmallCapsText;
 import it.adryh.scirocca.core.city.City;
 import it.adryh.scirocca.core.city.CityRepository.MemberRow;
 import it.adryh.scirocca.core.gang.Gang;
@@ -37,6 +39,10 @@ import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -44,13 +50,16 @@ import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 
 /**
- * HUD in alto a destra, tablist, icona del ruolo sopra la testa e in chat.
- * Tutto si aggiorna a intervalli regolari.
+ * HUD in alto a destra, barre sopra la hotbar, tablist, icona del ruolo sopra la testa e in chat.
+ * Le barre si aggiornano di continuo, il resto a intervalli regolari.
  */
 public final class HudModule implements SciroccaModule, Listener {
 
@@ -59,6 +68,10 @@ public final class HudModule implements SciroccaModule, Listener {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ITALY);
     /** Ogni quanti aggiornamenti si rileggono i saldi, oltre alle notifiche di trasferimento. */
     private static final int BALANCE_REFRESH_EVERY = 15;
+    private static final long BARS_PERIOD_TICKS = 2;
+
+    private static final NamespacedKey AMMO_LEFT =
+            new NamespacedKey("weaponmechanics", "ammo-left");
 
     private final City city;
     private final JobService jobs;
@@ -66,9 +79,11 @@ public final class HudModule implements SciroccaModule, Listener {
     private final Map<UUID, Scoreboard> boards = new HashMap<>();
     private final Map<UUID, Long> balances = new HashMap<>();
     private final Map<UUID, BossBar> screens = new HashMap<>();
+    private final Map<UUID, Component> corners = new HashMap<>();
     /** Letta dal thread della chat: deve essere concorrente. */
     private final Map<UUID, Component> badges = new ConcurrentHashMap<>();
     private BukkitTask ticker;
+    private BukkitTask barsTicker;
     private ZoneId zone = ZoneId.systemDefault();
     private int updates;
 
@@ -99,6 +114,8 @@ public final class HudModule implements SciroccaModule, Listener {
         }
         long period = Math.max(1, city.settings().number("hud.aggiorna-secondi")) * 20L;
         ticker = Bukkit.getScheduler().runTaskTimer(city.plugin(), this::update, 20, period);
+        barsTicker = Bukkit.getScheduler().runTaskTimer(
+                city.plugin(), this::updateBars, 21, BARS_PERIOD_TICKS);
         Bukkit.getOnlinePlayers().forEach(player -> refreshBalance(player.getUniqueId()));
     }
 
@@ -107,6 +124,10 @@ public final class HudModule implements SciroccaModule, Listener {
         if (ticker != null) {
             ticker.cancel();
             ticker = null;
+        }
+        if (barsTicker != null) {
+            barsTicker.cancel();
+            barsTicker = null;
         }
         HandlerList.unregisterAll(this);
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -123,6 +144,7 @@ public final class HudModule implements SciroccaModule, Listener {
             }
         }
         screens.clear();
+        corners.clear();
         boards.clear();
         balances.clear();
         badges.clear();
@@ -142,6 +164,7 @@ public final class HudModule implements SciroccaModule, Listener {
         if (screen != null) {
             player.hideBossBar(screen);
         }
+        corners.remove(player.getUniqueId());
         boards.remove(player.getUniqueId());
         balances.remove(player.getUniqueId());
         badges.remove(player.getUniqueId());
@@ -167,9 +190,9 @@ public final class HudModule implements SciroccaModule, Listener {
         }
         Component badge = badges.getOrDefault(event.getPlayer().getUniqueId(), Component.empty());
         event.renderer(ChatRenderer.viewerUnaware((source, displayName, message) ->
-                Component.empty().append(badge).append(city.messages().get("chat-line",
+                SmallCapsText.of(Component.empty().append(badge).append(city.messages().get("chat-line",
                         Placeholder.component("name", Component.text(source.getName())),
-                        Placeholder.component("message", message)))));
+                        Placeholder.component("message", message))))));
     }
 
     private void refreshBalance(UUID uuid) {
@@ -182,7 +205,7 @@ public final class HudModule implements SciroccaModule, Listener {
 
     private void update() {
         boolean refresh = ++updates % BALANCE_REFRESH_EVERY == 0;
-        int police = jobs.onDuty(JobService.POLICE).size();
+        int police = jobs.policeOnDuty().size();
         int medics = jobs.onDuty(JobService.MEDIC).size();
         // Prima le icone di tutti: servono a ogni spettatore.
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -193,8 +216,12 @@ public final class HudModule implements SciroccaModule, Listener {
                 refreshBalance(player.getUniqueId());
             }
             TagResolver values = values(player, police, medics);
-            if (city.settings().flag("hud.schermo")) {
-                updateScreen(player);
+            boolean corner = city.settings().flag("hud.schermo");
+            if (corner) {
+                corners.put(player.getUniqueId(), corner(player));
+            }
+            if (corner || city.settings().flag("hud.barre")) {
+                showScreen(player);
             }
             if (city.settings().flag("hud.nametag")) {
                 Scoreboard board = boards.computeIfAbsent(player.getUniqueId(),
@@ -221,7 +248,7 @@ public final class HudModule implements SciroccaModule, Listener {
         Long balance = balances.get(player.getUniqueId());
         return TagResolver.resolver(
                 Placeholder.unparsed("player", player.getName()),
-                Placeholder.component("badge", city.theme().icon(job.icon()).orElse(Component.empty())),
+                Placeholder.component("badge", JobService.badge(city.theme(), job)),
                 Placeholder.component("job", city.theme().render("<" + job.color() + "><name>",
                         Placeholder.unparsed("name", job.name()))),
                 Placeholder.unparsed("balance", balance == null ? "…" : Money.format(balance)),
@@ -232,11 +259,13 @@ public final class HudModule implements SciroccaModule, Listener {
     }
 
     /**
-     * La HUD: il testo di una barra del boss resa invisibile. La resource pack lo porta
-     * nell'angolo in alto a destra.
+     * La HUD: il testo di una barra del boss resa invisibile. La resource pack ne porta una
+     * parte nell'angolo in alto a destra e una sopra la hotbar.
      */
-    private void updateScreen(Player player) {
-        Component content = screen(player);
+    private void showScreen(Player player) {
+        Component content = Component.empty()
+                .append(corners.getOrDefault(player.getUniqueId(), Component.empty()))
+                .append(bars(player));
         BossBar bar = screens.get(player.getUniqueId());
         if (bar == null) {
             // Il giallo è il colore reso trasparente dalla resource pack.
@@ -244,12 +273,22 @@ public final class HudModule implements SciroccaModule, Listener {
             screens.put(player.getUniqueId(), bar);
             player.showBossBar(bar);
         } else {
+            // Se non è cambiato niente non parte nessun pacchetto.
             bar.name(content);
         }
     }
 
+    /** Aggiornamento veloce: vita e colpi devono seguire il gioco. */
+    private void updateBars() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (screens.containsKey(player.getUniqueId())) {
+                showScreen(player);
+            }
+        }
+    }
+
     /** Dall'alto: banca, lavoro, gang, cittadini in linea, data e ora. */
-    private Component screen(Player player) {
+    private Component corner(Player player) {
         Job job = jobs.of(player.getUniqueId());
         boolean onDuty = jobs.isOnDuty(player.getUniqueId());
         Long balance = balances.get(player.getUniqueId());
@@ -266,30 +305,68 @@ public final class HudModule implements SciroccaModule, Listener {
                 : List.of(new Text(GangRules.rankName(member.rank()) + " ", Tint.GRAY),
                         new Text(gang.name(), Tint.valueOf(gang.color().name())));
 
-        Component screen = Component.empty();
-        screen = screen.append(line(0, Icon.BANK, List.of(
-                new Text(balance == null ? "..." : compact(balance), Tint.WHITE))));
-        screen = screen.append(line(1, onDuty ? Icon.DUTY : Icon.JOB, work));
-        screen = screen.append(line(2, Icon.GANG, crew));
-        screen = screen.append(line(3, Icon.ONLINE, List.of(
-                new Text(Integer.toString(Bukkit.getOnlinePlayers().size()), Tint.WHITE),
-                new Text(" /" + Bukkit.getMaxPlayers(), Tint.GRAY))));
-        return screen.append(line(4, Icon.CLOCK, List.of(
-                new Text(DATE.format(now).replace(".", "") + "  ", Tint.GRAY),
-                new Text(TIME.format(now), Tint.WHITE))));
+        List<Icon> icons = List.of(Icon.BANK, onDuty ? Icon.DUTY : Icon.JOB, Icon.GANG,
+                Icon.ONLINE, Icon.CLOCK);
+        List<List<Text>> rows = List.of(
+                List.of(new Text(balance == null ? "..." : compact(balance), Tint.WHITE)),
+                work,
+                crew,
+                List.of(new Text(Integer.toString(Bukkit.getOnlinePlayers().size()), Tint.WHITE),
+                        new Text(" /" + Bukkit.getMaxPlayers(), Tint.GRAY)),
+                List.of(new Text(DATE.format(now).replace(".", "") + "  ", Tint.GRAY),
+                        new Text(TIME.format(now), Tint.WHITE)));
+        // Tutti i riquadri larghi come il più lungo, così le icone restano incolonnate.
+        int width = rows.stream().mapToInt(HudCanvas::width).max().orElse(0);
+
+        Component corner = Component.empty();
+        for (int row = 0; row < rows.size(); row++) {
+            Key font = Key.key("scirocca", "hud_" + row);
+            for (Run run : HudCanvas.row(icons.get(row), rows.get(row), width)) {
+                corner = corner.append(glyphs(run, font, run.tint().marker()));
+            }
+        }
+        return corner;
     }
 
-    /** Ogni riga ha il suo font, che la disegna alla giusta altezza. */
-    private static Component line(int row, Icon icon, List<Text> texts) {
-        Key font = Key.key("scirocca", "hud_" + row);
-        Component line = Component.empty();
-        for (Run run : HudCanvas.row(icon, texts)) {
-            line = line.append(Component.text(run.glyphs())
-                    .font(font)
-                    .color(TextColor.color(run.tint().marker()))
-                    .shadowColor(ShadowColor.none()));
+    /** Vita, armatura, cibo e colpi: solo dove il gioco mostrerebbe i cuori. */
+    private Component bars(Player player) {
+        GameMode mode = player.getGameMode();
+        if (!city.settings().flag("hud.barre")
+                || (mode != GameMode.SURVIVAL && mode != GameMode.ADVENTURE)) {
+            return Component.empty();
         }
-        return line;
+        Key font = Key.key("scirocca", "hud_stats");
+        Component bars = Component.empty();
+        for (Run run : HudBars.compose(
+                HudBars.healthBlocks(player.getHealth(), attribute(player, Attribute.MAX_HEALTH, 20)),
+                (int) Math.round(attribute(player, Attribute.ARMOR, 0)),
+                player.getFoodLevel(),
+                ammo(player.getInventory().getItemInMainHand()))) {
+            bars = bars.append(glyphs(run, font, run.tint().bottomMarker()));
+        }
+        return bars;
+    }
+
+    private static double attribute(Player player, Attribute attribute, double fallback) {
+        AttributeInstance instance = player.getAttribute(attribute);
+        return instance == null ? fallback : instance.getValue();
+    }
+
+    /** I colpi nel caricatore, che WeaponMechanics salva sull'oggetto; -1 se non è un'arma. */
+    private static int ammo(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return -1;
+        }
+        Integer left = meta.getPersistentDataContainer().get(AMMO_LEFT, PersistentDataType.INTEGER);
+        return left == null ? -1 : left;
+    }
+
+    private static Component glyphs(Run run, Key font, int color) {
+        return Component.text(run.glyphs())
+                .font(font)
+                .color(TextColor.color(color))
+                .shadowColor(ShadowColor.none());
     }
 
     /** Senza i centesimi quando sono zero: 5.160 €. */
@@ -321,10 +398,10 @@ public final class HudModule implements SciroccaModule, Listener {
 
     private void updateTab(Player player, TagResolver values) {
         player.sendPlayerListHeaderAndFooter(
-                city.messages().get("tab-header", values), city.messages().get("tab-footer", values));
+                city.messages().chat("tab-header", values), city.messages().chat("tab-footer", values));
         // L'appartenenza a una gang non è pubblica: in lista compare solo il ruolo.
         player.playerListName(Component.empty()
                 .append(badges.getOrDefault(player.getUniqueId(), Component.empty()))
-                .append(Component.text(player.getName(), NamedTextColor.WHITE)));
+                .append(Component.text(SmallCaps.of(player.getName()), NamedTextColor.WHITE)));
     }
 }

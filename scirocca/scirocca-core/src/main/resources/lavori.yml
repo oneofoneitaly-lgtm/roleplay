@@ -1,0 +1,165 @@
+# I lavori della citta'. Dopo una modifica riavvia il server.
+# sigla: la scritta della targhetta (per i lavori qui sotto la targhetta e' disegnata
+#   nella resource pack; per un lavoro nuovo compare [SIGLA] colorata).
+# stipendio: pagato solo a chi e' in servizio (il cittadino lo riceve sempre).
+# polizia: true = manette, multe, arresti, armeria e radio comune delle forze dell'ordine.
+# libero: true = chiunque puo' prenderlo con /lavoro scegli <nome>.
+# I lavori "medico", "bancario" e "sindaco" hanno poteri speciali: non cambiare questi nomi.
+lavori:
+  cittadino:
+    nome: "Cittadino"
+    colore: "#F2E3C6"
+    sigla: "CITTADINO"
+    stipendio: "20"
+  lspd:
+    nome: "LSPD"
+    colore: "#4D8DFF"
+    sigla: "LSPD"
+    stipendio: "120"
+    polizia: true
+    dotazione: [manette]
+    chiamate: true
+    nomina-sindaco: true
+  sceriffo:
+    nome: "Sceriffo"
+    colore: "#D9A441"
+    sigla: "SCERIFFO"
+    stipendio: "120"
+    polizia: true
+    dotazione: [manette]
+    chiamate: true
+    nomina-sindaco: true
+  fbi:
+    nome: "FBI"
+    colore: "#2F3E74"
+    sigla: "FBI"
+    stipendio: "150"
+    polizia: true
+    dotazione: [manette]
+    chiamate: true
+    nomina-sindaco: true
+  medico:
+    nome: "Medico"
+    colore: "#FF3B5C"
+    sigla: "MEDICO"
+    stipendio: "120"
+    dotazione: [medkit]
+    chiamate: true
+    nomina-sindaco: true
+  pompiere:
+    nome: "Pompiere"
+    colore: "#E5602B"
+    sigla: "POMPIERE"
+    stipendio: "100"
+    chiamate: true
+    nomina-sindaco: true
+  bancario:
+    nome: "Bancario"
+    colore: "#2EE6C5"
+    sigla: "BANCA"
+    stipendio: "100"
+    nomina-sindaco: true
+  avvocato:
+    nome: "Avvocato"
+    colore: "#8E5BD6"
+    sigla: "AVVOCATO"
+    stipendio: "100"
+    chiamate: true
+    nomina-sindaco: true
+  giudice:
+    nome: "Giudice"
+    colore: "#8C2F39"
+    sigla: "GIUDICE"
+    stipendio: "150"
+    nomina-sindaco: true
+  meccanico:
+    nome: "Meccanico"
+    colore: "#FFB547"
+    sigla: "MECCANICO"
+    stipendio: "80"
+    chiamate: true
+    nomina-sindaco: true
+  tassista:
+    nome: "Tassista"
+    colore: "#FFE14D"
+    sigla: "TAXI"
+    stipendio: "60"
+    chiamate: true
+    nomina-sindaco: true
+    libero: true
+  corriere:
+    nome: "Corriere"
+    colore: "#B98A5A"
+    sigla: "CORRIERE"
+    stipendio: "50"
+    nomina-sindaco: true
+    libero: true
+  camionista:
+    nome: "Camionista"
+    colore: "#8A93B8"
+    sigla: "CAMIONISTA"
+    stipendio: "60"
+    nomina-sindaco: true
+    libero: true
+  netturbino:
+    nome: "Netturbino"
+    colore: "#5FB85A"
+    sigla: "NETTURBINO"
+    stipendio: "50"
+    nomina-sindaco: true
+    libero: true
+  contadino:
+    nome: "Contadino"
+    colore: "#A7C957"
+    sigla: "CONTADINO"
+    stipendio: "40"
+    nomina-sindaco: true
+    libero: true
+  pescatore:
+    nome: "Pescatore"
+    colore: "#4FC3E8"
+    sigla: "PESCATORE"
+    stipendio: "40"
+    nomina-sindaco: true
+    libero: true
+  minatore:
+    nome: "Minatore"
+    colore: "#6B6F7A"
+    sigla: "MINATORE"
+    stipendio: "60"
+    nomina-sindaco: true
+    libero: true
+  boscaiolo:
+    nome: "Boscaiolo"
+    colore: "#7A4E2D"
+    sigla: "BOSCAIOLO"
+    stipendio: "50"
+    nomina-sindaco: true
+    libero: true
+  cuoco:
+    nome: "Cuoco"
+    colore: "#F5F5F5"
+    sigla: "CUOCO"
+    stipendio: "50"
+    chiamate: true
+    nomina-sindaco: true
+    libero: true
+  barista:
+    nome: "Barista"
+    colore: "#E8718D"
+    sigla: "BARISTA"
+    stipendio: "50"
+    chiamate: true
+    nomina-sindaco: true
+    libero: true
+  giornalista:
+    nome: "Giornalista"
+    colore: "#C58CFF"
+    sigla: "STAMPA"
+    stipendio: "70"
+    nomina-sindaco: true
+  sindaco:
+    nome: "Sindaco"
+    colore: "#FF6B4A"
+    sigla: "SINDACO"
+    stipendio: "200"
