@@ -1,0 +1,19 @@
+name: SciroccaEconomy
+version: '${version}'
+main: it.adryh.scirocca.economy.EconomyPlugin
+api-version: '1.21.11'
+authors: [Adryh01]
+description: Borsa Viva, il mercato dinamico di Scirocca
+depend: [SciroccaCore]
+
+commands:
+  mercato:
+    description: Mostra i prezzi della Borsa Viva
+    permission: scirocca.mercato
+  vendi:
+    description: Vende la pila di oggetti che hai in mano
+    permission: scirocca.mercato
+
+permissions:
+  scirocca.mercato:
+    default: true

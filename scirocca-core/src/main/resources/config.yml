@@ -1,0 +1,48 @@
+# Scirocca Core
+
+database:
+  # sqlite  -> nessuna installazione, adatto al server di test
+  # mariadb -> consigliato in produzione
+  type: sqlite
+  host: 127.0.0.1
+  port: 3306
+  name: scirocca
+  user: scirocca
+  password: ""
+  pool-size: 8
+
+modules:
+  interaction: true
+  bank: true
+  # Carta bancaria e sportelli ATM
+  atm: true
+  lavori: true
+  polizia: true
+  soccorso: true
+  gang: true
+  # Scoreboard e tablist
+  hud: true
+  # Invio della resource pack (impostazioni in citta.yml)
+  pack: true
+  # Copia le armi di plugins/SciroccaCore/armi dentro WeaponMechanics
+  armi: true
+  # Moduli esterni (si possono spegnere da qui senza togliere il jar)
+  market: true
+
+bank:
+  starting-balance: "250.00"
+  max-transfer: "100000.00"
+  # Blocco che funziona da sportello oltre agli ATM (serve la carta in mano)
+  terminal-block: LODESTONE
+  # Massimo 5 importi rapidi
+  quick-amounts: ["10", "50", "100", "500"]
+
+interaction:
+  timeout-seconds: 20
+  # Distanza massima dal bersaglio (menu e pagamenti di persona)
+  max-target-distance: 6.0
+
+branding:
+  # Con pack.invio-automatico in citta.yml le icone sono gia' attive.
+  # Metti true qui solo se distribuisci la resource pack in un altro modo.
+  resource-pack-icons: false

@@ -1,0 +1,27 @@
+# Borsa Viva
+
+# Il prezzo non scende sotto questa frazione del prezzo base
+price-floor: 0.20
+
+recovery:
+  interval-minutes: 10
+  # A ogni intervallo il prezzo recupera questa frazione della perdita
+  rate: 0.15
+
+# base: prezzo per unità a mercato fermo. elasticity: quanto pesa ogni unità venduta.
+commodities:
+  WHEAT:
+    base: "1.20"
+    elasticity: 0.002
+  COD:
+    base: "3.50"
+    elasticity: 0.004
+  OAK_LOG:
+    base: "2.00"
+    elasticity: 0.003
+  IRON_INGOT:
+    base: "8.00"
+    elasticity: 0.005
+  GOLD_INGOT:
+    base: "14.00"
+    elasticity: 0.006
