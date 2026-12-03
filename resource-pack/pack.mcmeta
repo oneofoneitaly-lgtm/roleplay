@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "Scirocca - citta', ruoli e ATM",
+    "min_format": [
+      75,
+      0
+    ],
+    "max_format": [
+      75,
+      0
+    ]
+  }
+}
