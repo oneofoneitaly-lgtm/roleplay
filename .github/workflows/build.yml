@@ -1,0 +1,137 @@
+name: Build
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  # Una build di release non va mai interrotta.
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build:
+    name: Compila e testa
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Scarica il codice
+        uses: actions/checkout@v7
+
+      # Il progetto può stare nella radice del repository o in una sottocartella.
+      - name: Trova la cartella del progetto
+        id: progetto
+        shell: bash
+        run: |
+          if [[ -f ./settings.gradle.kts ]]; then
+            FILE=./settings.gradle.kts
+          else
+            FILE="$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)"
+          fi
+          if [[ -z "$FILE" ]]; then
+            echo "settings.gradle.kts non trovato nel repository" >&2
+            exit 1
+          fi
+          echo "dir=$(dirname "$FILE")" >> "$GITHUB_OUTPUT"
+
+      - name: Installa Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Cache delle dipendenze e verifica del Gradle Wrapper.
+      - name: Prepara Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Calcola la versione
+        id: version
+        working-directory: ${{ steps.progetto.outputs.dir }}
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            BASE="$(grep '^projectVersion=' gradle.properties | cut -d= -f2 | tr -d '\r')"
+            VERSION="${BASE}+${GITHUB_SHA::7}"
+          fi
+          if [[ ! "$VERSION" =~ ^[0-9A-Za-z.+_-]+$ ]]; then
+            echo "Versione non valida: $VERSION" >&2
+            exit 1
+          fi
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+
+      # "bash ./gradlew" funziona anche se il bit eseguibile si perde caricando i file dal browser.
+      - name: Build e test
+        working-directory: ${{ steps.progetto.outputs.dir }}
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: bash ./gradlew build -PreleaseVersion="$VERSION"
+
+      - name: Raccogli i file da distribuire
+        working-directory: ${{ steps.progetto.outputs.dir }}
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp scirocca-core/build/libs/Scirocca-*.jar scirocca-economy/build/libs/Scirocca-*.jar dist/
+          (cd resource-pack && zip -r -X "../dist/Scirocca-ResourcePack-${VERSION}.zip" pack.mcmeta assets)
+          (cd dist && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Pubblica gli artefatti
+        uses: actions/upload-artifact@v7
+        with:
+          name: scirocca-${{ steps.version.outputs.value }}
+          path: ${{ steps.progetto.outputs.dir }}/dist/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Report dei test falliti
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: report-test
+          path: '**/build/reports/tests/'
+          if-no-files-found: ignore
+
+  release:
+    name: Pubblica la release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - name: Scarica gli artefatti
+        uses: actions/download-artifact@v8
+        with:
+          pattern: scirocca-*
+          path: dist
+          merge-multiple: true
+
+      - name: Crea o aggiorna la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            # La release esiste già (creata dal sito): si allegano solo i file.
+            gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            FLAGS=()
+            # Un tag come v0.2.0-beta1 diventa una pre-release.
+            if [[ "$TAG" == *-* ]]; then FLAGS+=(--prerelease); fi
+            gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" \
+              --title "Scirocca $TAG" --generate-notes --verify-tag "${FLAGS[@]}"
+          fi
