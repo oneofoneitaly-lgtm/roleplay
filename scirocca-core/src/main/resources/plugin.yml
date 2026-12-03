@@ -87,6 +87,78 @@ commands:
     description: "Il cavaliere chiama o congeda il destriero"
     usage: "/destriero"
     permission: scirocca.cittadino
+  benedici:
+    description: "Il sacerdote benedice"
+    usage: "/benedici [giocatore]"
+    permission: scirocca.cittadino
+  scomunica:
+    description: "Il vescovo scomunica"
+    usage: "/scomunica <giocatore>|revoca <giocatore>"
+    permission: scirocca.cittadino
+  editto:
+    description: "Annuncio della corte"
+    usage: "/editto <testo>"
+    permission: scirocca.cittadino
+  onora:
+    description: "Il sovrano onora un suddito"
+    usage: "/onora <giocatore>"
+    permission: scirocca.cittadino
+  convoca:
+    description: "Convoca a corte"
+    usage: "/convoca <giocatore>"
+    permission: scirocca.cittadino
+  meditazione:
+    description: "Meditazione del clero"
+    usage: "/meditazione"
+    permission: scirocca.cittadino
+  ripara:
+    description: "Il fabbro ripara"
+    usage: "/ripara"
+    permission: scirocca.cittadino
+  inforna:
+    description: "Il fornaio inforna"
+    usage: "/inforna"
+    permission: scirocca.cittadino
+  offri:
+    description: "L'oste serve un pasto"
+    usage: "/offri <giocatore>"
+    permission: scirocca.cittadino
+  banditore:
+    description: "Annuncio ai vicini"
+    usage: "/banditore <testo>"
+    permission: scirocca.cittadino
+  tingi:
+    description: "Il sarto tinge il cuoio"
+    usage: "/tingi <colore>"
+    permission: scirocca.cittadino
+  borseggia:
+    description: "Il ladro borseggia"
+    usage: "/borseggia <giocatore>"
+    permission: scirocca.cittadino
+  minaccia:
+    description: "Il bandito minaccia"
+    usage: "/minaccia <giocatore>"
+    permission: scirocca.cittadino
+  nascondi:
+    description: "Il contrabbandiere si nasconde"
+    usage: "/nascondi"
+    permission: scirocca.cittadino
+  furia:
+    description: "Il mercenario si infuria"
+    usage: "/furia"
+    permission: scirocca.cittadino
+  elemosina:
+    description: "Il mendicante chiede l'elemosina"
+    usage: "/elemosina"
+    permission: scirocca.cittadino
+  bivacco:
+    description: "Il vagabondo si riposa"
+    usage: "/bivacco"
+    permission: scirocca.cittadino
+  abilita:
+    description: "Cosa sa fare il tuo lavoro"
+    usage: "/abilita"
+    permission: scirocca.cittadino
   prigione:
     description: "Imposta la prigione"
     usage: "/prigione imposta|uscita"

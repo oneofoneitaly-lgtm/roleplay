@@ -26,6 +26,7 @@ import it.adryh.scirocca.core.jobs.JobService;
 import it.adryh.scirocca.core.jobs.JobsModule;
 import it.adryh.scirocca.core.jobs.Restraints;
 import it.adryh.scirocca.core.medic.MedicModule;
+import it.adryh.scirocca.core.roles.MestieriModule;
 import it.adryh.scirocca.core.module.ModuleManager;
 import it.adryh.scirocca.core.pack.PackModule;
 import it.adryh.scirocca.core.police.PoliceModule;
@@ -130,6 +131,7 @@ public final class Main extends JavaPlugin implements SciroccaApi {
         modules.register(new JobsModule(city, jobs, restraints, atm, () -> modules.isEnabled("atm"), places));
         modules.register(new PoliceModule(city, jobs, restraints, places));
         modules.register(new MedicModule(city, jobs, restraints));
+        modules.register(new MestieriModule(city, jobs));
         modules.register(new GangModule(city, gangs, places));
         modules.register(new HudModule(city, jobs, gangs));
         modules.register(new PackModule(city));

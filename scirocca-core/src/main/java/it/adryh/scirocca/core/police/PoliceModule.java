@@ -640,7 +640,7 @@ public final class PoliceModule implements SciroccaModule, Listener, InspectionP
 
     /** Il cavaliere chiama o congeda il suo destriero. */
     private void steed(Player knight) {
-        if (!isJob(knight, "cavaliere")) {
+        if (!isJob(knight, "cavaliere") && !isJob(knight, "stalliere")) {
             city.send(knight, "duty-required");
             return;
         }

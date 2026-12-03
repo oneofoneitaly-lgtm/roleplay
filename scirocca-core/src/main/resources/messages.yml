@@ -361,3 +361,8 @@ order-line: "<warm>Ordine del capitano <captain>:</warm> <text><order></text>"
 steed-called: "<ok>Il tuo destriero e' arrivato.</ok> <muted>/destriero per congedarlo</muted>"
 steed-dismissed: "<muted>Destriero congedato.</muted>"
 steed-name: "<accent>Destriero di <player></accent>"
+
+role-info: "<text><msg></text>"
+role-err: "<err><msg></err>"
+role-announce: "<warm><who></warm> <muted>›</muted> <text><msg></text>"
+role-cooldown: "<muted>Devi attendere ancora <seconds> secondi.</muted>"
