@@ -70,7 +70,7 @@ lavori:
     sigla: "REALE"
     stipendio: "140"
     polizia: true
-    dotazione: [manette]
+    dotazione: [manette, mc:IRON_SWORD, mc:SHIELD]
     chiamate: true
   guardia_civile:
     nome: "Guardia Civile"
@@ -78,7 +78,7 @@ lavori:
     sigla: "CIVILE"
     stipendio: "110"
     polizia: true
-    dotazione: [manette]
+    dotazione: [manette, mc:STONE_SWORD]
     chiamate: true
   capitano:
     nome: "Capitano della Guardia"
@@ -87,7 +87,7 @@ lavori:
     stipendio: "150"
     nomina: [guardia_civile, soldato, arciere, carceriere]
     polizia: true
-    dotazione: [manette]
+    dotazione: [manette, mc:DIAMOND_SWORD, mc:SHIELD]
     chiamate: true
   cavaliere:
     nome: "Cavaliere"
@@ -95,7 +95,7 @@ lavori:
     sigla: "CAVALIERE"
     stipendio: "140"
     polizia: true
-    dotazione: [manette]
+    dotazione: [manette, mc:IRON_SWORD, mc:SHIELD]
     chiamate: true
   soldato:
     nome: "Soldato"
@@ -103,7 +103,7 @@ lavori:
     sigla: "SOLDATO"
     stipendio: "90"
     polizia: true
-    dotazione: [manette]
+    dotazione: [manette, mc:IRON_SWORD, mc:SHIELD]
     chiamate: true
   arciere:
     nome: "Arciere"
@@ -111,26 +111,28 @@ lavori:
     sigla: "ARCIERE"
     stipendio: "90"
     polizia: true
-    dotazione: [manette]
+    dotazione: [manette, mc:BOW, mc:ARROW:48]
     chiamate: true
   boia:
     nome: "Boia"
     colore: "#2B2B2B"
     sigla: "BOIA"
     stipendio: "80"
+    dotazione: [mc:IRON_AXE]
   carceriere:
     nome: "Carceriere"
     colore: "#4B4E54"
     sigla: "CARCERIERE"
     stipendio: "80"
     polizia: true
-    dotazione: [manette]
+    dotazione: [manette, mc:TRIPWIRE_HOOK]
     chiamate: true
   giudice:
     nome: "Giudice"
     colore: "#8C2F39"
     sigla: "GIUDICE"
     stipendio: "150"
+    dotazione: [mc:BOOK]
   vescovo:
     nome: "Vescovo"
     colore: "#E8E0D0"

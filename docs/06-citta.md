@@ -167,3 +167,17 @@ quelli elencati in `nomina` del proprio rank in `lavori.yml` (e può togliere so
 | Gli altri | nessuno |
 
 Lo staff (permesso admin) può assegnare qualsiasi rank.
+
+## Meccaniche delle guardie e dei rank della legge
+
+| Rank | Cosa fa in più |
+|---|---|
+| Giudice | `/sentenza <nick> <minuti> [motivo]`: condanna alle segrete anche a distanza, senza manette |
+| Carceriere, guardie, giudice | `/detenuti`: chi è in cella e quanti minuti restano |
+| Boia | `/gogna <nick> <1-5>`: il condannato resta fermo e luminoso davanti a tutti; `/gogna <nick> libera` |
+| Capitano | `/ordine <testo>`: messaggio con campana a tutte le guardie in servizio |
+| Cavaliere | `/destriero`: chiama (o congeda) un cavallo con sella, sparisce a fine servizio |
+| Arciere | in servizio riceve arco e frecce |
+| Guardie, soldato, capitano, cavaliere | ricevono manette e la loro arma (spada, scudo); si tolgono a fine servizio |
+
+La dotazione con oggetti del gioco si scrive in `lavori.yml` come `mc:BOW` o `mc:ARROW:48`.

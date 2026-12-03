@@ -15,6 +15,8 @@ import it.adryh.scirocca.core.city.PlayerCommand;
 import it.adryh.scirocca.core.gui.Menu;
 import it.adryh.scirocca.core.gui.MenuListener;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import java.util.Arrays;
@@ -147,6 +149,33 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
     private void removeKit(Player player) {
         city.items().removeAll(player, Items.HANDCUFFS);
         city.items().removeAll(player, Items.MEDKIT);
+        NamespacedKey tag = kitKey();
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int i = 0; i < contents.length; i++) {
+            if (contents[i] != null && contents[i].hasItemMeta() && contents[i].getItemMeta()
+                    .getPersistentDataContainer().has(tag, PersistentDataType.BYTE)) {
+                player.getInventory().setItem(i, null);
+            }
+        }
+    }
+
+    private NamespacedKey kitKey() {
+        return new NamespacedKey(city.plugin(), "job_kit");
+    }
+
+    /** Dotazione con oggetti del gioco: "mc:BOW" oppure "mc:ARROW:32". Si toglie a fine servizio. */
+    private void giveVanilla(Player player, String entry) {
+        String[] parts = entry.substring(3).split(":");
+        Material material = Material.matchMaterial(parts[0]);
+        if (material == null) {
+            return;
+        }
+        int amount = parts.length > 1 && parts[1].matches("\\d{1,2}") ? Integer.parseInt(parts[1]) : 1;
+        ItemStack item = new ItemStack(material, amount);
+        ItemMeta meta = item.getItemMeta();
+        meta.getPersistentDataContainer().set(kitKey(), PersistentDataType.BYTE, (byte) 1);
+        item.setItemMeta(meta);
+        Items.give(player, item);
     }
 
     // ---- /lavoro ----
@@ -332,6 +361,8 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
         boolean duty = !jobs.isOnDuty(player.getUniqueId());
         jobs.setDuty(player.getUniqueId(), duty);
         if (duty) {
+            job.kit().stream().filter(entry -> entry.startsWith("mc:"))
+                    .forEach(entry -> giveVanilla(player, entry));
             job.kit().stream()
                     .filter(Items::isKnown)
                     .filter(type -> !city.items().carries(player, type))
