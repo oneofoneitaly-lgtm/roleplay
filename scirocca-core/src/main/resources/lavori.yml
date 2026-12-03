@@ -1,0 +1,291 @@
+# I lavori (rank) del regno. Dopo una modifica riavvia il server.
+# sigla: la scritta della targhetta (nella resource pack e' disegnata; per un rank nuovo compare [SIGLA] colorata).
+# stipendio: pagato solo a chi e' in servizio (il plebeo lo riceve sempre).
+# polizia: true = manette, multe, arresti, armeria e radio comune delle guardie.
+# libero: true = chiunque puo' prenderlo con /lavoro scegli <nome>.
+# nomina: i rank che questo rank puo dare (e togliere) con /lavoro imposta, se e' in servizio.
+# I rank "re", "guaritore" e "cancelliere" hanno poteri speciali: non cambiare questi nomi.
+# (il rank base "cittadino" e' mostrato come Plebeo)
+lavori:
+  cittadino:
+    nome: "Plebeo"
+    colore: "#7A6A55"
+    sigla: "PLEBEO"
+    stipendio: "20"
+  re:
+    nome: "Re"
+    colore: "#D4A017"
+    sigla: "RE"
+    stipendio: "300"
+    nomina: [principe, duca, conte, barone, lord, cancelliere, consigliere, guardia_reale, guardia_civile, capitano, cavaliere, soldato, arciere, boia, carceriere, giudice, vescovo, sacerdote, monaco, guaritore, coltivatore, allevatore, pescatore, cacciatore, boscaiolo, minatore, fabbro, armaiolo, fornaio, macellaio, oste, mercante, taverniere, sarto, stalliere, ladro, bandito, contrabbandiere, mercenario, mendicante, vagabondo]
+  regina:
+    nome: "Regina"
+    colore: "#C9A227"
+    sigla: "REGINA"
+    stipendio: "250"
+    nomina: [principe, duca, conte, barone, lord, cancelliere, consigliere, guardia_reale, guardia_civile, capitano, cavaliere, soldato, arciere, boia, carceriere, giudice, vescovo, sacerdote, monaco, guaritore, coltivatore, allevatore, pescatore, cacciatore, boscaiolo, minatore, fabbro, armaiolo, fornaio, macellaio, oste, mercante, taverniere, sarto, stalliere, ladro, bandito, contrabbandiere, mercenario, mendicante, vagabondo]
+  principe:
+    nome: "Principe"
+    colore: "#B8860B"
+    sigla: "PRINCIPE"
+    stipendio: "200"
+    nomina: [duca, conte, barone, lord, consigliere, cancelliere, guardia_reale, guardia_civile, capitano, cavaliere, soldato, arciere, carceriere, boia, giudice, vescovo, sacerdote, monaco, guaritore, coltivatore, allevatore, pescatore, cacciatore, boscaiolo, minatore, fabbro, armaiolo, fornaio, macellaio, oste, mercante, taverniere, sarto, stalliere]
+  duca:
+    nome: "Duca"
+    colore: "#7B3FA0"
+    sigla: "DUCA"
+    stipendio: "170"
+    nomina: [guardia_civile, capitano, cavaliere, soldato, arciere, carceriere, boia, coltivatore, allevatore, pescatore, cacciatore, boscaiolo, minatore, fabbro, armaiolo, fornaio, macellaio, oste, mercante, taverniere, sarto, stalliere]
+  conte:
+    nome: "Conte"
+    colore: "#8E4FB5"
+    sigla: "CONTE"
+    stipendio: "150"
+    nomina: [guardia_civile, capitano, cavaliere, soldato, arciere, carceriere, boia, coltivatore, allevatore, pescatore, cacciatore, boscaiolo, minatore, fabbro, armaiolo, fornaio, macellaio, oste, mercante, taverniere, sarto, stalliere]
+  barone:
+    nome: "Barone"
+    colore: "#6A4C93"
+    sigla: "BARONE"
+    stipendio: "130"
+    nomina: [guardia_civile, capitano, cavaliere, soldato, arciere, carceriere, boia, coltivatore, allevatore, pescatore, cacciatore, boscaiolo, minatore, fabbro, armaiolo, fornaio, macellaio, oste, mercante, taverniere, sarto, stalliere]
+  lord:
+    nome: "Lord"
+    colore: "#5B4B8A"
+    sigla: "LORD"
+    stipendio: "120"
+    nomina: [guardia_civile, capitano, cavaliere, soldato, arciere, carceriere, boia, coltivatore, allevatore, pescatore, cacciatore, boscaiolo, minatore, fabbro, armaiolo, fornaio, macellaio, oste, mercante, taverniere, sarto, stalliere]
+  cancelliere:
+    nome: "Cancelliere"
+    colore: "#2C6E6A"
+    sigla: "CANCELLIERE"
+    stipendio: "150"
+  consigliere:
+    nome: "Consigliere reale"
+    colore: "#4A5D8F"
+    sigla: "CONSIGLIERE"
+    stipendio: "120"
+  guardia_reale:
+    nome: "Guardia Reale"
+    colore: "#A32638"
+    sigla: "REALE"
+    stipendio: "140"
+    polizia: true
+    dotazione: [manette]
+    chiamate: true
+  guardia_civile:
+    nome: "Guardia Civile"
+    colore: "#3E5C8A"
+    sigla: "CIVILE"
+    stipendio: "110"
+    polizia: true
+    dotazione: [manette]
+    chiamate: true
+  capitano:
+    nome: "Capitano della Guardia"
+    colore: "#7A1F2B"
+    sigla: "CAPITANO"
+    stipendio: "150"
+    nomina: [guardia_civile, soldato, arciere, carceriere]
+    polizia: true
+    dotazione: [manette]
+    chiamate: true
+  cavaliere:
+    nome: "Cavaliere"
+    colore: "#5E6A7D"
+    sigla: "CAVALIERE"
+    stipendio: "140"
+    polizia: true
+    dotazione: [manette]
+    chiamate: true
+  soldato:
+    nome: "Soldato"
+    colore: "#566573"
+    sigla: "SOLDATO"
+    stipendio: "90"
+    polizia: true
+    dotazione: [manette]
+    chiamate: true
+  arciere:
+    nome: "Arciere"
+    colore: "#3F6B3A"
+    sigla: "ARCIERE"
+    stipendio: "90"
+    polizia: true
+    dotazione: [manette]
+    chiamate: true
+  boia:
+    nome: "Boia"
+    colore: "#2B2B2B"
+    sigla: "BOIA"
+    stipendio: "80"
+  carceriere:
+    nome: "Carceriere"
+    colore: "#4B4E54"
+    sigla: "CARCERIERE"
+    stipendio: "80"
+    polizia: true
+    dotazione: [manette]
+    chiamate: true
+  giudice:
+    nome: "Giudice"
+    colore: "#8C2F39"
+    sigla: "GIUDICE"
+    stipendio: "150"
+  vescovo:
+    nome: "Vescovo"
+    colore: "#E8E0D0"
+    sigla: "VESCOVO"
+    stipendio: "130"
+    nomina: [sacerdote, monaco, guaritore]
+  sacerdote:
+    nome: "Sacerdote"
+    colore: "#D8CFBA"
+    sigla: "PRETE"
+    stipendio: "100"
+  monaco:
+    nome: "Monaco"
+    colore: "#8B6B4A"
+    sigla: "MONACO"
+    stipendio: "60"
+    libero: true
+  guaritore:
+    nome: "Guaritore"
+    colore: "#2E8B57"
+    sigla: "GUARITORE"
+    stipendio: "120"
+    dotazione: [medkit]
+    chiamate: true
+  coltivatore:
+    nome: "Coltivatore"
+    colore: "#6E8F23"
+    sigla: "COLTIVATORE"
+    stipendio: "40"
+    libero: true
+  allevatore:
+    nome: "Allevatore"
+    colore: "#9C7A3C"
+    sigla: "ALLEVATORE"
+    stipendio: "40"
+    libero: true
+  pescatore:
+    nome: "Pescatore"
+    colore: "#1F86AD"
+    sigla: "PESCATORE"
+    stipendio: "40"
+    libero: true
+  cacciatore:
+    nome: "Cacciatore"
+    colore: "#5A6B2E"
+    sigla: "CACCIATORE"
+    stipendio: "50"
+    libero: true
+  boscaiolo:
+    nome: "Boscaiolo"
+    colore: "#6A4226"
+    sigla: "BOSCAIOLO"
+    stipendio: "50"
+    libero: true
+  minatore:
+    nome: "Minatore"
+    colore: "#474B55"
+    sigla: "MINATORE"
+    stipendio: "60"
+    libero: true
+  fabbro:
+    nome: "Fabbro"
+    colore: "#B5541C"
+    sigla: "FABBRO"
+    stipendio: "80"
+    chiamate: true
+    libero: true
+  armaiolo:
+    nome: "Armaiolo"
+    colore: "#6B7280"
+    sigla: "ARMAIOLO"
+    stipendio: "90"
+    chiamate: true
+    libero: true
+  fornaio:
+    nome: "Fornaio"
+    colore: "#D9A441"
+    sigla: "FORNAIO"
+    stipendio: "50"
+    chiamate: true
+    libero: true
+  macellaio:
+    nome: "Macellaio"
+    colore: "#A83232"
+    sigla: "MACELLAIO"
+    stipendio: "50"
+    chiamate: true
+    libero: true
+  oste:
+    nome: "Oste"
+    colore: "#B8722C"
+    sigla: "OSTE"
+    stipendio: "60"
+    chiamate: true
+    libero: true
+  mercante:
+    nome: "Mercante"
+    colore: "#C79A2A"
+    sigla: "MERCANTE"
+    stipendio: "70"
+    libero: true
+  taverniere:
+    nome: "Taverniere"
+    colore: "#9B5A2E"
+    sigla: "TAVERNIERE"
+    stipendio: "50"
+    chiamate: true
+    libero: true
+  sarto:
+    nome: "Sarto"
+    colore: "#B04A7A"
+    sigla: "SARTO"
+    stipendio: "60"
+    chiamate: true
+    libero: true
+  stalliere:
+    nome: "Stalliere"
+    colore: "#7B5B3A"
+    sigla: "STALLIERE"
+    stipendio: "50"
+    chiamate: true
+    libero: true
+  ladro:
+    nome: "Ladro"
+    colore: "#3A3A46"
+    sigla: "LADRO"
+    stipendio: "0"
+    libero: true
+  bandito:
+    nome: "Bandito"
+    colore: "#4A2C2C"
+    sigla: "BANDITO"
+    stipendio: "0"
+    libero: true
+  contrabbandiere:
+    nome: "Contrabbandiere"
+    colore: "#2F4F4F"
+    sigla: "TRAFFICANTE"
+    stipendio: "0"
+    libero: true
+  mercenario:
+    nome: "Mercenario"
+    colore: "#6B2D2D"
+    sigla: "MERCENARIO"
+    stipendio: "0"
+    libero: true
+  mendicante:
+    nome: "Mendicante"
+    colore: "#6B6B5A"
+    sigla: "MENDICANTE"
+    stipendio: "0"
+    libero: true
+  vagabondo:
+    nome: "Vagabondo"
+    colore: "#5F6B5A"
+    sigla: "VAGABONDO"
+    stipendio: "0"
+    libero: true
