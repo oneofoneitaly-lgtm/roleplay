@@ -76,6 +76,7 @@ public final class HouseModule implements SciroccaModule, Listener, TabExecutor 
     private int maxAheadDays;
     private int maxMembers;
     private int maxHouses;
+    private final it.adryh.scirocca.core.vip.VipModule vips;
     private Set<Material> buildable;
     private BukkitTask task;
 
@@ -111,7 +112,8 @@ public final class HouseModule implements SciroccaModule, Listener, TabExecutor 
         }
     }
 
-    public HouseModule(City city, HologramModule holograms) {
+    public HouseModule(City city, HologramModule holograms, it.adryh.scirocca.core.vip.VipModule vips) {
+        this.vips = vips;
         this.city = city;
         this.holograms = holograms;
         this.wandKey = new NamespacedKey(city.plugin(), "casa_bacchetta");
@@ -503,8 +505,9 @@ public final class HouseModule implements SciroccaModule, Listener, TabExecutor 
             error(player, "Questa casa e' gia' occupata.");
             return;
         }
-        if (owned(player.getUniqueId()) >= maxHouses) {
-            error(player, "Puoi affittare al massimo " + maxHouses + " casa/e.");
+        int limit = maxHouses + vips.houses(player);
+        if (owned(player.getUniqueId()) >= limit) {
+            error(player, "Puoi affittare al massimo " + limit + " casa/e.");
             return;
         }
         if (!pay(player)) {

@@ -1,6 +1,5 @@
 package it.adryh.scirocca.core.extras;
 
-import io.papermc.paper.event.player.PlayerAdvancementCriterionGrantEvent;
 import it.adryh.scirocca.api.module.SciroccaModule;
 import it.adryh.scirocca.api.text.SmallCapsText;
 import it.adryh.scirocca.core.city.City;
@@ -173,9 +172,20 @@ public final class ExtrasModule implements SciroccaModule, Listener {
 
     // ---- advancement ----
 
-    /** Nessun advancement: non scatta, quindi non esce ne' il messaggio in chat ne' il riquadro. */
+    /** Niente messaggio in chat e l'advancement viene subito ritirato (il riquadro puo' comparire un attimo). */
     @EventHandler
-    public void onAdvancement(PlayerAdvancementCriterionGrantEvent event) {
-        event.setCancelled(true);
+    public void onAdvancement(org.bukkit.event.player.PlayerAdvancementDoneEvent event) {
+        event.message(null);
+        org.bukkit.advancement.Advancement advancement = event.getAdvancement();
+        if (advancement.getKey().getKey().startsWith("recipes/")) {
+            return;
+        }
+        Player player = event.getPlayer();
+        Bukkit.getScheduler().runTask(city.plugin(), () -> {
+            var progress = player.getAdvancementProgress(advancement);
+            for (String criterion : new ArrayList<>(progress.getAwardedCriteria())) {
+                progress.revokeCriteria(criterion);
+            }
+        });
     }
 }

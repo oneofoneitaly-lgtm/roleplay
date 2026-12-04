@@ -66,7 +66,10 @@ public final class WorkModule implements SciroccaModule, Listener {
     private long hourlyCap;
     private BukkitTask payer;
 
-    public WorkModule(City city, JobService jobs) {
+    private final it.adryh.scirocca.core.vip.VipModule vips;
+
+    public WorkModule(City city, JobService jobs, it.adryh.scirocca.core.vip.VipModule vips) {
+        this.vips = vips;
         this.city = city;
         this.jobs = jobs;
         this.coins = new Coins(city.plugin());
@@ -148,6 +151,7 @@ public final class WorkModule implements SciroccaModule, Listener {
             return;
         }
         slot[1] += amount;
+        amount = vips.boost(player, amount);
         unpaid.merge(player.getUniqueId(), amount, Long::sum);
         player.sendActionBar(city.messages().get("work-earn",
                 Placeholder.unparsed("amount", String.format(java.util.Locale.ITALY, "%.2f", amount / 100.0)),

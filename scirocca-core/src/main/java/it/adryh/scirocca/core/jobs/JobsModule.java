@@ -41,6 +41,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.scheduler.BukkitTask;
 
 /** Lavori, servizio, stipendi, chiamate, radio, fatture e documenti. */
@@ -59,6 +60,7 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
     private final AtmModule atm;
     private final BooleanSupplier atmActive;
     private final it.adryh.scirocca.core.city.Places places;
+    private final it.adryh.scirocca.core.vip.VipModule vips;
     private final Map<UUID, Long> lastCall = new HashMap<>();
     /** Fatture in attesa, per destinatario. */
     private final Map<UUID, Invoice> invoices = new HashMap<>();
@@ -68,8 +70,9 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
 
     public JobsModule(City city, JobService jobs, Restraints restraints, AtmModule atm,
                       BooleanSupplier atmActive,
-                      it.adryh.scirocca.core.city.Places places) {
+                      it.adryh.scirocca.core.city.Places places, it.adryh.scirocca.core.vip.VipModule vips) {
         this.city = city;
+        this.vips = vips;
         this.places = places;
         this.jobs = jobs;
         this.restraints = restraints;
@@ -141,6 +144,7 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
                 connection -> city.repository().findJob(connection, player.getUniqueId())), job -> {
             if (player.isOnline()) {
                 jobs.assign(player.getUniqueId(), job.orElse(JobService.CITIZEN));
+                autoDuty(player);
             }
         });
     }
@@ -316,6 +320,7 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
             removeKit(target);
             jobs.assign(target.getUniqueId(), job.id());
             city.send(target, "job-assigned", jobName(job));
+            autoDuty(target);
             if (!author.equals(target)) {
                 city.send(author, "job-assigned-other",
                         Placeholder.unparsed("player", target.getName()), jobName(job));
@@ -357,7 +362,18 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
         if (restraints.isRestrained(player)) {
             return;
         }
-        boolean duty = !jobs.isOnDuty(player.getUniqueId());
+        applyDuty(player, job, !jobs.isOnDuty(player.getUniqueId()));
+    }
+
+    /** I lavori base (liberi) entrano in servizio da soli: non serve /servizio. */
+    private void autoDuty(Player player) {
+        Job job = jobs.of(player.getUniqueId());
+        if (job.free() && !job.id().equals(JobService.CITIZEN) && !jobs.isOnDuty(player.getUniqueId())) {
+            applyDuty(player, job, true);
+        }
+    }
+
+    private void applyDuty(Player player, Job job, boolean duty) {
         jobs.setDuty(player.getUniqueId(), duty);
         if (duty) {
             job.kit().stream().filter(entry -> entry.startsWith("mc:"))
@@ -374,16 +390,24 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
 
     private void paySalaries() {
         for (Player player : Bukkit.getOnlinePlayers()) {
+            long vipPay = vips.salary(player);
+            if (vipPay > 0) {
+                String tier = vips.tierOf(player).map(t -> t.name()).orElse("");
+                city.charge(player, TransferRequest.of(AccountId.TREASURY, AccountId.player(player.getUniqueId()),
+                        vipPay, TransactionType.SALARY, "Stipendio VIP " + tier), () -> city.send(player, "salary",
+                        Placeholder.unparsed("amount", Money.format(vipPay))));
+            }
             Job job = jobs.isOnDuty(player.getUniqueId())
                     ? jobs.of(player.getUniqueId()) : jobs.citizen();
             if (job.salaryCents() <= 0) {
                 continue;
             }
+            long pay = vips.boost(player, job.salaryCents());
             TransferRequest salary = TransferRequest.of(AccountId.TREASURY,
-                    AccountId.player(player.getUniqueId()), job.salaryCents(),
+                    AccountId.player(player.getUniqueId()), pay,
                     TransactionType.SALARY, "Stipendio " + job.name());
             city.charge(player, salary, () -> city.send(player, "salary",
-                    Placeholder.unparsed("amount", Money.format(job.salaryCents()))));
+                    Placeholder.unparsed("amount", Money.format(pay))));
         }
     }
 
@@ -577,6 +601,17 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
         // Dopo la morte il servizio termina: la dotazione si riprende con /servizio.
         jobs.setDuty(event.getEntity().getUniqueId(), false);
         removeKitNextTick(event.getEntity());
+    }
+
+    /** Dopo la morte i lavori base tornano in servizio da soli. */
+    @EventHandler
+    public void onRespawn(PlayerRespawnEvent event) {
+        Player player = event.getPlayer();
+        Bukkit.getScheduler().runTask(city.plugin(), () -> {
+            if (player.isOnline()) {
+                autoDuty(player);
+            }
+        });
     }
 
     /** Con keepInventory attivo la dotazione resta addosso: va tolta dopo l'evento. */

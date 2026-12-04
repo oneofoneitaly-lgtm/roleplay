@@ -52,6 +52,9 @@ public final class JobService {
         }
         jobs.putIfAbsent(CITIZEN, new Job(CITIZEN, "Plebeo", "#7A6A55", "", "ruolo_cittadino",
                 0, List.of(), false, List.of(), false, false));
+        // Nelle liste i rank vanno per importanza: il plebeo, il piu' basso, sta in fondo.
+        Job citizen = jobs.remove(CITIZEN);
+        jobs.put(CITIZEN, citizen);
     }
 
     public Map<String, Job> all() {

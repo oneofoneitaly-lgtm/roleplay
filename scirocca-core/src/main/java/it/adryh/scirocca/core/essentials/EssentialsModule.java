@@ -52,12 +52,16 @@ public final class EssentialsModule implements SciroccaModule, Listener, TabExec
     private final Map<UUID, Location> backs = new HashMap<>();
     private final Map<UUID, Request> requests = new HashMap<>();
     private Location spawn;
+    private final Map<UUID, org.bukkit.scheduler.BukkitTask> waiting = new HashMap<>();
 
     private record Request(UUID from, long expires) {
     }
 
-    public EssentialsModule(City city) {
+    private final it.adryh.scirocca.core.vip.VipModule vips;
+
+    public EssentialsModule(City city, it.adryh.scirocca.core.vip.VipModule vips) {
         this.city = city;
+        this.vips = vips;
     }
 
     @Override
@@ -75,6 +79,7 @@ public final class EssentialsModule implements SciroccaModule, Listener, TabExec
     @Override
     public void disable() {
         HandlerList.unregisterAll(this);
+        new java.util.ArrayList<>(waiting.keySet()).forEach(this::cancelWait);
         city.unbind(COMMANDS.toArray(String[]::new));
         homes.clear();
         warps.clear();
@@ -176,6 +181,40 @@ public final class EssentialsModule implements SciroccaModule, Listener, TabExec
         return null;
     }
 
+    /** Teletrasporto con attesa da fermi (5 secondi di serie): staff e VIP partono subito. */
+    private void goWarm(Player player, Location where) {
+        int seconds = city.settings().number("essenziali.attesa-secondi");
+        if (seconds <= 0 || player.hasPermission(City.ADMIN) || vips.tierOf(player).isPresent()) {
+            go(player, where);
+            return;
+        }
+        cancelWait(player.getUniqueId());
+        Location start = player.getLocation();
+        info(player, "Non ti muovere per " + seconds + " secondi... (i VIP partono subito)");
+        int[] left = {seconds};
+        waiting.put(player.getUniqueId(), Bukkit.getScheduler().runTaskTimer(city.plugin(), () -> {
+            if (!player.isOnline() || !start.getWorld().equals(player.getWorld())
+                    || start.distanceSquared(player.getLocation()) > 0.5) {
+                cancelWait(player.getUniqueId());
+                if (player.isOnline()) {
+                    error(player, "Ti sei mosso: teletrasporto annullato.");
+                }
+                return;
+            }
+            if (--left[0] <= 0) {
+                cancelWait(player.getUniqueId());
+                go(player, where);
+            }
+        }, 20L, 20L));
+    }
+
+    private void cancelWait(UUID uuid) {
+        org.bukkit.scheduler.BukkitTask task = waiting.remove(uuid);
+        if (task != null) {
+            task.cancel();
+        }
+    }
+
     private void go(Player player, Location where) {
         backs.put(player.getUniqueId(), player.getLocation());
         player.teleport(where);
@@ -202,7 +241,7 @@ public final class EssentialsModule implements SciroccaModule, Listener, TabExec
                 if (spawn == null) {
                     error(player, "Lo spawn non e' ancora stato impostato.");
                 } else {
-                    go(player, spawn);
+                    goWarm(player, spawn);
                 }
             }
             case "setspawn" -> {
@@ -297,7 +336,7 @@ public final class EssentialsModule implements SciroccaModule, Listener, TabExec
     private void setHome(Player player, String[] args) {
         String name = args.length > 0 ? key(args, 0) : "casa";
         Map<String, Location> own = homes.computeIfAbsent(player.getUniqueId(), uuid -> new LinkedHashMap<>());
-        int max = Math.max(1, city.settings().number("essenziali.max-home"));
+        int max = Math.max(1, city.settings().number("essenziali.max-home")) + vips.homes(player);
         if (!own.containsKey(name) && own.size() >= max && !player.hasPermission(City.ADMIN)) {
             error(player, "Puoi avere al massimo " + max + " home. Cancellane una con /delhome.");
             return;
@@ -317,7 +356,7 @@ public final class EssentialsModule implements SciroccaModule, Listener, TabExec
                     + String.join(", ", own.keySet()));
             return;
         }
-        go(player, at);
+        goWarm(player, at);
     }
 
     private void delHome(Player player, String[] args) {
@@ -361,7 +400,7 @@ public final class EssentialsModule implements SciroccaModule, Listener, TabExec
             error(player, warps.isEmpty() ? "Nessun warp." : "Uso: /warp <nome>. Warp: " + String.join(", ", warps.keySet()));
             return;
         }
-        go(player, at);
+        goWarm(player, at);
     }
 
     private void tpa(Player player, String[] args) {
@@ -405,7 +444,7 @@ public final class EssentialsModule implements SciroccaModule, Listener, TabExec
             error(player, "Non c'e' un posto dove tornare.");
             return;
         }
-        go(player, at);
+        goWarm(player, at);
     }
 
     private void gamemode(Player player, String[] args) {
@@ -546,6 +585,7 @@ public final class EssentialsModule implements SciroccaModule, Listener, TabExec
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
+        cancelWait(event.getPlayer().getUniqueId());
         backs.remove(event.getPlayer().getUniqueId());
         requests.remove(event.getPlayer().getUniqueId());
     }

@@ -7,11 +7,6 @@
 # I rank "re", "guaritore" e "cancelliere" hanno poteri speciali: non cambiare questi nomi.
 # (il rank base "cittadino" e' mostrato come Plebeo)
 lavori:
-  cittadino:
-    nome: "Plebeo"
-    colore: "#7A6A55"
-    sigla: "PLEBEO"
-    stipendio: "20"
   re:
     nome: "Re"
     colore: "#D4A017"
@@ -291,3 +286,8 @@ lavori:
     sigla: "VAGABONDO"
     stipendio: "0"
     libero: true
+  cittadino:
+    nome: "Plebeo"
+    colore: "#7A6A55"
+    sigla: "PLEBEO"
+    stipendio: "20"
