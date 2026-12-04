@@ -84,7 +84,7 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
     }
 
     private record Type(String id, String name, List<String> dialogue, List<Recipe> forge, List<Sale> sales,
-                        Withdraw withdraw, Registry registry, boolean stable) {
+                        Withdraw withdraw, Registry registry, boolean stable, boolean vip, boolean cosmetics) {
     }
 
     private record Placed(String id, String type, String world, double x, double y, double z, float yaw) {
@@ -92,9 +92,16 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
 
     private final StableModule stables;
 
-    public NpcModule(City city, StableModule stables) {
+    private final it.adryh.scirocca.core.vip.VipModule vips;
+
+    private final it.adryh.scirocca.core.rig.CosmeticsModule cosmetics;
+
+    public NpcModule(City city, StableModule stables, it.adryh.scirocca.core.vip.VipModule vips,
+                     it.adryh.scirocca.core.rig.CosmeticsModule cosmetics) {
         this.city = city;
+        this.cosmetics = cosmetics;
         this.stables = stables;
+        this.vips = vips;
         this.key = new NamespacedKey(city.plugin(), "png_id");
     }
 
@@ -204,7 +211,7 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
                         Money.parse(d.getString("costo-subito", "100")).orElse(10_000L));
             }
             types.put(id, new Type(id, s.getString("nome", id), s.getStringList("dialogo"), forge, sales, withdraw,
-                    registry, s.getBoolean("stalla")));
+                    registry, s.getBoolean("stalla"), s.getBoolean("vip"), s.getBoolean("cosmetici")));
         }
     }
 
@@ -309,7 +316,11 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
         for (String line : type.dialogue()) {
             player.sendMessage(SmallCapsText.of(MM.deserialize(line)));
         }
-        if (type.stable()) {
+        if (type.cosmetics()) {
+            cosmetics.open(player, type.name(), true);
+        } else if (type.vip()) {
+            vips.openCatalog(player, type.name());
+        } else if (type.stable()) {
             stables.open(player, event.getRightClicked().getLocation(), type.name());
         } else if (type.registry() != null) {
             openRegistry(player, type);
@@ -348,7 +359,7 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
             List<String> lore = new ArrayList<>();
             lore.add("<gray>Materiali:");
             recipe.cost().forEach((material, amount) -> lore.add("<white> " + amount + " x " + pretty(material)));
-            lore.add(recipe.fee() > 0 ? "<yellow>Lavorazione: " + recipe.fee() + " monete d'oro"
+            lore.add(recipe.fee() > 0 ? "<yellow>Lavorazione: " + vips.shopPrice(player, recipe.fee()) + " monete d'oro"
                     : "<green>Lavorazione gratuita");
             lore.add("<gold>Clic per forgiare");
             menu.button(SLOTS[i], icon(recipe.result(), recipe.amount(), recipe.label(), lore),
@@ -366,14 +377,15 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
                 return;
             }
         }
-        if (coins.count(inventory, false) < recipe.fee()) {
-            say(player, "<red>Servono " + recipe.fee() + " monete d'oro per la lavorazione.");
+        int fee = vips.shopPrice(player, recipe.fee());
+        if (coins.count(inventory, false) < fee) {
+            say(player, "<red>Servono " + fee + " monete d'oro per la lavorazione.");
             reopen(player, type, true);
             return;
         }
         recipe.cost().forEach((material, amount) -> inventory.removeItem(new ItemStack(material, amount)));
-        if (recipe.fee() > 0) {
-            coins.remove(inventory, false, recipe.fee());
+        if (fee > 0) {
+            coins.remove(inventory, false, fee);
         }
         Coins.give(player, new ItemStack(recipe.result(), recipe.amount()));
         say(player, "<green>Forgiato: " + recipe.label() + ".");
@@ -385,19 +397,21 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
         for (int i = 0; i < type.sales().size() && i < SLOTS.length; i++) {
             Sale sale = type.sales().get(i);
             menu.button(SLOTS[i], icon(sale.item(), sale.amount(), sale.amount() + " x " + pretty(sale.item()),
-                    List.of("<yellow>Prezzo: " + sale.price() + " monete d'oro", "<gold>Clic per comprare")),
+                    List.of("<yellow>Prezzo: " + vips.shopPrice(player, sale.price()) + " monete d'oro",
+                            "<gold>Clic per comprare")),
                     viewer -> buy(viewer, type, sale));
         }
         menu.open(player);
     }
 
     private void buy(Player player, Type type, Sale sale) {
-        if (coins.count(player.getInventory(), false) < sale.price()) {
-            say(player, "<red>Servono " + sale.price() + " monete d'oro.");
+        int price = vips.shopPrice(player, sale.price());
+        if (coins.count(player.getInventory(), false) < price) {
+            say(player, "<red>Servono " + price + " monete d'oro.");
             reopen(player, type, false);
             return;
         }
-        coins.remove(player.getInventory(), false, sale.price());
+        coins.remove(player.getInventory(), false, price);
         Coins.give(player, new ItemStack(sale.item(), sale.amount()));
         say(player, "<green>Comprato: " + sale.amount() + " x " + pretty(sale.item()) + ".");
         reopen(player, type, false);

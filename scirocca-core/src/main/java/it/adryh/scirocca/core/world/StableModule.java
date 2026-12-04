@@ -128,8 +128,14 @@ public final class StableModule implements SciroccaModule, Listener, TabExecutor
         }
     }
 
-    public StableModule(City city) {
+    private final it.adryh.scirocca.core.vip.VipModule vips;
+
+    private final it.adryh.scirocca.core.rig.RigModule rigs;
+
+    public StableModule(City city, it.adryh.scirocca.core.vip.VipModule vips, it.adryh.scirocca.core.rig.RigModule rigs) {
         this.city = city;
+        this.rigs = rigs;
+        this.vips = vips;
     }
 
     @Override
@@ -222,20 +228,23 @@ public final class StableModule implements SciroccaModule, Listener, TabExecutor
 
     // ---- impostazioni ----
 
-    private long rentCents(boolean donkey) {
-        return city.settings().cents(donkey ? "stalle.asino-noleggio" : "stalle.cavallo-noleggio");
+    private long rentCents(Player player, boolean donkey) {
+        return vips.discounted(player,
+                city.settings().cents(donkey ? "stalle.asino-noleggio" : "stalle.cavallo-noleggio"));
     }
 
-    private long buyCents(boolean donkey) {
-        return city.settings().cents(donkey ? "stalle.asino-acquisto" : "stalle.cavallo-acquisto");
+    private long buyCents(Player player, boolean donkey) {
+        return vips.discounted(player,
+                city.settings().cents(donkey ? "stalle.asino-acquisto" : "stalle.cavallo-acquisto"));
     }
 
     private int rentMinutes() {
         return Math.max(1, city.settings().number("stalle.noleggio-minuti"));
     }
 
-    private int maxOwned() {
-        return Math.max(1, Math.min(OWNED_SLOTS.length, city.settings().number("stalle.max-posseduti")));
+    private int maxOwned(Player player) {
+        return Math.max(1, Math.min(OWNED_SLOTS.length,
+                city.settings().number("stalle.max-posseduti") + vips.mounts(player)));
     }
 
     // ---- stalle ----
@@ -324,18 +333,18 @@ public final class StableModule implements SciroccaModule, Listener, TabExecutor
         menu.item(10, icon(Material.CLOCK, "Noleggio", List.of("<gray>Dura " + rentMinutes() + " minuti,",
                 "<gray>poi torna alla stalla.")));
         menu.button(12, icon(Material.HORSE_SPAWN_EGG, "Noleggia un cavallo", List.of(
-                "<yellow>Costo: " + Money.format(rentCents(false)), "<gold>Clic per noleggiarlo")),
+                "<yellow>Costo: " + Money.format(rentCents(player, false)), "<gold>Clic per noleggiarlo")),
                 viewer -> rent(viewer, npc, false));
         menu.button(14, icon(Material.DONKEY_SPAWN_EGG, "Noleggia un asino", List.of(
-                "<yellow>Costo: " + Money.format(rentCents(true)), "<gold>Clic per noleggiarlo")),
+                "<yellow>Costo: " + Money.format(rentCents(player, true)), "<gold>Clic per noleggiarlo")),
                 viewer -> rent(viewer, npc, true));
 
         List<String> mine = owned.getOrDefault(id, List.of());
-        boolean full = mine.size() >= maxOwned();
+        boolean full = mine.size() >= maxOwned(player);
         menu.item(19, icon(Material.GOLD_INGOT, "Acquisto", List.of("<gray>Resta tuo per sempre.",
-                "<gray>Ne puoi avere " + maxOwned() + ".")));
-        menu.button(21, buyIcon(false, full), viewer -> buy(viewer, npc, false));
-        menu.button(23, buyIcon(true, full), viewer -> buy(viewer, npc, true));
+                "<gray>Ne puoi avere " + maxOwned(player) + ".")));
+        menu.button(21, buyIcon(player, false, full), viewer -> buy(viewer, npc, false));
+        menu.button(23, buyIcon(player, true, full), viewer -> buy(viewer, npc, true));
 
         menu.item(28, icon(Material.SADDLE, "Le tue cavalcature", List.of("<gray>Clic per chiamarle,",
                 "<gray>sono gratis.")));
@@ -349,13 +358,13 @@ public final class StableModule implements SciroccaModule, Listener, TabExecutor
         menu.open(player);
     }
 
-    private ItemStack buyIcon(boolean donkey, boolean full) {
+    private ItemStack buyIcon(Player player, boolean donkey, boolean full) {
         String what = donkey ? "un asino" : "un cavallo";
         if (full) {
             return icon(Material.BARRIER, "Compra " + what, List.of("<red>Hai gia' il massimo di cavalcature."));
         }
         return icon(donkey ? Material.DONKEY_SPAWN_EGG : Material.HORSE_SPAWN_EGG, "Compra " + what,
-                List.of("<yellow>Costo: " + Money.format(buyCents(donkey)), "<gold>Clic per comprarlo"));
+                List.of("<yellow>Costo: " + Money.format(buyCents(player, donkey)), "<gold>Clic per comprarlo"));
     }
 
     private String minutesLeft(Active a) {
@@ -394,7 +403,7 @@ public final class StableModule implements SciroccaModule, Listener, TabExecutor
             return;
         }
         Mount mount = Mount.random(donkey);
-        pay(player, rentCents(donkey), "Noleggio " + (donkey ? "asino" : "cavallo"), () -> {
+        pay(player, rentCents(player, donkey), "Noleggio " + (donkey ? "asino" : "cavallo"), () -> {
             long ends = System.currentTimeMillis() + rentMinutes() * 60_000L;
             if (bring(player, stable, mount, ends)) {
                 info(player, (donkey ? "L'asino" : "Il cavallo") + " ti aspetta alla stalla " + stable.name()
@@ -405,13 +414,13 @@ public final class StableModule implements SciroccaModule, Listener, TabExecutor
 
     private void buy(Player player, Location npc, boolean donkey) {
         UUID id = player.getUniqueId();
-        if (owned.getOrDefault(id, List.of()).size() >= maxOwned()) {
+        if (owned.getOrDefault(id, List.of()).size() >= maxOwned(player)) {
             player.closeInventory();
             error(player, "Hai gia' il massimo di cavalcature.");
             return;
         }
         Mount mount = Mount.random(donkey);
-        pay(player, buyCents(donkey), "Acquisto " + (donkey ? "asino" : "cavallo"), () -> {
+        pay(player, buyCents(player, donkey), "Acquisto " + (donkey ? "asino" : "cavallo"), () -> {
             List<String> mine = owned.computeIfAbsent(id, k -> new ArrayList<>());
             mine.add(mount.encode());
             save();
@@ -445,10 +454,11 @@ public final class StableModule implements SciroccaModule, Listener, TabExecutor
             return false;
         }
         release(player.getUniqueId());
-        double speed = city.settings().raw().getDouble(mount.donkey() ? "stalle.velocita-asino" : "stalle.velocita-cavallo",
+        double baseSpeed = city.settings().raw().getDouble(mount.donkey() ? "stalle.velocita-asino" : "stalle.velocita-cavallo",
                 mount.donkey() ? 0.17 : 0.24);
         double jump = city.settings().raw().getDouble(mount.donkey() ? "stalle.salto-asino" : "stalle.salto-cavallo",
                 mount.donkey() ? 0.5 : 0.7);
+        double speed = baseSpeed * vips.speedFactor(player);
         AbstractHorse horse;
         if (mount.donkey()) {
             horse = at.getWorld().spawn(at, Donkey.class, d -> prepare(d, player, mount, speed, jump));
@@ -459,9 +469,46 @@ public final class StableModule implements SciroccaModule, Listener, TabExecutor
                 prepare(h, player, mount, speed, jump);
             });
         }
+        vips.tierOf(player).ifPresent(tier -> dress(horse, mount, tier));
         active.put(player.getUniqueId(), new Active(horse.getUniqueId(), endsAt));
         byHorse.put(horse.getUniqueId(), player.getUniqueId());
         return true;
+    }
+
+    /** Solo estetica: nome nel colore del grado e, per i cavalli, una bardatura di cuoio dello stesso colore. */
+    private void dress(AbstractHorse horse, Mount mount, it.adryh.scirocca.core.vip.VipModule.Tier tier) {
+        horse.customName(MM.deserialize("<" + tier.color() + ">" + mount.label()));
+        // Cavallo 3D animato del grado: la cavalcatura vera resta invisibile (serve per la sella e il movimento).
+        var raw = city.settings().raw();
+        boolean model = !raw.contains("stalle.cavalli-3d") || raw.getBoolean("stalle.cavalli-3d");
+        if (model && rigs.attach(horse, it.adryh.scirocca.core.rig.RigModule.Kind.HORSE, "cavallo", tier.id())) {
+            horse.setInvisible(true);
+            hideSaddle(horse);
+            return;
+        }
+        if (horse instanceof Horse h) {
+            ItemStack armor = new ItemStack(Material.LEATHER_HORSE_ARMOR);
+            org.bukkit.inventory.meta.LeatherArmorMeta meta = (org.bukkit.inventory.meta.LeatherArmorMeta) armor.getItemMeta();
+            meta.setColor(org.bukkit.Color.fromRGB(Integer.parseInt(tier.color().substring(1), 16)));
+            armor.setItemMeta(meta);
+            h.getInventory().setArmor(armor);
+        }
+    }
+
+    /** Sella con l'aspetto trasparente (resource pack), cosi' non copre il modello 3D. */
+    private void hideSaddle(AbstractHorse horse) {
+        try {
+            ItemStack saddle = new ItemStack(Material.SADDLE);
+            ItemMeta meta = saddle.getItemMeta();
+            var equippable = meta.getEquippable();
+            equippable.setSlot(org.bukkit.inventory.EquipmentSlot.SADDLE);
+            equippable.setModel(new org.bukkit.NamespacedKey("scirocca", "trasparente"));
+            meta.setEquippable(equippable);
+            saddle.setItemMeta(meta);
+            horse.getInventory().setSaddle(saddle);
+        } catch (RuntimeException exception) {
+            city.plugin().getLogger().warning("Sella trasparente non applicata: " + exception);
+        }
     }
 
     private void prepare(AbstractHorse horse, Player owner, Mount mount, double speed, double jump) {

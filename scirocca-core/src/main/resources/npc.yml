@@ -139,3 +139,15 @@ tipi:
     stalla: true
     dialogo:
       - "<white>Stalliere: <gray>Un cavallo o un asino per girare il regno? Scegli dal menu."
+  vip:
+    nome: "<gold>Gestore VIP"
+    # Mostra tutti i gradi VIP con i loro vantaggi (vip.yml).
+    vip: true
+    dialogo:
+      - "<gold>Gestore VIP: <gray>Ecco tutti i gradi VIP e cosa ti danno. Scegli con calma."
+  sarto:
+    nome: "<gold>Sarto"
+    # Vende i cosmetici medievali in 3D a tutti (cappelli, elmo, mantello, faretra, zaino).
+    cosmetici: true
+    dialogo:
+      - "<gold>Sarto: <gray>Cappelli, mantelli e altro: scegli cio' che ti sta meglio."

@@ -233,7 +233,8 @@ public final class HudModule implements SciroccaModule, Listener {
         TextColor color = nameColors.get(uuid);
         event.renderer(ChatRenderer.viewerUnaware((source, displayName, message) -> {
             String character = it.adryh.scirocca.core.city.Identities.fullName(source.getUniqueId());
-            Component name = Component.text(character != null ? character : source.getName());
+            // Nome e cognome col font normale di Minecraft: il maiuscoletto lo avrebbe reso strano.
+            Component name = SmallCapsText.plain(Component.text(character != null ? character : source.getName()));
             if (color != null) {
                 name = name.color(color);
             }
@@ -521,8 +522,15 @@ public final class HudModule implements SciroccaModule, Listener {
     private void updateTab(Player player, TagResolver values) {
         // Una riga vuota sotto la testata e una sopra il piè di pagina: i giocatori non restano appiccicati.
         Component blank = Component.text(" ");
+        // Righe vuote in cima: abbassano la lista sotto l'HUD in alto (hud.tab-righe-sopra in citta.yml).
+        var raw = city.settings().raw();
+        int above = raw.contains("hud.tab-righe-sopra") ? Math.max(0, Math.min(10, raw.getInt("hud.tab-righe-sopra"))) : 3;
+        Component top = Component.empty();
+        for (int i = 0; i < above; i++) {
+            top = top.append(blank).append(Component.newline());
+        }
         player.sendPlayerListHeaderAndFooter(
-                city.messages().chat("tab-header", values).append(Component.newline()).append(blank),
+                top.append(city.messages().chat("tab-header", values)).append(Component.newline()).append(blank),
                 blank.append(Component.newline()).append(city.messages().chat("tab-footer", values)));
         // L'appartenenza a una gang non è pubblica: in lista compare solo il ruolo.
         TextColor nameColor = nameColors.get(player.getUniqueId());

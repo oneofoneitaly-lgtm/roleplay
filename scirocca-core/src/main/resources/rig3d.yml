@@ -1,0 +1,22 @@
+# Generato da tools/rig3d.py: perni (in pixel) dei pezzi di ogni modello 3D. Non modificare a mano.
+cavallo:
+  corpo: [0, 16, 0]
+  testa: [0, 19, 11]
+  coda: [0, 20.5, -12.5]
+  gamba_sd: [-4, 10.5, 8.5]
+  gamba_ss: [4, 10.5, 8.5]
+  gamba_pd: [-4, 10.5, -8.5]
+  gamba_ps: [4, 10.5, -8.5]
+cosm_cappello:
+  cappello: [0, 0, 0]
+cosm_cappuccio:
+  cappuccio: [0, 0, 0]
+cosm_elmo:
+  elmo: [0, 0, 0]
+cosm_mantello:
+  alto: [0, 0, -3.0]
+  basso: [0, -11, -3.0]
+cosm_faretra:
+  faretra: [0, 0, -3.0]
+cosm_zaino:
+  zaino: [0, 0, -3.0]

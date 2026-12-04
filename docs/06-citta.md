@@ -194,3 +194,48 @@ Dal menu dello Stalliere: noleggio a tempo (`noleggio-minuti`, poi la cavalcatur
 `max-posseduti` a testa) e chiamata gratuita delle cavalcature comprate. Ne esce una alla volta; il menu permette di riporla.
 Prezzi e velocita' sono in `citta.yml` sotto `stalle:`. Gli acquisti stanno in `stalle-dati.yml`. Solo il proprietario puo'
 montare; sella e inventario non si toccano e alla morte non cade niente.
+
+## Gradi VIP
+
+Otto gradi: bronzo, argento, oro, platino, ametista, zaffiro, smeraldo, rubino (`vip.yml`). Chi ha piu' gruppi vale il grado piu' alto.
+`/vip dai <nick> <grado>` aggiunge il gruppo LuckPerms `vip_<grado>` con **`parent add`**: il ruolo principale non cambia (toglie solo
+un eventuale altro VIP). `/vip togli <nick> [grado]` lo toglie. `/vip` mostra il proprio grado e `/vip lista` tutti i vantaggi.
+Vantaggi veri: home in piu', cavalcature comprabili in piu', sconto a noleggio e acquisto dalle stalle, bonus economia (+% su stipendio e su paga del lavoro, `bonus-economia`), icona accanto al nome e
+messaggio d'entrata dedicato. L'NPC `vip` (`/png crea vip`) mostra a tutti il catalogo con i vantaggi di ogni grado.
+
+## Messaggi d'entrata, annunci, advancement
+
+`annunci.yml`: messaggi d'entrata/uscita (normale, prima volta, VIP) e un messaggio automatico casuale in chat ogni
+`intervallo-minuti` (5 di serie): assistenza e store (con link cliccabile: scrivi i link veri in `automatici.link`, se un link
+e' vuoto quel messaggio viene saltato) e consigli di gioco. Gli advancement sono disattivati: non scattano ne' messaggi ne' riquadri.
+
+## Lavori base
+
+I lavori liberi (contadino, pescatore, ...) entrano in servizio da soli quando li scegli, quando entri nel server e dopo la morte:
+non serve `/servizio`. I lavori non liberi (guardie, nobili, giudice...) restano con `/servizio`.
+
+### Tutti i vantaggi VIP (vip.yml)
+
+home in piu', cavalcature comprabili in piu', sconto alle stalle, bonus economia su stipendio e paga del lavoro, case in affitto
+in piu', cavalcature piu' veloci con bardatura colorata del grado (solo estetica), sconto dagli NPC (fabbro, oste, mastro attrezzi),
+stipendio VIP fisso a ogni paga, teletrasporto (`/home`, `/spawn`, `/warp`, `/back`) senza i 5 secondi di attesa
+(`essenziali.attesa-secondi` in `citta.yml`), effetto di particelle e suono quando entrano, messaggio in chat a tutti quando
+un VIP viene assegnato. Per il ruolo Discord: `comandi-dai` / `comandi-togli` in `vip.yml` lanciano comandi dalla console
+(segnaposto `<nick>` e `<grado>`).
+
+## Creazione del personaggio, nome in chat, ordine dei lavori
+
+La creazione del personaggio (nome, cognome, eta', sesso) usa l'incudine con lo sfondo medievale a quattro passi della resource pack.
+In chat nome e cognome del personaggio restano col font normale di Minecraft (font `scirocca:normal`): il maiuscoletto vale solo per il resto.
+Nelle liste dei lavori (`/lavoro lista`, completamento dei comandi) i rank vanno per importanza, dal Re in giu'; il Plebeo e' sempre l'ultimo.
+
+## Cavalli VIP 3D e cosmetici medievali (0.17.0)
+
+- **Cavalli VIP**: chi ha un grado VIP vede il proprio cavallo come un destriero 3D animato (gambe, collo, coda), con
+  un aspetto diverso per ognuno degli 8 gradi. Il cavallo vero resta invisibile sotto: serve per la sella e il movimento.
+  `stalle.cavalli-3d: false` in `citta.yml` li disattiva (tornano i cavalli normali con la bardatura colorata).
+- **Cosmetici** (per tutti): cappello piumato, cappuccio, elmo a nasale (testa); mantello animato, faretra, zaino
+  (schiena). Si comprano dal **Sarto** (`/png crea sarto`) e si indossano da `/cosmetici`. Prezzi in `citta.yml`
+  (`cosmetici:`). Staff: `/cosmetici dai <nick> <cosmetico>`.
+- Modelli, texture e perni sono generati da `tools/rig3d.py` (lo lancia `tools/pack.py`). Anteprime in `anteprime/`.
+- Se i modelli compaiono girati o a un'altezza sbagliata: `rig.rotazione-gradi`, `rig.altezza-testa`, `rig.altezza-spalle`.

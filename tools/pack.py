@@ -17,6 +17,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hud
+import rig3d
 import menu  # noqa: E402  (grafica dei menu, nella stessa cartella)
 import stile
 import vest
@@ -475,7 +476,11 @@ def build_items():
 def build_gang():
     menu.gui_font(save, write_json, ASSETS)
     menu.small_font(save, write_json, ASSETS)
+    # Stesso aspetto del font normale, ma il plugin non lo converte in maiuscoletto (nomi dei personaggi in chat).
+    write_json(ASSETS / "font" / "normal.json", {"providers": [{"type": "reference", "id": "minecraft:default"}]})
     hud.build(save, write_json, ASSETS.parents[1])
+    # Cavalli VIP 3D animati e cosmetici medievali (modelli a pezzi, texture, perni in rig3d.yml).
+    rig3d.build()
     # Oggetto invisibile: copre i riquadri disegnati nei menu.
     write_json(ASSETS / "items" / "vuoto.json", {"model": {"type": "minecraft:empty"}})
     save(menu.contact_skin(), ASSETS / "textures" / "entity" / "contatto.png")

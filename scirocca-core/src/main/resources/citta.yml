@@ -98,6 +98,8 @@ hud:
   barre: true
   fuso-orario: "Europe/Rome"
   tab: true
+  # Righe vuote sopra la lista giocatori (Tab): aumentale se finisce sotto l'HUD in alto, riducile se e' troppo bassa
+  tab-righe-sopra: 3
   # Targhetta del ruolo sopra la testa e in chat
   nametag: true
   chat: true
@@ -121,10 +123,30 @@ pack:
 essenziali:
   # Quante home puo' salvarne ogni giocatore (lo staff non ha limite)
   max-home: 3
+  # Secondi da fermi prima di /home, /spawn, /warp e /back (0 = subito). I VIP e lo staff partono senza attesa.
+  attesa-secondi: 5
   # Quanto dura una richiesta /tpa
   tpa-secondi: 60
 
+# Cosmetici medievali in 3D (comprabili da tutti dal Sarto, /png crea sarto)
+cosmetici:
+  cappello: "150"
+  cappuccio: "100"
+  elmo: "400"
+  mantello: "350"
+  faretra: "250"
+  zaino: "200"
+
+rig:
+  # Se i modelli 3D compaiono girati, prova 90, 180 o 270
+  rotazione-gradi: 0
+  # Altezza dal suolo a cui si aggancia il cosmetico sulla testa e sulle spalle (in blocchi)
+  altezza-testa: 1.75
+  altezza-spalle: 1.5
+
 stalle:
+  # Cavalli VIP 3D animati (un modello per grado). false = cavalli normali con la bardatura colorata
+  cavalli-3d: true
   # Entro quanti blocchi dallo Stalliere deve stare un punto di stalla (/stalla crea) per essere usato
   raggio: 40
   noleggio-minuti: 30
