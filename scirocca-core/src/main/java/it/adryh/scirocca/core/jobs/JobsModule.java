@@ -518,8 +518,10 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
 
     private void giveDocument(Player player) {
         city.items().removeAll(player, Items.DOCUMENT);
+        String character = it.adryh.scirocca.core.city.Identities.fullName(player.getUniqueId());
         Items.give(player, city.items().create(Items.DOCUMENT,
-                city.messages().get("card-lore-owner", Placeholder.unparsed("player", player.getName()))));
+                city.messages().get("card-lore-owner",
+                        Placeholder.unparsed("player", character != null ? character : player.getName()))));
         city.send(player, "document-issued");
     }
 
@@ -551,8 +553,13 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
     private void showDocument(Player owner, Player reader) {
         Component job = jobLabel(jobs.of(owner.getUniqueId()));
         reader.sendMessage(city.messages().chat("document-header"));
+        var identity = it.adryh.scirocca.core.city.Identities.of(owner.getUniqueId());
         reader.sendMessage(city.messages().chat("card-lore-owner",
-                Placeholder.unparsed("player", owner.getName())));
+                Placeholder.unparsed("player", identity != null ? identity.full() : owner.getName())));
+        if (identity != null) {
+            reader.sendMessage(city.messages().chat("role-info", Placeholder.unparsed("msg",
+                    "Età: " + identity.age() + " · Sesso: " + identity.sexLabel())));
+        }
         reader.sendMessage(city.messages().chat("document-job", Placeholder.component("job", job)));
         city.send(owner, "document-shown", Placeholder.unparsed("player", reader.getName()));
     }

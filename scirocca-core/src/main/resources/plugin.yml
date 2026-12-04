@@ -193,6 +193,10 @@ commands:
     description: "Staff: NPC utili (fabbro, oste, ...)"
     usage: "/png crea <tipo>|rimuovi|lista|tipi"
     permission: scirocca.admin
+  identita:
+    description: "Crea il tuo personaggio: nome, cognome, età, sesso"
+    usage: "/identita | info <nick> | reset <nick>"
+    aliases: [personaggio]
   sciroccasetup:
     description: "Admin/console: crea i gradi staff, VIP e suffissi in LuckPerms"
     usage: "/sciroccasetup [nick]"
@@ -214,12 +218,14 @@ commands:
     usage: "/arrenditi"
     permission: scirocca.cittadino
   gang:
-    description: "Gestione della gang"
-    usage: "/gang"
+    description: "Gestione del clan dei regni"
+    usage: "/clan"
+    aliases: [clan]
     permission: scirocca.cittadino
   gc:
-    description: "Chat della gang"
+    description: "Chat del clan"
     usage: "/gc <messaggio>"
+    aliases: [cc]
     permission: scirocca.cittadino
 
 permissions:

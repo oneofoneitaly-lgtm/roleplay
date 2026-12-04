@@ -42,7 +42,7 @@ final class HudCanvas {
             'I', 4, '.', 2, ',', 3, ':', 2, '!', 2, '\'', 2, '-', 4, '(', 3, ')', 3, ' ', 4);
 
     /** L'ordine è quello di {@code ICONS} in tools/hud.py. */
-    enum Icon { BANK, JOB, DUTY, GANG, ONLINE, CLOCK }
+    enum Icon { BANK, JOB, DUTY, CLAN, ONLINE, CLOCK }
 
     /** Colore di una scritta: la posizione è quella di {@code TINTS} in tools/hud.py. */
     enum Tint { WHITE, GRAY, GREEN, ROSSO, ARANCIO, GIALLO, VERDE, AZZURRO, VIOLA, BIANCO, NERO;
@@ -50,6 +50,11 @@ final class HudCanvas {
         /** Il colore riservato per la HUD ancorata in alto a destra. */
         int marker() {
             return 0xFEFD00 + ordinal();
+        }
+
+        /** Il colore riservato per l'orologio, al centro dello schermo in alto. */
+        int centerMarker() {
+            return 0xFEFB00 + ordinal();
         }
 
         /** Il colore riservato per le barre ancorate in basso al centro. */
@@ -83,9 +88,18 @@ final class HudCanvas {
      * per tutte le righe i riquadri risultano uguali e le icone incolonnate.
      */
     static List<Run> row(Icon icon, List<Text> texts, int width) {
+        return row(icon, texts, width, false);
+    }
+
+    /** Un riquadro centrato sullo schermo (l'orologio in alto). */
+    static List<Run> centered(Icon icon, List<Text> texts) {
+        return row(icon, texts, 0, true);
+    }
+
+    private static List<Run> row(Icon icon, List<Text> texts, int width, boolean center) {
         List<Text> fitted = fit(texts);
         int middle = Math.min(MAX_TEXT, Math.max(width, width(fitted))) + PADDING;
-        int left = -(MARGIN + middle + 2 * CAP_WIDTH);
+        int left = center ? -((middle + 2 * CAP_WIDTH) / 2) : -(MARGIN + middle + 2 * CAP_WIDTH);
         HudCanvas canvas = new HudCanvas();
 
         canvas.moveTo(left);

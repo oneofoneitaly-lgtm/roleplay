@@ -1,0 +1,6 @@
+# Creazione del personaggio: nome, cognome, età e sesso (menu a incudine).
+# In chat compare sempre "Nome Cognome" al posto del nick di Minecraft.
+apri-al-primo-accesso: true   # apre la creazione a chi non ha ancora un personaggio
+eta-minima: 14
+eta-massima: 99
+lunghezza-massima: 16         # lettere per nome e per cognome

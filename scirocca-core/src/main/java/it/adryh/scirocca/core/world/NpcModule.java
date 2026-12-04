@@ -1,5 +1,9 @@
 package it.adryh.scirocca.core.world;
 
+import it.adryh.scirocca.api.bank.AccountId;
+import it.adryh.scirocca.api.bank.Money;
+import it.adryh.scirocca.api.bank.TransactionType;
+import it.adryh.scirocca.api.bank.TransferRequest;
 import it.adryh.scirocca.api.module.SciroccaModule;
 import it.adryh.scirocca.api.text.SmallCapsText;
 import it.adryh.scirocca.core.city.City;
@@ -69,7 +73,12 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
     private record Sale(Material item, int amount, int price) {
     }
 
-    private record Type(String id, String name, List<String> dialogue, List<Recipe> forge, List<Sale> sales) {
+    /** Prelievo in banca: ogni moneta d'oro vale {@code centsPerCoin} centesimi del conto. */
+    private record Withdraw(long centsPerCoin, List<Integer> amounts) {
+    }
+
+    private record Type(String id, String name, List<String> dialogue, List<Recipe> forge, List<Sale> sales,
+                        Withdraw withdraw) {
     }
 
     private record Placed(String id, String type, String world, double x, double y, double z, float yaw) {
@@ -154,7 +163,21 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
                     }
                 }
             }
-            types.put(id, new Type(id, s.getString("nome", id), s.getStringList("dialogo"), forge, sales));
+            Withdraw withdraw = null;
+            ConfigurationSection w = s.getConfigurationSection("prelievo");
+            if (w != null) {
+                List<Integer> amounts = new ArrayList<>();
+                for (int amount : w.getIntegerList("importi")) {
+                    if (amount > 0 && amounts.size() < 7) {
+                        amounts.add(amount);
+                    }
+                }
+                if (amounts.isEmpty()) {
+                    amounts = List.of(1, 5, 10, 25, 50, 100);
+                }
+                withdraw = new Withdraw(Math.max(1, Math.round(w.getDouble("euro-per-moneta", 1.0) * 100)), amounts);
+            }
+            types.put(id, new Type(id, s.getString("nome", id), s.getStringList("dialogo"), forge, sales, withdraw));
         }
     }
 
@@ -259,7 +282,9 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
         for (String line : type.dialogue()) {
             player.sendMessage(SmallCapsText.of(MM.deserialize(line)));
         }
-        if (!type.forge().isEmpty()) {
+        if (type.withdraw() != null) {
+            openBank(player, type);
+        } else if (!type.forge().isEmpty()) {
             openForge(player, type);
         } else if (!type.sales().isEmpty()) {
             openShop(player, type);
@@ -345,6 +370,71 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
         Coins.give(player, new ItemStack(sale.item(), sale.amount()));
         say(player, "<green>Comprato: " + sale.amount() + " x " + pretty(sale.item()) + ".");
         reopen(player, type, false);
+    }
+
+    // ---- banca: prelievo in monete d'oro ----
+
+    private void openBank(Player player, Type type) {
+        city.await(player, city.bank().find(AccountId.player(player.getUniqueId())), account -> {
+            if (!player.isOnline()) {
+                return;
+            }
+            if (account.isEmpty()) {
+                say(player, "<red>Non hai ancora un conto in banca.");
+                return;
+            }
+            long balance = account.get().balanceCents();
+            long per = type.withdraw().centsPerCoin();
+            long max = balance / per;
+            Menu menu = new Menu(SmallCapsText.of(MM.deserialize(type.name())));
+            menu.item(4, icon(Material.PAPER, 1, "Il tuo conto",
+                    List.of("<yellow>Saldo: " + Money.format(balance),
+                            "<gray>1 moneta d'oro = " + Money.format(per),
+                            "<gray>Le monete sono soldo nero: un fabbro le forgia in lingotti.")));
+            int[] slots = {19, 20, 21, 22, 23, 24, 25};
+            List<Integer> amounts = type.withdraw().amounts();
+            for (int i = 0; i < amounts.size(); i++) {
+                int amount = amounts.get(i);
+                menu.button(slots[i], bankIcon(amount, amount > max, per),
+                        viewer -> withdraw(viewer, type, amount));
+            }
+            if (max > 0) {
+                int all = (int) Math.min(max, 2_000_000);
+                menu.button(40, bankIcon(all, false, per), viewer -> withdraw(viewer, type, all));
+            }
+            menu.open(player);
+        });
+    }
+
+    private ItemStack bankIcon(int amount, boolean tooMuch, long per) {
+        return icon(tooMuch ? Material.BARRIER : Material.GOLD_NUGGET, Math.max(1, Math.min(amount, 64)),
+                "Preleva " + amount + " monete d'oro",
+                List.of(tooMuch ? "<red>Saldo insufficiente" : "<yellow>Costo: " + Money.format(amount * per),
+                        tooMuch ? "" : "<gold>Clic per prelevare"));
+    }
+
+    private void withdraw(Player player, Type type, int amount) {
+        long cents = amount * type.withdraw().centsPerCoin();
+        TransferRequest request = TransferRequest.of(AccountId.player(player.getUniqueId()), AccountId.TREASURY,
+                cents, TransactionType.PAYMENT, "Prelievo di " + amount + " monete d'oro");
+        city.await(player, city.bank().transfer(request), result -> {
+            if (result.successful()) {
+                int left = amount;
+                while (left > 0) {
+                    int stack = Math.min(left, 64);
+                    Coins.give(player, coins.coin(stack));
+                    left -= stack;
+                }
+                say(player, "<green>Hai prelevato " + amount + " monete d'oro (" + Money.format(cents) + ").");
+            } else {
+                say(player, "<red>Saldo insufficiente per prelevare " + amount + " monete.");
+            }
+            Bukkit.getScheduler().runTask(city.plugin(), () -> {
+                if (player.isOnline()) {
+                    openBank(player, type);
+                }
+            });
+        });
     }
 
     private void reopen(Player player, Type type, boolean forge) {

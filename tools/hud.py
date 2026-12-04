@@ -38,12 +38,13 @@ ICONS = [
     ("banca", (46, 174, 96), "...#...|.#####.|#######|.#.#.#.|.#.#.#.|#######|#######"),
     ("lavoro", (201, 132, 54), "..###..|..#.#..|#######|#######|###.###|#######|#######"),
     ("servizio", (47, 112, 224), "#######|###.###|##...##|#.....#|##...##|.#.#.#.|..###.."),
-    ("gang", (214, 55, 72), ".#####.|#######|#..#..#|#..#..#|###.###|.#####.|.#.#.#."),
+    ("clan", (190, 40, 60), "#######|#.###.#|#.###.#|#.###.#|.#####.|..###..|...#..."),
     ("online", (139, 87, 214), "..###..|..###..|..###..|...#...|.#####.|#######|#######"),
     ("ora", (24, 163, 176), ".#####.|###.###|###.###|###...#|#######|#######|.#####."),
 ]
 
 # Colori delle scritte: indice = componente blu del colore riservato (254, 253, indice).
+# (254, 251, indice) = stessa tinta ma al centro dello schermo (l'orologio in alto).
 TINTS = [("WHITE", "FFFFFF"), ("GRAY", "A9B2C4"), ("GREEN", "62DE86"), ("ROSSO", "FF5C5F"),
          ("ARANCIO", "FF9A45"), ("GIALLO", "FFD23F"), ("VERDE", "3ECF6B"), ("AZZURRO", "3FC1FF"),
          ("VIOLA", "C084FC"), ("BIANCO", "E9ECEF"), ("NERO", "8C93A3")]
@@ -202,12 +203,13 @@ void main() {
     if (ProjMat[2][3] == 0.0) {
         vec2 screen = abs(vec2(2.0 / ProjMat[0][0], 2.0 / ProjMat[1][1]));
         // Colori riservati: (254, 253, n) porta il testo al bordo destro, (254, 252, n)
-        // in fondo allo schermo. In entrambi i casi la scritta prende la tinta n.
-        if (code.r == 254 && (code.g == 253 || code.g == 252) && code.b < %d) {
+        // in fondo allo schermo, (254, 251, n) lo lascia al centro in alto.
+        // In tutti i casi la scritta prende la tinta n.
+        if (code.r == 254 && (code.g == 253 || code.g == 252 || code.g == 251) && code.b < %d) {
             if (code.g == 253) {
                 float centre = floor(ceil(screen.x - 0.001) / 2.0);
                 gl_Position.x += (screen.x - centre) * ProjMat[0][0];
-            } else {
+            } else if (code.g == 252) {
                 gl_Position.y += (ceil(screen.y - 0.001) - 100.0) * ProjMat[1][1];
             }
             color.rgb = SCIROCCA_TINTS[code.b];

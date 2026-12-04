@@ -40,12 +40,13 @@ void main() {
     if (ProjMat[2][3] == 0.0) {
         vec2 screen = abs(vec2(2.0 / ProjMat[0][0], 2.0 / ProjMat[1][1]));
         // Colori riservati: (254, 253, n) porta il testo al bordo destro, (254, 252, n)
-        // in fondo allo schermo. In entrambi i casi la scritta prende la tinta n.
-        if (code.r == 254 && (code.g == 253 || code.g == 252) && code.b < 11) {
+        // in fondo allo schermo, (254, 251, n) lo lascia al centro in alto.
+        // In tutti i casi la scritta prende la tinta n.
+        if (code.r == 254 && (code.g == 253 || code.g == 252 || code.g == 251) && code.b < 11) {
             if (code.g == 253) {
                 float centre = floor(ceil(screen.x - 0.001) / 2.0);
                 gl_Position.x += (screen.x - centre) * ProjMat[0][0];
-            } else {
+            } else if (code.g == 252) {
                 gl_Position.y += (ceil(screen.y - 0.001) - 100.0) * ProjMat[1][1];
             }
             color.rgb = SCIROCCA_TINTS[code.b];

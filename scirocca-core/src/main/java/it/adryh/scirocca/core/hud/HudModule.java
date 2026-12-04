@@ -224,7 +224,8 @@ public final class HudModule implements SciroccaModule, Listener {
         Component suffix = suffixes.getOrDefault(uuid, Component.empty());
         TextColor color = nameColors.get(uuid);
         event.renderer(ChatRenderer.viewerUnaware((source, displayName, message) -> {
-            Component name = Component.text(source.getName());
+            String character = it.adryh.scirocca.core.city.Identities.fullName(source.getUniqueId());
+            Component name = Component.text(character != null ? character : source.getName());
             if (color != null) {
                 name = name.color(color);
             }
@@ -362,6 +363,7 @@ public final class HudModule implements SciroccaModule, Listener {
     private void showScreen(Player player) {
         Component content = Component.empty()
                 .append(corners.getOrDefault(player.getUniqueId(), Component.empty()))
+                .append(clock())
                 .append(bars(player));
         BossBar bar = screens.get(player.getUniqueId());
         if (bar == null) {
@@ -384,14 +386,26 @@ public final class HudModule implements SciroccaModule, Listener {
         }
     }
 
-    /** Dall'alto: banca, lavoro, gang, cittadini in linea, data e ora. */
+    /** Data e ora: un riquadro al centro dello schermo, in alto. */
+    private Component clock() {
+        ZonedDateTime now = ZonedDateTime.now(zone);
+        List<Text> texts = List.of(new Text(DATE.format(now).replace(".", "") + "  ", Tint.GRAY),
+                new Text(TIME.format(now), Tint.WHITE));
+        Key font = Key.key("scirocca", "hud_0");
+        Component clock = Component.empty();
+        for (Run run : HudCanvas.centered(Icon.CLOCK, texts)) {
+            clock = clock.append(glyphs(run, font, run.tint().centerMarker()));
+        }
+        return clock;
+    }
+
+    /** In alto a destra, dall'alto: banca, lavoro e clan. */
     private Component corner(Player player) {
         Job job = jobs.of(player.getUniqueId());
         boolean onDuty = jobs.isOnDuty(player.getUniqueId());
         Long balance = balances.get(player.getUniqueId());
         MemberRow member = gangs.member(player.getUniqueId()).orElse(null);
         Gang gang = member == null ? null : gangs.gang(member.gangId()).orElse(null);
-        ZonedDateTime now = ZonedDateTime.now(zone);
 
         List<Text> work = onDuty
                 ? List.of(new Text(city.messages().raw("hud-screen-duty") + " ", Tint.GREEN),
@@ -402,16 +416,11 @@ public final class HudModule implements SciroccaModule, Listener {
                 : List.of(new Text(GangRules.rankName(member.rank()) + " ", Tint.GRAY),
                         new Text(gang.name(), Tint.valueOf(gang.color().name())));
 
-        List<Icon> icons = List.of(Icon.BANK, onDuty ? Icon.DUTY : Icon.JOB, Icon.GANG,
-                Icon.ONLINE, Icon.CLOCK);
+        List<Icon> icons = List.of(Icon.BANK, onDuty ? Icon.DUTY : Icon.JOB, Icon.CLAN);
         List<List<Text>> rows = List.of(
                 List.of(new Text(balance == null ? "..." : compact(balance), Tint.WHITE)),
                 work,
-                crew,
-                List.of(new Text(Integer.toString(Bukkit.getOnlinePlayers().size()), Tint.WHITE),
-                        new Text(" /" + Bukkit.getMaxPlayers(), Tint.GRAY)),
-                List.of(new Text(DATE.format(now).replace(".", "") + "  ", Tint.GRAY),
-                        new Text(TIME.format(now), Tint.WHITE)));
+                crew);
         // Tutti i riquadri larghi come il più lungo, così le icone restano incolonnate.
         int width = rows.stream().mapToInt(HudCanvas::width).max().orElse(0);
 
@@ -494,8 +503,11 @@ public final class HudModule implements SciroccaModule, Listener {
     }
 
     private void updateTab(Player player, TagResolver values) {
+        // Una riga vuota sotto la testata e una sopra il piè di pagina: i giocatori non restano appiccicati.
+        Component blank = Component.text(" ");
         player.sendPlayerListHeaderAndFooter(
-                city.messages().chat("tab-header", values), city.messages().chat("tab-footer", values));
+                city.messages().chat("tab-header", values).append(Component.newline()).append(blank),
+                blank.append(Component.newline()).append(city.messages().chat("tab-footer", values)));
         // L'appartenenza a una gang non è pubblica: in lista compare solo il ruolo.
         TextColor nameColor = nameColors.get(player.getUniqueId());
         player.playerListName(Component.empty()

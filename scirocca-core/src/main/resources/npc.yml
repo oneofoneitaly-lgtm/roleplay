@@ -101,11 +101,16 @@ tipi:
       carota: {oggetto: GOLDEN_CARROT, prezzo: 3}
   banchiere:
     nome: "<aqua>Banchiere"
+    # Prelievo dal conto in monete d'oro: clic destro sul banchiere apre il menu.
+    prelievo:
+      euro-per-moneta: 1.0      # 1 moneta d'oro = 1 euro del conto
+      importi: [1, 5, 10, 25, 50, 100]
     dialogo:
       - "<aqua>Banchiere: <white>Le monete d'oro sono soldo nero."
       - "<gray>1) Fatti forgiare 9 monete in un lingotto da un fabbro, su un'incudine."
       - "<gray>2) Con i lingotti scrivi <white>/deposita<gray>: ogni lingotto vale 9 euro in banca."
       - "<gray>3) I lingotti servono anche per affittare una casa (5 a settimana)."
+      - "<gray>4) Qui puoi anche prelevare i soldi del conto in monete d'oro."
   guida:
     nome: "<white>Guida del regno"
     dialogo:

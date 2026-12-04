@@ -30,6 +30,14 @@ public final class Messages {
 
     public static Messages load(JavaPlugin plugin, Theme theme) {
         File file = new File(plugin.getDataFolder(), "messages.yml");
+        if (file.exists() && version(file) < bundledVersion(plugin)) {
+            // Testi nuovi nel jar: il vecchio file resta come copia di sicurezza.
+            File backup = new File(plugin.getDataFolder(), "messages-vecchio.yml");
+            backup.delete();
+            if (!file.renameTo(backup)) {
+                plugin.getLogger().warning("Impossibile aggiornare messages.yml: resta il vecchio.");
+            }
+        }
         if (!file.exists()) {
             plugin.saveResource("messages.yml", false);
         }
@@ -44,6 +52,23 @@ public final class Messages {
             plugin.getLogger().log(Level.WARNING, "Impossibile leggere i messaggi predefiniti", e);
         }
         return new Messages(texts, theme);
+    }
+
+    private static int version(File file) {
+        return YamlConfiguration.loadConfiguration(file).getInt("versione", 1);
+    }
+
+    private static int bundledVersion(JavaPlugin plugin) {
+        try (InputStream bundled = plugin.getResource("messages.yml")) {
+            if (bundled == null) {
+                return 1;
+            }
+            try (Reader reader = new InputStreamReader(bundled, StandardCharsets.UTF_8)) {
+                return YamlConfiguration.loadConfiguration(reader).getInt("versione", 1);
+            }
+        } catch (IOException e) {
+            return 1;
+        }
     }
 
     /** Testo senza prefisso, per menu e righe di elenco. */
