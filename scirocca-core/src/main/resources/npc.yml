@@ -1,0 +1,119 @@
+# NPC utili. Lo staff li piazza con /png crea <tipo>. Dopo una modifica: /png ricarica.
+# forgia: materiali (costo) + lavorazione in monete d'oro. vendita: prezzo in monete d'oro.
+# Testi in MiniMessage.
+tipi:
+  fabbro:
+    nome: "<gold>Fabbro delle armi"
+    dialogo:
+      - "<gold>Fabbro: <white>Portami i materiali e ti forgio armi e armature."
+      - "<gray>Le monete d'oro che guadagni sono soldo nero: i fabbri le forgiano in lingotti su un'incudine."
+    forgia:
+      spada_legno:
+        nome: "Spada di legno"
+        oggetto: WOODEN_SWORD
+        costo: {OAK_PLANKS: 2, STICK: 1}
+        monete: 1
+      spada_ferro:
+        nome: "Spada di ferro"
+        oggetto: IRON_SWORD
+        costo: {IRON_INGOT: 2, STICK: 1}
+        monete: 2
+      scudo:
+        nome: "Scudo"
+        oggetto: SHIELD
+        costo: {OAK_PLANKS: 6, IRON_INGOT: 1}
+        monete: 2
+      arco:
+        nome: "Arco"
+        oggetto: BOW
+        costo: {STICK: 3, STRING: 3}
+        monete: 1
+      frecce:
+        nome: "Frecce (x8)"
+        oggetto: ARROW
+        quantita: 8
+        costo: {STICK: 2, FLINT: 2, FEATHER: 2}
+        monete: 1
+      ascia_ferro:
+        nome: "Ascia di ferro (rompe le porte)"
+        oggetto: IRON_AXE
+        costo: {IRON_INGOT: 3, STICK: 2}
+        monete: 2
+      elmo:
+        nome: "Elmo di ferro"
+        oggetto: IRON_HELMET
+        costo: {IRON_INGOT: 5}
+        monete: 3
+      corazza:
+        nome: "Corazza di ferro"
+        oggetto: IRON_CHESTPLATE
+        costo: {IRON_INGOT: 8}
+        monete: 5
+      gambali:
+        nome: "Gambali di ferro"
+        oggetto: IRON_LEGGINGS
+        costo: {IRON_INGOT: 7}
+        monete: 4
+      stivali:
+        nome: "Schinieri di ferro"
+        oggetto: IRON_BOOTS
+        costo: {IRON_INGOT: 4}
+        monete: 2
+  attrezzi:
+    nome: "<yellow>Mastro attrezzi"
+    dialogo:
+      - "<yellow>Mastro attrezzi: <white>Senza attrezzi non si lavora. Paga in monete d'oro."
+    vendita:
+      zappa: {oggetto: WOODEN_HOE, prezzo: 1}
+      ascia: {oggetto: WOODEN_AXE, prezzo: 2}
+      piccone: {oggetto: STONE_PICKAXE, prezzo: 3}
+      canna: {oggetto: FISHING_ROD, prezzo: 3}
+      cesoie: {oggetto: SHEARS, prezzo: 3}
+      secchio: {oggetto: BUCKET, prezzo: 4}
+      piccone_ferro: {oggetto: IRON_PICKAXE, prezzo: 12}
+  oste:
+    nome: "<#B8722C>Oste"
+    dialogo:
+      - "<#B8722C>Oste: <white>Siediti, hai fame? Pago in monete d'oro, grazie."
+    vendita:
+      pane: {oggetto: BREAD, quantita: 2, prezzo: 1}
+      mela: {oggetto: APPLE, quantita: 2, prezzo: 1}
+      pollo: {oggetto: COOKED_CHICKEN, prezzo: 2}
+      manzo: {oggetto: COOKED_BEEF, prezzo: 2}
+      stufato: {oggetto: MUSHROOM_STEW, prezzo: 2}
+      miele: {oggetto: HONEY_BOTTLE, prezzo: 2}
+  contadino:
+    nome: "<green>Contadino"
+    dialogo:
+      - "<green>Contadino: <white>Semi per il campo! Con il raccolto il fornaio fa il pane."
+    vendita:
+      grano: {oggetto: WHEAT_SEEDS, quantita: 8, prezzo: 1}
+      carote: {oggetto: CARROT, quantita: 4, prezzo: 1}
+      patate: {oggetto: POTATO, quantita: 4, prezzo: 1}
+      barbabietole: {oggetto: BEETROOT_SEEDS, quantita: 8, prezzo: 1}
+  stalliere:
+    nome: "<#7B5B3A>Stalliere"
+    dialogo:
+      - "<#7B5B3A>Stalliere: <white>Selle e corde per i tuoi cavalli."
+    vendita:
+      sella: {oggetto: SADDLE, prezzo: 10}
+      guinzaglio: {oggetto: LEAD, prezzo: 3}
+      carota: {oggetto: GOLDEN_CARROT, prezzo: 3}
+  banchiere:
+    nome: "<aqua>Banchiere"
+    dialogo:
+      - "<aqua>Banchiere: <white>Le monete d'oro sono soldo nero."
+      - "<gray>1) Fatti forgiare 9 monete in un lingotto da un fabbro, su un'incudine."
+      - "<gray>2) Con i lingotti scrivi <white>/deposita<gray>: ogni lingotto vale 9 euro in banca."
+      - "<gray>3) I lingotti servono anche per affittare una casa (5 a settimana)."
+  guida:
+    nome: "<white>Guida del regno"
+    dialogo:
+      - "<white>Guida: <gray>Benvenuto! Scegli un mestiere dal Mestierante, lavora e guadagna monete d'oro."
+      - "<gray>Scrivi <white>/guida <gray>per i consigli di ogni mestiere."
+  notaio:
+    nome: "<light_purple>Notaio delle case"
+    dialogo:
+      - "<light_purple>Notaio: <white>Case in affitto: 5 lingotti ogni 7 giorni."
+      - "<gray>Entra in una casa libera e scrivi <white>/casa affitta<gray>. Rinnova con <white>/casa rinnova<gray>."
+      - "<gray>Aggiungi gli amici con <white>/casa aggiungi <nome><gray>. Info: <white>/casa info<gray>."

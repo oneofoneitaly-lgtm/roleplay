@@ -1,0 +1,56 @@
+# Modelli di ologrammi: /ologramma preset <nome> [id]  (solo staff). Poi si puo' modificare tutto con /ologramma riga.
+# Testi in MiniMessage; il maiuscoletto lo mette il plugin.
+preset:
+  fabbro:
+    - "<gold><bold>FABBRO"
+    - "<gray>Forgia armi e armature coi tuoi materiali"
+    - "<white>Tasto destro sul fabbro per il menu"
+    - "<yellow>Le monete d'oro si forgiano in lingotti"
+    - "<gray>su un'incudine: 9 monete = 1 lingotto"
+  lavori:
+    - "<gold><bold>LAVORI"
+    - "<gray>Parla col Mestierante e scegli un mestiere"
+    - "<white>Si lavora davvero: coltiva, mungi, scava, pesca"
+    - "<yellow>Ogni azione ti paga monete d'oro"
+    - "<gray>Le monete sono soldo nero: portale al fabbro"
+  castello:
+    - "<red><bold>CASTELLO DEI 5 REGNI"
+    - "<gray>Sede del Re e della Regina"
+    - "<white>Guardie reali, corte e giustizia"
+    - "<yellow>Entra con rispetto"
+  celle:
+    - "<dark_red><bold>CELLE"
+    - "<gray>Qui scontano la pena i criminali"
+    - "<white>Le guardie arrestano, il giudice decide"
+    - "<yellow>Vietato aiutare i prigionieri"
+  mercato:
+    - "<green><bold>MERCATO"
+    - "<gray>Compra e vendi con i mercanti"
+    - "<white>/vendi per proporre uno scambio"
+    - "<yellow>Paga in monete d'oro o lingotti"
+  banca:
+    - "<aqua><bold>BANCA"
+    - "<gray>Porta qui i lingotti forgiati"
+    - "<white>/deposita: 1 lingotto = 9 euro"
+    - "<yellow>Gli stipendi arrivano sul conto"
+  case:
+    - "<light_purple><bold>CASE IN AFFITTO"
+    - "<gray>5 lingotti ogni 7 giorni"
+    - "<white>/casa affitta dentro una casa libera"
+    - "<yellow>Rinnova con /casa rinnova"
+  locanda:
+    - "<#B8722C><bold>LOCANDA"
+    - "<gray>L'oste vende cibo in monete d'oro"
+    - "<white>Tasto destro sull'oste"
+  attrezzi:
+    - "<yellow><bold>ATTREZZI"
+    - "<gray>Zappe, asce, picconi e canne da pesca"
+    - "<white>Senza attrezzi non si lavora"
+  stalla:
+    - "<#7B5B3A><bold>STALLA"
+    - "<gray>Selle e cavalli per cavalieri e stallieri"
+  benvenuto:
+    - "<gold><bold>BENVENUTO A SCIROCCA"
+    - "<gray>La citta' che non si raffredda mai"
+    - "<white>Parla con la Guida del regno"
+    - "<yellow>Scrivi /guida"

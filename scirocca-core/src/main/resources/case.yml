@@ -1,0 +1,14 @@
+# Case in affitto. Dopo una modifica riavvia il server (le case stesse sono in case-dati.yml).
+# I lingotti sono i "lingotti forgiati" (si fanno con 9 monete d'oro dal fabbro).
+lingotti-settimana: 5
+giorni: 7
+# quanto si puo' rinnovare in anticipo (giorni totali di affitto residui)
+rinnovo-massimo-giorni: 14
+max-membri: 5
+max-case-per-giocatore: 1
+# Gli unici blocchi che il proprietario e i membri possono piazzare e rompere dentro la casa.
+# Aprire e chiudere casse, porte, botole e cancelli e' sempre permesso a loro. Per permettere anche altro
+# (per esempio le lastre) aggiungi i materiali qui, ad esempio OAK_SLAB.
+piazza-rompi:
+  - CHEST
+  - TRAPPED_CHEST

@@ -179,6 +179,20 @@ commands:
     description: "Il libro di benvenuto e i consigli sul mestiere"
     usage: "/guida [lavoro]"
     permission: scirocca.cittadino
+  ologramma:
+    description: "Staff: ologrammi fissi"
+    usage: "/ologramma crea|preset|riga|sposta|rimuovi|lista"
+    permission: scirocca.admin
+    aliases: [olo]
+  casa:
+    description: "Case in affitto"
+    usage: "/casa info|affitta|rinnova|aggiungi|rimuovi|lascia"
+    permission: scirocca.cittadino
+    aliases: [plot, case]
+  png:
+    description: "Staff: NPC utili (fabbro, oste, ...)"
+    usage: "/png crea <tipo>|rimuovi|lista|tipi"
+    permission: scirocca.admin
   sciroccasetup:
     description: "Admin/console: crea i gradi staff, VIP e suffissi in LuckPerms"
     usage: "/sciroccasetup [nick]"
