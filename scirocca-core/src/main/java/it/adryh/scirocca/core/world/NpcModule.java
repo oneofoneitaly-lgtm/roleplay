@@ -316,7 +316,7 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
         for (String line : type.dialogue()) {
             player.sendMessage(SmallCapsText.of(MM.deserialize(line)));
         }
-        if (type.cosmetics()) {
+        if (type.cosmetics() && cosmetics != null) {
             cosmetics.open(player, type.name(), true);
         } else if (type.vip()) {
             vips.openCatalog(player, type.name());

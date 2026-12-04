@@ -194,11 +194,6 @@ commands:
     description: "Gradi VIP: info, lista dei vantaggi; staff: dai/togli (parent add)"
     usage: "/vip [lista] | dai <nick> <grado> | togli <nick> [grado]"
     permission: scirocca.cittadino
-  cosmetici:
-    description: "Guardaroba: indossa i cosmetici medievali in 3D"
-    usage: "/cosmetici | dai <nick> <cosmetico>"
-    permission: scirocca.cittadino
-    aliases: [cosmetico, guardaroba]
   stalla:
     description: "Staff: punti di stalla dove compaiono i cavalli"
     usage: "/stalla crea <nome>|elimina <nome>|lista|vai <nome>"

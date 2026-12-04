@@ -1,0 +1,18 @@
+{
+  "ambient.foresta": {
+    "sounds": [
+      {
+        "name": "scirocca:ambient/foresta",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.lupo": {
+    "sounds": [
+      {
+        "name": "scirocca:ambient/lupo",
+        "stream": true
+      }
+    ]
+  }
+}

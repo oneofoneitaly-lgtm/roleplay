@@ -163,13 +163,13 @@ public final class Main extends JavaPlugin implements SciroccaApi {
         modules.register(holograms);
         modules.register(new HouseModule(city, holograms, vips));
         modules.register(new ExtrasModule(city, vips));
+        modules.register(new it.adryh.scirocca.core.extras.AmbientModule(city));
         it.adryh.scirocca.core.rig.RigModule rigs = new it.adryh.scirocca.core.rig.RigModule(city);
         modules.register(rigs);
         StableModule stables = new StableModule(city, vips, rigs);
         modules.register(stables);
-        it.adryh.scirocca.core.rig.CosmeticsModule cosmetics = new it.adryh.scirocca.core.rig.CosmeticsModule(city, rigs);
-        modules.register(cosmetics);
-        modules.register(new NpcModule(city, stables, vips, cosmetics));
+        // Cosmetici 3D messi da parte finche' non hanno le texture: modules.register(new CosmeticsModule(city, rigs)).
+        modules.register(new NpcModule(city, stables, vips, null));
         modules.register(new IdentityModule(city));
         modules.register(new FiliereModule(city, jobs));
         modules.register(new GangModule(city, gangs, places));

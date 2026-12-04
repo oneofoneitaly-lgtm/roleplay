@@ -1,0 +1,482 @@
+{
+  "block.stone.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/pietra1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.deepslate.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/pietra1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.deepslate_bricks.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/pietra1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.deepslate_tiles.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/pietra1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.tuff.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/pietra1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.tuff_bricks.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/pietra1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.basalt.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/pietra1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.nether_bricks.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/pietra1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.mud_bricks.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/pietra1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.calcite.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/pietra1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.polished_deepslate.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/pietra1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.stone_bricks.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/pietra1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/pietra4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.grass.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/erba1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/erba2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/erba3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/erba4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.moss.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/erba1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/erba2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/erba3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/erba4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.moss_carpet.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/erba1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/erba2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/erba3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/erba4",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.snow.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/neve1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.powder_snow.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/neve1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.sand.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/sabbia1",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.wood.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/legno1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno4",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno5",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.bamboo_wood.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/legno1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno4",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno5",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.cherry_wood.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/legno1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno4",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno5",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno6",
+        "volume": 1.0
+      }
+    ]
+  },
+  "block.nether_wood.step": {
+    "replace": true,
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "scirocca:step/legno1",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno2",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno3",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno4",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno5",
+        "volume": 1.0
+      },
+      {
+        "name": "scirocca:step/legno6",
+        "volume": 1.0
+      }
+    ]
+  }
+}

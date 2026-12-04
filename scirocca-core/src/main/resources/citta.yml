@@ -137,6 +137,15 @@ cosmetici:
   faretra: "250"
   zaino: "200"
 
+suoni:
+  # Suoni d'ambiente: camminata nel bosco e lupo che ulula (servono i suoni della resource pack)
+  ambiente: true
+  foresta-volume: 0.6
+  lupo-volume: 3.0
+  # Ogni quanti minuti (a caso tra i due valori) si sente il lupo, solo in foresta
+  lupo-min-minuti: 6
+  lupo-max-minuti: 7
+
 rig:
   # Rotazione fissa dei modelli 3D (180 = davanti verso dove guardi). Se sono girati, prova 0, 90 o 270
   rotazione-gradi: 180
@@ -145,8 +154,8 @@ rig:
   altezza-spalle: 1.5
 
 stalle:
-  # Cavalli VIP 3D animati (un modello per grado). false = cavalli normali con la bardatura colorata
-  cavalli-3d: true
+  # Cavalli VIP 3D animati (un modello per grado): metti true solo se la resource pack ha le texture in textures/rig
+  cavalli-3d: false
   # Entro quanti blocchi dallo Stalliere deve stare un punto di stalla (/stalla crea) per essere usato
   raggio: 40
   noleggio-minuti: 30
