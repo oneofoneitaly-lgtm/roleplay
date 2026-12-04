@@ -64,11 +64,11 @@ final class GangActions {
     }
 
     long foundingCost() {
-        return city.settings().cents("gang.costo-fondazione");
+        return city.settings().cents("clan.costo-fondazione");
     }
 
     int maxMembers() {
-        return city.settings().number("gang.membri-massimi");
+        return city.settings().number("clan.membri-massimi");
     }
 
     /** La proposta di assunzione ancora valida. */
@@ -139,7 +139,7 @@ final class GangActions {
 
     /** La cassa iniziale compresa nel pacchetto di partenza. */
     private void seedTreasury(Gang gang) {
-        long seed = city.settings().cents("gang.kit.cassa-iniziale");
+        long seed = city.settings().cents("clan.kit.cassa-iniziale");
         if (seed > 0) {
             city.await(null, city.bank().transfer(TransferRequest.of(AccountId.TREASURY, gang.account(),
                     seed, TransactionType.GANG, "Cassa iniziale")), ignored -> { });
@@ -164,7 +164,7 @@ final class GangActions {
         } else if (invite(targetId).filter(other -> !other.gangId().equals(gang.id())).isPresent()) {
             city.send(player, "gang-target-pending");
         } else {
-            long seconds = Math.max(30, city.settings().number("gang.invito-secondi"));
+            long seconds = Math.max(30, city.settings().number("clan.invito-secondi"));
             invites.put(targetId, new Invite(gang.id(), player.getName(),
                     System.currentTimeMillis() + seconds * 1000));
             city.send(target, "gang-offer", gangName(gang), Placeholder.unparsed("player", player.getName()));
@@ -355,30 +355,26 @@ final class GangActions {
 
     // ---- armeria ----
 
-    void buy(Player player, Weapons.Offer offer, Runnable then) {
+    void buy(Player player, ClanGear gear, Runnable then) {
         MemberRow own = require(player, GangRules.DEPUTY).orElse(null);
         Gang gang = own == null ? null : gangs.gang(own.gangId()).orElse(null);
         if (gang == null) {
-            return;
-        }
-        if (!Weapons.available() || !Weapons.installed(offer.weapon())) {
-            city.send(player, "armory-unavailable");
             return;
         }
         if (freeSlots(player) < 1) {
             city.send(player, "inventory-full");
             return;
         }
-        if (offer.priceCents() <= 0) {
-            deliver(player, offer, null);
+        if (gear.priceCents() <= 0) {
+            deliver(player, gear, null);
             then.run();
             return;
         }
         TransferRequest payment = TransferRequest.of(gang.account(), AccountId.TREASURY,
-                offer.priceCents(), TransactionType.GANG, "Armeria: " + offer.name());
+                gear.priceCents(), TransactionType.GANG, "Armeria: " + gear.name());
         locked(player, List.of(group(gang.id())), () -> city.bank().transfer(payment), result -> {
             if (result.successful()) {
-                deliver(player, offer, payment);
+                deliver(player, gear, payment);
             } else {
                 reportFailure(player, result, "gang-treasury-empty");
             }
@@ -386,16 +382,16 @@ final class GangActions {
         });
     }
 
-    private void deliver(Player player, Weapons.Offer offer, TransferRequest paid) {
-        if (player.isOnline() && Weapons.give(city, player, offer)) {
-            city.send(player, "armory-given", Placeholder.unparsed("name", offer.name()));
+    private void deliver(Player player, ClanGear gear, TransferRequest paid) {
+        if (player.isOnline()) {
+            Items.give(player, new ItemStack(gear.item(), gear.amount()));
+            city.send(player, "armory-given", Placeholder.unparsed("name", gear.name()));
             return;
         }
         if (paid != null) {
             city.await(player, city.bank().transfer(TransferRequest.of(AccountId.TREASURY, paid.from(),
                     paid.amountCents(), TransactionType.GANG, "Rimborso armeria")), ignored -> { });
         }
-        city.send(player, "armory-unavailable");
     }
 
     // ---- pacchetto di partenza ----
@@ -413,26 +409,11 @@ final class GangActions {
         if (leader) {
             possible.add(StarterKit.load(city.settings(), true));
         }
-        // Senza le armi installate il ritiro non parte: non si consuma niente a vuoto.
-        List<String> missing = Weapons.missing(possible.stream()
-                .flatMap(kit -> kit.weapons().stream()).distinct().toList());
-        if (!Weapons.available() || !missing.isEmpty()) {
-            city.send(player, "gang-kit-unavailable");
-            if (player.hasPermission(City.ADMIN)) {
-                if (Weapons.available()) {
-                    city.send(player, "weapons-missing-files",
-                            Placeholder.unparsed("weapons", String.join(", ", missing)));
-                } else {
-                    city.send(player, "weapons-missing-plugin");
-                }
-            }
-            return;
-        }
         if (freeSlots(player) < possible.stream().mapToInt(StarterKit::slots).max().orElse(0)) {
             city.send(player, "inventory-full");
             return;
         }
-        int limit = city.settings().number("gang.kit.membri");
+        int limit = city.settings().number("clan.kit.membri");
         locked(player, List.of(person(player.getUniqueId()), group(gang.id())),
                 () -> city.database().transaction(connection -> city.repository().claimKit(
                         connection, gang.id(), player.getUniqueId(), leader, limit,
@@ -451,24 +432,12 @@ final class GangActions {
 
     private void handOut(Player player, Gang gang, boolean boss) {
         StarterKit kit = StarterKit.load(city.settings(), boss);
-        int delivered = 0;
-        if (player.isOnline()) {
-            for (String weapon : kit.weapons()) {
-                if (Weapons.give(city, player, new Weapons.Offer(weapon, weapon, 0, 0))) {
-                    delivered++;
-                }
-            }
-        }
-        if (!player.isOnline() || (delivered == 0 && !kit.weapons().isEmpty())) {
+        if (!player.isOnline()) {
             city.await(player, city.database().transaction(connection -> city.repository().releaseKit(
                     connection, gang.id(), player.getUniqueId())), ignored -> { });
-            city.send(player, "gang-kit-unavailable");
             return;
         }
-        Items.give(player, vest(gang));
-        if (kit.food() > 0) {
-            Items.give(player, new ItemStack(Material.COOKED_BEEF, kit.food()));
-        }
+        kit.items().forEach(item -> Items.give(player, item));
         city.send(player, "gang-kit-claimed", gangName(gang));
     }
 

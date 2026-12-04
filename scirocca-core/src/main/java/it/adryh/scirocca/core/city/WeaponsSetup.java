@@ -133,9 +133,7 @@ public final class WeaponsSetup implements SciroccaModule, Listener {
     }
 
     private List<String> kitWeapons() {
-        List<String> weapons = new ArrayList<>(
-                city.settings().raw().getStringList("gang.kit.capo.armi"));
-        weapons.addAll(city.settings().raw().getStringList("gang.kit.membro.armi"));
-        return weapons.stream().distinct().toList();
+        // I pacchetti dei clan non usano piu' le armi di WeaponMechanics.
+        return List.of();
     }
 }

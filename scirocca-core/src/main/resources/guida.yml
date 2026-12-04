@@ -105,3 +105,191 @@ mestieri:
   vescovo: "Con /benedici benedici, con /scomunica scomunichi o perdoni, con /convoca chiami a palazzo. Nomini sacerdoti, monaci e guaritori."
   sacerdote: "Con /benedici dai forza ai fedeli, con /meditazione ti rinfranchi."
   monaco: "Con /meditazione ti purifichi e ti rinfranchi."
+
+# ---- Menu della guida (/guida): nove argomenti, ognuno con i suoi passi spiegati bene.
+# Gli argomenti stanno nell'ordine disegnato nello sfondo: non cambiarne l'ordine né i nomi.
+# Ogni passo e' un oggetto: il testo si legge passandoci sopra con il mouse.
+menu:
+  titolo: "Guida di Scirocca"
+  benvenuto:
+    - "Un villaggio medievale dove ognuno ha il suo mestiere."
+    - "Clicca un argomento per leggere come si fa."
+    - "Non sai da dove cominciare? Parti da PRIMI PASSI."
+  argomenti:
+    start:
+      titolo: "Primi passi"
+      icona: NETHER_STAR
+      riassunto: "Il percorso giusto per iniziare: personaggio, mestiere, monete, banca, casa."
+      passi:
+        - titolo: "Crea il tuo personaggio"
+          icona: NAME_TAG
+          testo: "Scrivi /identita: nell'incudine scegli nome, cognome, età e sesso. In chat comparirai sempre con il nome del tuo personaggio."
+        - titolo: "Scegli un mestiere"
+          icona: IRON_PICKAXE
+          testo: "Parla con il Mestierante, il PNG in paese, e scegli come guadagnare: coltivatore, minatore, boscaiolo, pescatore... Gli incarichi alti li danno i nobili."
+        - titolo: "Lavora e guadagna"
+          icona: WHEAT
+          testo: "Raccogli, scava, pesca, taglia. Ogni azione ti paga monete d'oro. Piante, alberi e minerali ricrescono da soli, quindi non finiscono mai."
+        - titolo: "Tieni le monete in un sacchetto"
+          icona: LEATHER
+          testo: "Le monete d'oro sono soldo nero. Il sarto cuce un sacchetto: tasto destro per aprirlo. Entrano solo monete d'oro."
+        - titolo: "Forgia le monete"
+          icona: ANVIL
+          testo: "Porta le monete a un fabbro: tasto destro su un'incudine con le monete in mano. 9 monete diventano 1 lingotto forgiato. Il fabbro trattiene una piccola percentuale."
+        - titolo: "Metti i soldi in banca"
+          icona: GOLD_INGOT
+          testo: "Scrivi /deposita: ogni lingotto vale 9 euro sul tuo conto. Con /banca vedi il saldo e paghi gli altri. Dal Banchiere puoi anche ritirare monete."
+        - titolo: "Prenditi una casa"
+          icona: OAK_DOOR
+          testo: "Cerca un'abitazione libera (la scritta sopra la porta lo dice) ed entra: /casa affitta. Costa 5 lingotti a settimana, da rinnovare."
+        - titolo: "Unisciti a un clan"
+          icona: SHIELD
+          testo: "Il Contatto dei clan ti spiega come fondarne uno o entrare in quello di un amico. Insieme si fa più strada."
+    personaggio:
+      titolo: "Il tuo personaggio"
+      icona: NAME_TAG
+      riassunto: "Nome, cognome, età e sesso: così ti conoscono in chat e nei documenti."
+      passi:
+        - titolo: "Creazione"
+          icona: ANVIL
+          testo: "Scrivi /identita. Si apre un'incudine: scrivi il nome e premi la barra verde, poi cognome, età e sesso (M o F)."
+        - titolo: "In chat"
+          icona: PAPER
+          testo: "Dopo la creazione in chat esce sempre Nome Cognome, mai il nick di Minecraft."
+        - titolo: "Il documento"
+          icona: BOOK
+          testo: "Scrivi /documento per averlo. Riporta nome, età, sesso e mestiere, e puoi mostrarlo agli altri."
+        - titolo: "Se ti sei sbagliato"
+          icona: BARRIER
+          testo: "Chiedi allo staff: può cancellare il personaggio con /identita reset e ricrearlo con te."
+    mestieri:
+      titolo: "I mestieri"
+      icona: IRON_PICKAXE
+      riassunto: "Ognuno fa la sua parte: nessuno può fare tutto da solo."
+      passi:
+        - titolo: "Come si sceglie"
+          icona: VILLAGER_SPAWN_EGG
+          testo: "Dal Mestierante, in paese. Nobili, guardie e clero li nomina chi sta più in alto."
+        - titolo: "Le catene del villaggio"
+          icona: CHEST
+          testo: "Minatore, poi fabbro, poi armaiolo. Coltivatore, poi fornaio, poi oste. Cacciatore e macellaio portano carne e pelli a oste e sarto."
+        - titolo: "Cosa sa fare il tuo mestiere"
+          icona: BOOK
+          testo: "Scrivi /abilita per le abilità del tuo ruolo e /guida lavoro per i consigli su come guadagnare."
+        - titolo: "Cambiare mestiere"
+          icona: COMPASS
+          testo: "Con /lavoro vedi tutti i mestieri. Se serve un lavoro con la divisa, entra in servizio con /servizio."
+        - titolo: "Commercio"
+          icona: EMERALD
+          testo: "Compra e vendi con gli altri: /vendi [nick] [prezzo] tenendo la merce in mano, /banditore per chiamare i clienti."
+    monete:
+      titolo: "Le monete"
+      icona: GOLD_NUGGET
+      riassunto: "Monete d'oro (soldo nero) e lingotti forgiati (denaro vero)."
+      passi:
+        - titolo: "Monete d'oro"
+          icona: GOLD_NUGGET
+          testo: "Le paghe dei mestieri escono in monete d'oro. Si usano per comprare dai PNG (fabbro, oste, contadino...)."
+        - titolo: "Il sacchetto"
+          icona: LEATHER
+          testo: "Cucito dal sarto: tasto destro per aprirlo, tiene solo monete d'oro. Con un sacchetto le monete sono in ordine."
+        - titolo: "Forgiatura"
+          icona: ANVIL
+          testo: "Tasto destro su un'incudine con le monete in mano: 9 monete diventano 1 lingotto forgiato. Serve un fabbro vicino, che trattiene una percentuale."
+        - titolo: "Lingotti forgiati"
+          icona: GOLD_INGOT
+          testo: "Sono denaro vero: si depositano in banca con /deposita e servono per affittare le case."
+    banca:
+      titolo: "La banca"
+      icona: GOLD_INGOT
+      riassunto: "Saldo, depositi, pagamenti e prelievi in monete."
+      passi:
+        - titolo: "Depositare"
+          icona: GOLD_INGOT
+          testo: "/deposita trasforma i lingotti forgiati che hai in tasca in saldo sul conto (9 euro per lingotto)."
+        - titolo: "Prelevare in monete"
+          icona: GOLD_NUGGET
+          testo: "Vai dal Banchiere (il PNG della banca) e clicca: scegli quante monete d'oro ritirare dal conto. 1 moneta vale 1 euro."
+        - titolo: "Saldo e pagamenti"
+          icona: PAPER
+          testo: "/banca mostra il saldo e permette di pagare un altro giocatore. In alto a destra vedi sempre i tuoi soldi."
+        - titolo: "Fatture"
+          icona: WRITABLE_BOOK
+          testo: "Con /fattura [nick] [importo] chiedi un pagamento: l'altro accetta o rifiuta."
+    case:
+      titolo: "Le case"
+      icona: OAK_DOOR
+      riassunto: "Affitta una casa: 5 lingotti ogni 7 giorni."
+      passi:
+        - titolo: "Trovare una casa"
+          icona: OAK_SIGN
+          testo: "Le case hanno un ologramma: CASA LIBERA oppure CASA OCCUPATA, con proprietario e scadenza."
+        - titolo: "Affittare"
+          icona: OAK_DOOR
+          testo: "Entra in una casa libera e scrivi /casa affitta. Servono 5 lingotti forgiati in tasca."
+        - titolo: "Rinnovare"
+          icona: CLOCK
+          testo: "L'affitto dura 7 giorni. Con /casa rinnova aggiungi altri 7 giorni (fino a 14 in tutto). Se scade, la casa torna libera."
+        - titolo: "Amici"
+          icona: PLAYER_HEAD
+          testo: "/casa aggiungi [nome] dà a un amico il permesso di entrare. Con /casa rimuovi e /casa lascia li togli."
+        - titolo: "Cosa si può fare dentro"
+          icona: CHEST
+          testo: "Aprire casse e porte e piazzare casse. Il resto non si può cambiare: la casa resta com'è."
+    legge:
+      titolo: "Legge e giustizia"
+      icona: IRON_AXE
+      riassunto: "Guardie, multe, arresti, segrete e porte da sfondare."
+      passi:
+        - titolo: "Le guardie"
+          icona: IRON_SWORD
+          testo: "Le guardie in servizio multano e arrestano. Rispetta la legge o finisci nelle segrete."
+        - titolo: "Giudice e boia"
+          icona: BELL
+          testo: "Il giudice condanna con /sentenza, il boia mette alla gogna chi ha sbagliato."
+        - titolo: "Porte"
+          icona: IRON_AXE
+          testo: "Le porte si sfondano solo con un'ascia di ferro (la forgia il fabbro) e tornano a posto dopo 9 minuti."
+        - titolo: "Se ti arrestano"
+          icona: CHAIN
+          testo: "Sconti la pena nelle segrete. Il carceriere ti libera a fine pena."
+    clan:
+      titolo: "I clan dei regni"
+      icona: SHIELD
+      riassunto: "Fonda un clan o entra in quello di un amico."
+      passi:
+        - titolo: "Il Contatto"
+          icona: VILLAGER_SPAWN_EGG
+          testo: "Il Contatto dei clan è il PNG da cui si gestisce tutto: clic destro su di lui."
+        - titolo: "Fondare"
+          icona: WHITE_BANNER
+          testo: "Scegli nome e sigla, paghi la quota e il clan è tuo. Pagamento solo alla conferma."
+        - titolo: "Inviti e gradi"
+          icona: PLAYER_HEAD
+          testo: "Capo, Vice e Membro. Chi comanda può invitare, promuovere e licenziare. L'invito si accetta con /clan accetta."
+        - titolo: "Equipaggiamento"
+          icona: IRON_SWORD
+          testo: "Dal Contatto ritiri l'equipaggiamento di partenza: 3 spade di ferro, 3 scudi e un'armatura di ferro completa, più provviste. Uno a persona."
+        - titolo: "Cassa e armeria"
+          icona: CHEST
+          testo: "Il clan ha una cassa comune: dall'armeria chi comanda compra armi e armature con i soldi della cassa. Con /gc [messaggio] scrivi solo ai tuoi compagni."
+    comandi:
+      titolo: "Comandi utili"
+      icona: BOOK
+      riassunto: "I comandi che usi più spesso."
+      passi:
+        - titolo: "Persona"
+          icona: NAME_TAG
+          testo: "/identita · il tuo personaggio\n/documento · il tuo documento\n/guida · questo menu"
+        - titolo: "Lavoro"
+          icona: IRON_PICKAXE
+          testo: "/lavoro · i mestieri\n/abilita · cosa sa fare il tuo ruolo\n/servizio · entra o esci dal servizio"
+        - titolo: "Soldi"
+          icona: GOLD_INGOT
+          testo: "/banca · saldo e pagamenti\n/deposita · lingotti sul conto\n/vendi · vendi la merce in mano"
+        - titolo: "Casa e clan"
+          icona: OAK_DOOR
+          testo: "/casa · la tua casa\n/clan · il tuo clan\n/gc · chat del clan"
+        - titolo: "Il libro"
+          icona: WRITABLE_BOOK
+          testo: "/guida libro · il libro di benvenuto"

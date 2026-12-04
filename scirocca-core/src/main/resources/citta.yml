@@ -33,45 +33,42 @@ soccorso:
   cura: 8
   attesa-cura-secondi: 30
 
-# Le gang sono un'attivita' secondaria e si gestiscono dal Contatto (/gang npc per posizionarlo).
+# I clan dei regni si gestiscono dal Contatto (/clan npc per posizionarlo).
 # Non compaiono sopra la testa, in chat o nella lista dei giocatori.
-gang:
-  costo-fondazione: "10000"
+clan:
+  costo-fondazione: "2000"
   membri-massimi: 12
   fuoco-amico: false
   # Quanto resta valida una proposta di assunzione
   invito-secondi: 120
-  # Pacchetto di partenza: si ritira dal Contatto. "armi" = titoli dei file di WeaponMechanics.
+  # Equipaggiamento di partenza: si ritira dal Contatto (uno a persona).
   kit:
     # Soldi messi nella cassa alla fondazione ("0" per niente)
     cassa-iniziale: "1000"
-    # Quanti pacchetti da membro puo' ritirare ogni gang (uno a persona)
+    # Quanti pacchetti da membro puo' ritirare ogni clan
     membri: 5
     capo:
-      armi: [ADRYH_COMPACT_SMG, ADRYH_HEAVY_REVOLVER, ADRYH_COMBAT_KNIFE]
+      spade: 3
+      scudi: 3
+      armatura: true      # elmo, corazza, gambali e schinieri di ferro
       cibo: 16
     membro:
-      armi: [ADRYH_COMPACT_PISTOL, ADRYH_COMBAT_KNIFE]
+      spade: 3
+      scudi: 3
+      armatura: true
       cibo: 16
-  # Armeria del Contatto: paga la cassa. "modello" e' il custom model data (per l'icona).
-  # Lista vuota ([]) = tutte le armi installate, al prezzo armi.prezzo-predefinito.
+  # Armeria del Contatto: paga la cassa del clan. "oggetto" e' un materiale di Minecraft.
   armeria:
-    - {arma: ADRYH_COMBAT_KNIFE, nome: "Coltello", prezzo: "300", modello: 316}
-    - {arma: ADRYH_COMPACT_PISTOL, nome: "Pistola compatta", prezzo: "800", modello: 301}
-    - {arma: ADRYH_SERVICE_PISTOL, nome: "Pistola d'ordinanza", prezzo: "1200", modello: 302}
-    - {arma: ADRYH_TACTICAL_PISTOL, nome: "Pistola tattica", prezzo: "1500", modello: 303}
-    - {arma: ADRYH_HEAVY_REVOLVER, nome: "Revolver pesante", prezzo: "2500", modello: 305}
-    - {arma: ADRYH_MACHINE_PISTOL, nome: "Pistola mitragliatrice", prezzo: "3500", modello: 304}
-    - {arma: ADRYH_PUMP_SHOTGUN, nome: "Fucile a pompa", prezzo: "4000", modello: 312}
-    - {arma: ADRYH_COMPACT_SMG, nome: "Mitraglietta compatta", prezzo: "4500", modello: 309}
-    - {arma: ADRYH_TACTICAL_SMG, nome: "Mitraglietta tattica", prezzo: "5000", modello: 310}
-    - {arma: ADRYH_TACTICAL_SHOTGUN, nome: "Fucile tattico", prezzo: "6000", modello: 313}
-    - {arma: ADRYH_TACTICAL_CARBINE, nome: "Carabina tattica", prezzo: "9000", modello: 306}
-    - {arma: ADRYH_TAN_CARBINE, nome: "Carabina sabbia", prezzo: "9000", modello: 307}
-    - {arma: ADRYH_ASSAULT_RIFLE_CLASSIC, nome: "Fucile d'assalto", prezzo: "11000", modello: 311}
-    - {arma: ADRYH_MARKSMAN_RIFLE, nome: "Fucile da tiratore", prezzo: "14000", modello: 308}
-    - {arma: ADRYH_BOLT_SNIPER, nome: "Fucile di precisione", prezzo: "18000", modello: 314}
-    - {arma: ADRYH_LIGHT_MACHINE_GUN, nome: "Mitragliatrice leggera", prezzo: "22000", modello: 315}
+    - {oggetto: IRON_SWORD, nome: "Spada di ferro", prezzo: "150"}
+    - {oggetto: SHIELD, nome: "Scudo", prezzo: "120"}
+    - {oggetto: BOW, nome: "Arco", prezzo: "100"}
+    - {oggetto: ARROW, quantita: 16, nome: "Frecce (x16)", prezzo: "40"}
+    - {oggetto: IRON_AXE, nome: "Ascia di ferro", prezzo: "130"}
+    - {oggetto: IRON_HELMET, nome: "Elmo di ferro", prezzo: "200"}
+    - {oggetto: IRON_CHESTPLATE, nome: "Corazza di ferro", prezzo: "400"}
+    - {oggetto: IRON_LEGGINGS, nome: "Gambali di ferro", prezzo: "300"}
+    - {oggetto: IRON_BOOTS, nome: "Schinieri di ferro", prezzo: "160"}
+    - {oggetto: GOLDEN_CARROT, quantita: 8, nome: "Provviste (x8)", prezzo: "60"}
 
 # Armi di WeaponMechanics. "arma" e' il titolo scritto in cima al file di configurazione dell'arma.
 # Con le liste vuote non c'e' niente da configurare: le tue armi compaiono da sole.
@@ -105,6 +102,10 @@ hud:
   nametag: true
   chat: true
   aggiorna-secondi: 2
+  # Sopra le barre: puntina e nome della regione (si creano con /regione)
+  luogo: true
+  # Cosa si legge fuori da ogni regione
+  regione-predefinita: "Terre libere"
 
 pack:
   # Il server ospita la resource pack e la manda a chi entra

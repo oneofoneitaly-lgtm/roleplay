@@ -311,7 +311,7 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
     }
 
     private void openForge(Player player, Type type) {
-        Menu menu = new Menu(SmallCapsText.of(MM.deserialize(type.name())));
+        Menu menu = new Menu(city.theme().menuTitle("negozio", SmallCapsText.of(MM.deserialize(type.name()))));
         for (int i = 0; i < type.forge().size() && i < SLOTS.length; i++) {
             Recipe recipe = type.forge().get(i);
             List<String> lore = new ArrayList<>();
@@ -350,7 +350,7 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
     }
 
     private void openShop(Player player, Type type) {
-        Menu menu = new Menu(SmallCapsText.of(MM.deserialize(type.name())));
+        Menu menu = new Menu(city.theme().menuTitle("negozio", SmallCapsText.of(MM.deserialize(type.name()))));
         for (int i = 0; i < type.sales().size() && i < SLOTS.length; i++) {
             Sale sale = type.sales().get(i);
             menu.button(SLOTS[i], icon(sale.item(), sale.amount(), sale.amount() + " x " + pretty(sale.item()),
@@ -386,7 +386,7 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
             long balance = account.get().balanceCents();
             long per = type.withdraw().centsPerCoin();
             long max = balance / per;
-            Menu menu = new Menu(SmallCapsText.of(MM.deserialize(type.name())));
+            Menu menu = new Menu(city.theme().menuTitle("banca", SmallCapsText.of(MM.deserialize(type.name()))));
             menu.item(4, icon(Material.PAPER, 1, "Il tuo conto",
                     List.of("<yellow>Saldo: " + Money.format(balance),
                             "<gray>1 moneta d'oro = " + Money.format(per),

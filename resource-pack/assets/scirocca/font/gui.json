@@ -87,6 +87,42 @@
       "chars": [
         "\ue109"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:gui/guida.png",
+      "ascent": 13,
+      "height": 222,
+      "chars": [
+        "\ue10a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:gui/guida_dettaglio.png",
+      "ascent": 13,
+      "height": 222,
+      "chars": [
+        "\ue10b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:gui/negozio.png",
+      "ascent": 13,
+      "height": 222,
+      "chars": [
+        "\ue10c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:gui/banca.png",
+      "ascent": 13,
+      "height": 222,
+      "chars": [
+        "\ue10d"
+      ]
     }
   ]
 }

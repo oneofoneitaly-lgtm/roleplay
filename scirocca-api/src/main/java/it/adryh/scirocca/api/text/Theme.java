@@ -40,7 +40,11 @@ public final class Theme {
             Map.entry("membro", "\uE106"),
             Map.entry("cassa", "\uE107"),
             Map.entry("conferma", "\uE108"),
-            Map.entry("kit", "\uE109"));
+            Map.entry("kit", "\uE109"),
+            Map.entry("guida", "\uE10A"),
+            Map.entry("guida_dettaglio", "\uE10B"),
+            Map.entry("negozio", "\uE10C"),
+            Map.entry("banca", "\uE10D"));
 
     /** Caratteri dell'area privata Unicode definiti in resource-pack/assets/scirocca/font/icons.json. */
     private static final Map<String, String> ICONS = Map.ofEntries(

@@ -193,7 +193,7 @@ public final class GangModule implements SciroccaModule, Listener {
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onFriendlyFire(EntityDamageByEntityEvent event) {
-        if (city.settings().flag("gang.fuoco-amico") || !(event.getEntity() instanceof Player victim)) {
+        if (city.settings().flag("clan.fuoco-amico") || !(event.getEntity() instanceof Player victim)) {
             return;
         }
         Player attacker = null;

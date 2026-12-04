@@ -46,7 +46,7 @@ public final class HologramModule implements SciroccaModule, TabExecutor {
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
     private static final String USAGE = "/ologramma crea <id> [testo] | preset [nome] [id] | riga <id> aggiungi <testo> | "
-            + "riga <id> <n> <testo> | togli <id> <n> | sposta <id> | muovi <id> <dx> <dy> <dz> | scala <id> <n> | "
+            + "riga <id> <n> <testo> | togli <id> <n> | sposta <id> | ruota <id> [gradi] | muovi <id> <dx> <dy> <dz> | scala <id> <n> | "
             + "rimuovi <id> | lista | vicino | ricarica";
 
     private final City city;
@@ -62,6 +62,8 @@ public final class HologramModule implements SciroccaModule, TabExecutor {
         double y;
         double z;
         double scale = 1.0;
+        /** Rotazione fissa (gradi): il testo resta fermo e si legge dal lato verso cui e' rivolto. */
+        float yaw;
         final List<String> lines = new ArrayList<>();
         UUID entity;
         String shown;
@@ -137,6 +139,7 @@ public final class HologramModule implements SciroccaModule, TabExecutor {
                     section.getDouble("x"), section.getDouble("y"), section.getDouble("z")));
             holo.world = section.getString("mondo", holo.world);
             holo.scale = section.getDouble("scala", 1.0);
+            holo.yaw = (float) section.getDouble("rotazione", 0.0);
             holo.lines.addAll(section.getStringList("righe"));
             holos.put(id, holo);
         }
@@ -151,6 +154,7 @@ public final class HologramModule implements SciroccaModule, TabExecutor {
             yaml.set(path + "y", holo.y);
             yaml.set(path + "z", holo.z);
             yaml.set(path + "scala", holo.scale);
+            yaml.set(path + "rotazione", holo.yaw);
             yaml.set(path + "righe", holo.lines);
         }
         try {
@@ -202,6 +206,7 @@ public final class HologramModule implements SciroccaModule, TabExecutor {
 
     private void apply(TextDisplay display, Holo holo, String key, List<String> lines) {
         display.text(render(lines));
+        display.setRotation(holo.yaw, 0f);
         float s = (float) holo.scale;
         display.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(),
                 new Vector3f(s, s, s), new AxisAngle4f()));
@@ -219,9 +224,10 @@ public final class HologramModule implements SciroccaModule, TabExecutor {
             if (existing instanceof TextDisplay found && found.isValid()) {
                 display = found;
             } else {
-                display = world.spawn(new Location(world, holo.x, holo.y, holo.z), TextDisplay.class, spawned -> {
+                display = world.spawn(new Location(world, holo.x, holo.y, holo.z, holo.yaw, 0f), TextDisplay.class, spawned -> {
                     spawned.setPersistent(false);
-                    spawned.setBillboard(Display.Billboard.CENTER);
+                    // FIXED: l'ologramma non ruota verso chi guarda, resta fermo dove l'ha messo lo staff.
+                    spawned.setBillboard(Display.Billboard.FIXED);
                     spawned.setAlignment(TextDisplay.TextAlignment.CENTER);
                     spawned.setShadowed(true);
                     spawned.setSeeThrough(false);
@@ -234,7 +240,7 @@ public final class HologramModule implements SciroccaModule, TabExecutor {
                 holo.shown = null;
             }
             List<String> lines = expand(holo);
-            String key = String.join("\n", lines) + "|" + holo.scale;
+            String key = String.join("\n", lines) + "|" + holo.scale + "|" + holo.yaw;
             if (!key.equals(holo.shown)) {
                 apply(display, holo, key, lines);
             }
@@ -285,7 +291,7 @@ public final class HologramModule implements SciroccaModule, TabExecutor {
                 }
             }
             case "preset" -> preset(sender, args);
-            case "crea", "sposta", "rimuovi", "riga", "togli", "muovi", "scala" -> edit(sender, sub, args);
+            case "crea", "sposta", "rimuovi", "riga", "togli", "muovi", "scala", "ruota" -> edit(sender, sub, args);
             default -> info(sender, USAGE);
         }
         return true;
@@ -330,11 +336,21 @@ public final class HologramModule implements SciroccaModule, TabExecutor {
             return;
         }
         Holo holo = new Holo(id, player.getLocation().add(0, 2.2, 0));
+        holo.yaw = facing(player);
         holo.lines.addAll(lines);
         holos.put(id, holo);
         save();
         tick();
         info(player, "Ologramma '" + id + "' creato con il preset " + name + ". Spostalo con /ologramma sposta " + id + ".");
+    }
+
+    /** Il testo si legge dal lato verso cui e' rivolto: guarda chi lo piazza, quindi gira di 180 gradi. */
+    private static float facing(Player player) {
+        return normalize(player.getLocation().getYaw() + 180f);
+    }
+
+    private static float normalize(float degrees) {
+        return ((degrees % 360f) + 360f) % 360f;
     }
 
     private String freeId(String base) {
@@ -361,6 +377,7 @@ public final class HologramModule implements SciroccaModule, TabExecutor {
                 return;
             }
             Holo holo = new Holo(id, player.getLocation().add(0, 2.2, 0));
+            holo.yaw = facing(player);
             holo.lines.add(args.length > 2 ? String.join(" ", java.util.Arrays.copyOfRange(args, 2, args.length))
                     : "<gold>Nuovo ologramma");
             holos.put(id, holo);
@@ -387,7 +404,21 @@ public final class HologramModule implements SciroccaModule, TabExecutor {
                 holo.x = at.getX();
                 holo.y = at.getY();
                 holo.z = at.getZ();
-                info(player, "Spostato qui.");
+                holo.yaw = facing(player);
+                info(player, "Spostato qui, rivolto verso di te.");
+            }
+            case "ruota" -> {
+                if (args.length < 3) {
+                    holo.yaw = facing(player);
+                    info(player, "Rivolto verso di te.");
+                } else {
+                    try {
+                        holo.yaw = normalize(holo.yaw + Float.parseFloat(args[2]));
+                        info(player, "Ruotato di " + args[2] + " gradi.");
+                    } catch (NumberFormatException exception) {
+                        error(player, "Uso: /ologramma ruota <id> [gradi]  (senza gradi: verso di te; 180 = gira dall'altra parte)");
+                    }
+                }
             }
             case "muovi" -> {
                 if (args.length < 5) {
@@ -462,7 +493,7 @@ public final class HologramModule implements SciroccaModule, TabExecutor {
             return List.of();
         }
         if (args.length == 1) {
-            return City.matching(List.of("crea", "preset", "riga", "togli", "sposta", "muovi", "scala", "rimuovi",
+            return City.matching(List.of("crea", "preset", "riga", "togli", "sposta", "ruota", "muovi", "scala", "rimuovi",
                     "lista", "vicino", "ricarica"), args[0]);
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("preset")) {

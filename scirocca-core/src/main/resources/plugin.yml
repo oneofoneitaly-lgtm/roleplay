@@ -177,7 +177,7 @@ commands:
     permission: scirocca.cittadino
   guida:
     description: "Il libro di benvenuto e i consigli sul mestiere"
-    usage: "/guida [lavoro]"
+    usage: "/guida [lavoro|libro]"
     permission: scirocca.cittadino
   ologramma:
     description: "Staff: ologrammi fissi"
@@ -189,6 +189,11 @@ commands:
     usage: "/casa info|affitta|rinnova|aggiungi|rimuovi|lascia"
     permission: scirocca.cittadino
     aliases: [plot, case]
+  regione:
+    description: "Staff: regioni con nome (la HUD mostra dove ti trovi)"
+    usage: "/regione bacchetta|crea <nome>|ridisegna|rinomina|elimina|lista|info"
+    permission: scirocca.admin
+    aliases: [regioni, zona]
   png:
     description: "Staff: NPC utili (fabbro, oste, ...)"
     usage: "/png crea <tipo>|rimuovi|lista|tipi"

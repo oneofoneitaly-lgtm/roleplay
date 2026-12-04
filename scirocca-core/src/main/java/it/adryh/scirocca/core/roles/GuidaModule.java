@@ -4,7 +4,12 @@ import it.adryh.scirocca.api.module.SciroccaModule;
 import it.adryh.scirocca.core.city.City;
 import it.adryh.scirocca.core.city.CitySettings;
 import it.adryh.scirocca.core.city.PlayerCommand;
+import it.adryh.scirocca.core.gui.MenuListener;
 import it.adryh.scirocca.core.jobs.JobService;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,6 +25,7 @@ import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
@@ -47,6 +53,8 @@ public final class GuidaModule implements SciroccaModule, Listener {
     private String title = "Guida";
     private String fallback = "";
     private BukkitTask ticker;
+    private GuidaMenus menus;
+    private MenuListener menuListener;
 
     public GuidaModule(City city, JobService jobs) {
         this.city = city;
@@ -73,6 +81,11 @@ public final class GuidaModule implements SciroccaModule, Listener {
         for (String page : config.getStringList("pagine")) {
             pages.add(MINI.deserialize(page));
         }
+        menus = new GuidaMenus(city);
+        // Un guida.yml vecchio non ha la sezione menu: si usa quella del jar.
+        menus.load((config.contains("menu", true) ? config : bundled(config)).getConfigurationSection("menu"));
+        menuListener = new MenuListener(city.plugin());
+        Bukkit.getPluginManager().registerEvents(menuListener, city.plugin());
         tips.clear();
         ConfigurationSection section = config.getConfigurationSection("mestieri");
         if (section != null) {
@@ -82,11 +95,22 @@ public final class GuidaModule implements SciroccaModule, Listener {
         }
         Bukkit.getPluginManager().registerEvents(this, city.plugin());
         city.bind("guida", new PlayerCommand(city, this::command,
-                (player, args) -> City.matching(List.of("lavoro"), args[args.length - 1])));
+                (player, args) -> City.matching(List.of("lavoro", "libro"), args[args.length - 1])));
         ticker = Bukkit.getScheduler().runTaskTimer(city.plugin(), this::watchJobs, 40, 40);
         for (Player player : Bukkit.getOnlinePlayers()) {
             lastJob.put(player.getUniqueId(), jobs.of(player.getUniqueId()).id());
         }
+    }
+
+    private YamlConfiguration bundled(YamlConfiguration fallback) {
+        try (InputStream in = city.plugin().getResource("guida.yml")) {
+            if (in != null) {
+                return YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
+            }
+        } catch (IOException exception) {
+            city.plugin().getLogger().warning("Impossibile leggere guida.yml del jar: " + exception.getMessage());
+        }
+        return fallback;
     }
 
     @Override
@@ -96,6 +120,10 @@ public final class GuidaModule implements SciroccaModule, Listener {
             ticker = null;
         }
         HandlerList.unregisterAll(this);
+        if (menuListener != null) {
+            HandlerList.unregisterAll(menuListener);
+            menuListener = null;
+        }
         city.unbind("guida");
         lastJob.clear();
         joined.clear();
@@ -104,6 +132,10 @@ public final class GuidaModule implements SciroccaModule, Listener {
     private void command(Player player, String[] args) {
         if (args.length > 0 && args[0].equalsIgnoreCase("lavoro")) {
             tip(player);
+        } else if (args.length > 0 && args[0].equalsIgnoreCase("libro")) {
+            openBook(player);
+        } else if (menus != null && !menus.isEmpty()) {
+            menus.open(player);
         } else {
             openBook(player);
         }
@@ -138,7 +170,7 @@ public final class GuidaModule implements SciroccaModule, Listener {
             player.showTitle(Title.title(MINI.deserialize("<dark_red><bold>Benvenuto a Scirocca</bold>"),
                     MINI.deserialize("<gray>Scegli un mestiere e fatti un nome"),
                     Title.Times.times(Duration.ofMillis(500), Duration.ofSeconds(4), Duration.ofSeconds(1))));
-            openBook(player);
+            command(player, new String[0]);
         }, 60L);
     }
 

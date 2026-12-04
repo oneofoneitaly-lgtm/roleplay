@@ -22,8 +22,8 @@ final class HudBars {
     private static final int HEALTH_BLOCKS = 20;
     private static final int HEALTH_WIDTH = 9;
     private static final int SMALL_BLOCKS = 10;
-    private static final int ARMOR_WIDTH = 6;
-    private static final int FOOD_WIDTH = 5;
+    private static final int ARMOR_WIDTH = 7;
+    private static final int FOOD_WIDTH = 7;
     private static final int BETWEEN = 4;
     private static final int GUN_WIDTH = 13;
 

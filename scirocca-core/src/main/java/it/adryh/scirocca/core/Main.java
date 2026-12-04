@@ -38,6 +38,7 @@ import it.adryh.scirocca.core.roles.ZeccaModule;
 import it.adryh.scirocca.core.world.IdentityModule;
 import it.adryh.scirocca.core.world.NpcModule;
 import it.adryh.scirocca.core.world.HouseModule;
+import it.adryh.scirocca.core.world.RegionModule;
 import it.adryh.scirocca.core.world.HologramModule;
 import it.adryh.scirocca.core.module.ModuleManager;
 import it.adryh.scirocca.core.pack.PackModule;
@@ -158,7 +159,9 @@ public final class Main extends JavaPlugin implements SciroccaApi {
         modules.register(new IdentityModule(city));
         modules.register(new FiliereModule(city, jobs));
         modules.register(new GangModule(city, gangs, places));
-        modules.register(new HudModule(city, jobs, gangs));
+        RegionModule regions = new RegionModule(city);
+        modules.register(regions);
+        modules.register(new HudModule(city, jobs, gangs, regions));
         modules.register(new PackModule(city));
         modules.register(new WeaponsSetup(city));
     }

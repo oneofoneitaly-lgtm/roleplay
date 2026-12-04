@@ -79,22 +79,34 @@ def small_font(save, write_json, assets):
 # ---------------------------------------------------------------- sfondi dei menu
 
 WIDTH, HEIGHT = 176, 222
-NIGHT = (17, 20, 36, 246)
-HEADER = (30, 35, 64, 255)
-BODY = (22, 27, 48, 246)
-BOTTOM = (14, 17, 31, 246)
-SLOT = (31, 37, 64, 255)
-SLOT_EDGE = (52, 60, 99, 255)
-EDGE = (68, 78, 122, 255)
+# Stile medievale: cornice di ferro, assi di legno, pergamena e stemmi.
+IRON = (122, 130, 142, 255)
+IRON_DARK = (38, 42, 50, 255)
+IRON_LIGHT = (176, 184, 196, 255)
+WALNUT = (62, 38, 22, 255)
+WALNUT_LINE = (46, 28, 16, 255)
+OAK = (126, 88, 52, 255)
+OAK_DARK = (98, 66, 38, 255)
+OAK_LIGHT = (146, 104, 64, 255)
+BOTTOM_WOOD = (84, 57, 34, 255)
+SLOT = (44, 29, 19, 255)
+SLOT_EDGE = (28, 18, 11, 255)
+SLOT_LIGHT = (160, 118, 74, 255)
+PARCHMENT = (228, 208, 160, 255)
+PARCHMENT_DARK = (196, 170, 118, 255)
+INK = (52, 30, 16, 255)
+GOLD = (214, 160, 52, 255)
+GOLD_DARK = (140, 98, 24, 255)
 WHITE = (255, 255, 255, 255)
-CORAL = (255, 107, 74)
-AMBER = (255, 181, 71)
-TEAL = (46, 230, 197)
-RED = (255, 59, 92)
-BLUE = (77, 141, 255)
+# Colori araldici dei riquadri.
+CORAL = (168, 42, 48)    # cremisi
+AMBER = (186, 132, 24)   # oro antico
+TEAL = (38, 116, 70)     # verde bosco
+RED = (150, 30, 38)      # rosso scuro
+BLUE = (44, 84, 156)     # azzurro
 SAND = (242, 227, 198)
-PURPLE = (197, 140, 255)
-GRAY = (150, 158, 184)
+PURPLE = (108, 62, 134)  # porpora
+GRAY = (92, 100, 112)    # acciaio
 
 # Pittogrammi 9x9 dei riquadri.
 ICONS = {
@@ -126,6 +138,26 @@ ICONS = {
             "..#####..", "...###...", "....#....", "........."),
     "corona": (".........", "#...#...#", "##..#..##", "###.#.###", "#########",
                "#########", ".........", "#########", "........."),
+    "start": ("....#....", "....#....", "...###...", "#########", ".#######.",
+              "..#####..", ".###.###.", ".#.....#.", "........."),
+    "persona": ("..#####..", ".#######.", ".#######.", "..#####..", "...###...",
+                ".#######.", "#########", "#########", "........."),
+    "mestiere": ("..#####..", ".#######.", "....#....", "....#....", "....#....",
+                 "....#....", "....#....", "....#....", "........."),
+    "moneta": ("..#####..", ".#######.", "####.####", "###...###", "###...###",
+               "####.####", ".#######.", "..#####..", "........."),
+    "casa": ("....#....", "...###...", "..#####..", ".#######.", "#########",
+             ".##...##.", ".##.#.##.", ".##.#.##.", "........."),
+    "legge": ("....#....", "#########", "....#....", "#...#...#", "#...#...#",
+              "##..#..##", "....#....", "..#####..", "........."),
+    "clan": (".#######.", "#########", "#########", "#########", ".#######.",
+             "..#####..", "...###...", "....#....", "........."),
+    "libro": (".#######.", "##.....##", "##.###.##", "##.....##", "##.###.##",
+              "##.....##", "##.###.##", ".#######.", "........."),
+    "spada": ("......###", ".....###.", "....###..", "...###...", "#.###....",
+              ".###.....", "..##.....", ".#..#....", "#........"),
+    "scudo": (".#######.", "####.####", "####.####", "#########", "####.####",
+              ".###.###.", "..##.##..", "...###...", "....#...."),
     "indietro": ("...#.....", "..##.....", ".###.....", "########.", "#########",
                  "########.", ".###.....", "..##.....", "...#....."),
 }
@@ -134,12 +166,12 @@ ICONS = {
 BACK = (0, 5, 3, 1, "indietro", "INDIETRO", GRAY)
 MAIN = [
     (0, 1, 3, 2, "membri", "MEMBRI", BLUE), (3, 1, 3, 2, "assumi", "ASSUMI", TEAL),
-    (6, 1, 3, 2, "cassa", "CASSA", AMBER), (0, 3, 3, 2, "armeria", "ARMERIA", RED),
-    (3, 3, 3, 2, "kit", "KIT START", CORAL), (6, 3, 3, 2, "classifica", "CLASSIFICA", PURPLE),
+    (6, 1, 3, 2, "cassa", "CASSA", AMBER), (0, 3, 3, 2, "spada", "ARMERIA", RED),
+    (3, 3, 3, 2, "scudo", "ARMATURE", CORAL), (6, 3, 3, 2, "classifica", "I CLAN", PURPLE),
 ]
 VISITOR = [
-    (2, 1, 5, 2, "fonda", "FONDA LA TUA GANG", CORAL),
-    (3, 4, 3, 2, "classifica", "CLASSIFICA", PURPLE),
+    (2, 1, 5, 2, "fonda", "FONDA IL TUO CLAN", CORAL),
+    (3, 4, 3, 2, "classifica", "I CLAN", PURPLE),
 ]
 MENUS = {
     # nome: (riquadri, caselle evidenziate, righe di caselle per gli elenchi)
@@ -159,19 +191,32 @@ MENUS = {
               [4, 49], []),
     "conferma": ([(0, 3, 4, 2, "si", "CONFERMA", TEAL), (5, 3, 4, 2, "no", "ANNULLA", RED)],
                  [13], []),
-    "kit": ([(2, 3, 5, 2, "kit", "RITIRA IL PACCHETTO", TEAL), BACK], [], [1]),
+    "kit": ([(2, 3, 5, 2, "scudo", "RITIRA EQUIPAGGIO", TEAL), BACK], [], [1, 2]),
+    # La guida del villaggio: nove argomenti (come GuidaModule.java) e le pagine di spiegazione.
+    "guida": ([(0, 1, 3, 2, "start", "START", CORAL), (3, 1, 3, 2, "persona", "PERSONA", BLUE),
+               (6, 1, 3, 2, "mestiere", "MESTIERI", AMBER), (0, 3, 3, 2, "moneta", "MONETE", AMBER),
+               (3, 3, 3, 2, "cassa", "BANCA", TEAL), (6, 3, 3, 2, "casa", "CASE", PURPLE),
+               (0, 5, 3, 1, "legge", "LEGGE", RED), (3, 5, 3, 1, "clan", "CLAN", CORAL),
+               (6, 5, 3, 1, "libro", "COMANDI", GRAY)], [4], []),
+    "guida_dettaglio": ([BACK, (6, 5, 3, 1, "no", "CHIUDI", RED)], [4], [1, 2, 3]),
+    # Menu dei PNG (fabbro, oste, ...): quattro file di sette caselle; e il banchiere.
+    "negozio": ([], [], [(1, 1, 7), (2, 1, 7), (3, 1, 7), (4, 1, 7)]),
+    "banca": ([], [4], [(2, 1, 7), (4, 4, 4)]),
 }
 MENU_ORDER = list(MENUS)
 
 
 def shade(color, factor, alpha=255):
-    return tuple(min(255, int(c * factor)) for c in color) + (alpha,)
+    return tuple(min(255, int(c * factor)) for c in color[:3]) + (alpha,)
 
 
-def slot_frame(draw, column, y, edge=SLOT_EDGE):
+def slot_frame(draw, column, y, edge=None):
+    """Una casella incassata nel legno: bordo scuro, fondo in cuoio, filo di luce in basso a destra."""
     x = 7 + column * 18
-    draw.rectangle([x, y, x + 17, y + 17], fill=edge)
+    draw.rectangle([x, y, x + 17, y + 17], fill=edge or SLOT_EDGE)
     draw.rectangle([x + 1, y + 1, x + 16, y + 16], fill=SLOT)
+    draw.line([(x + 1, y + 17), (x + 17, y + 17)], fill=SLOT_LIGHT)
+    draw.line([(x + 17, y + 1), (x + 17, y + 17)], fill=SLOT_LIGHT)
 
 
 def icon(draw, x, y, name, color, scale):
@@ -179,59 +224,89 @@ def icon(draw, x, y, name, color, scale):
         for column, bit in enumerate(bits[:9]):
             if bit == "#":
                 left, top = x + column * scale, y + row * scale
-                draw.rectangle([left, top + 1, left + scale - 1, top + scale], fill=(0, 0, 0, 110))
+                draw.rectangle([left, top + 1, left + scale - 1, top + scale], fill=(255, 244, 214, 140))
                 draw.rectangle([left, top, left + scale - 1, top + scale - 1], fill=color)
 
 
+def rivet(draw, x, y):
+    draw.point((x, y), fill=IRON_LIGHT)
+    draw.point((x + 1, y), fill=IRON)
+    draw.point((x, y + 1), fill=IRON)
+    draw.point((x + 1, y + 1), fill=IRON_DARK)
+
+
 def tile(draw, column, row, width, height, name, label, color):
+    """Un riquadro grande: pergamena con filo del colore dello stemma, chiodi di ferro agli angoli."""
     x, y = 7 + column * 18 + 1, 17 + row * 18 + 1
     w, h = width * 18 - 2, height * 18 - 2
-    draw.rounded_rectangle([x, y, x + w - 1, y + h - 1], radius=3, fill=shade(color, 0.22),
-                           outline=shade(color, 0.72))
-    # Fascia chiara in alto: da' volume al pulsante.
-    draw.line([(x + 3, y + 1), (x + w - 4, y + 1)], fill=shade(color, 0.45))
-    draw.line([(x + 3, y + h - 2), (x + w - 4, y + h - 2)], fill=shade(color, 0.12))
+    draw.rounded_rectangle([x, y, x + w - 1, y + h - 1], radius=3, fill=PARCHMENT, outline=INK)
+    draw.rounded_rectangle([x + 1, y + 1, x + w - 2, y + h - 2], radius=2, outline=shade(color, 0.9))
+    draw.line([(x + 3, y + h - 3), (x + w - 4, y + h - 3)], fill=PARCHMENT_DARK)
+    draw.line([(x + 3, y + 2), (x + w - 4, y + 2)], fill=(248, 236, 200, 255))
+    for rx, ry in ((x + 2, y + 2), (x + w - 4, y + 2), (x + 2, y + h - 4), (x + w - 4, y + h - 4)):
+        rivet(draw, rx, ry)
+    ink = shade(color, 0.78)
     if height >= 2:
-        icon(draw, x + (w - 18) // 2, y + 4, name, shade(color, 1.05), 2)
+        icon(draw, x + (w - 18) // 2, y + 4, name, ink, 2)
         left = x + (w - small_width(label)) // 2
-        small_text(draw, left + 1, y + h - 8, label, (0, 0, 0, 160))
-        small_text(draw, left, y + h - 9, label, WHITE)
+        small_text(draw, left + 1, y + h - 8, label, (250, 238, 205, 200))
+        small_text(draw, left, y + h - 9, label, INK)
     else:
         total = 9 + 3 + small_width(label)
         left = x + (w - total) // 2
-        icon(draw, left, y + 3, name, shade(color, 1.1), 1)
-        small_text(draw, left + 13, y + 7, label, (0, 0, 0, 160))
-        small_text(draw, left + 12, y + 6, label, WHITE)
+        icon(draw, left, y + 3, name, ink, 1)
+        small_text(draw, left + 13, y + 7, label, (250, 238, 205, 200))
+        small_text(draw, left + 12, y + 6, label, INK)
+
+
+def planks(draw, left, top, right, bottom, base, dark, light, step=18):
+    """Assi verticali con venature: stesso disegno ovunque (nessun caso)."""
+    draw.rectangle([left, top, right, bottom], fill=base)
+    for x in range(left, right + 1, step):
+        draw.line([(x, top), (x, bottom)], fill=dark)
+    for index, x in enumerate(range(left, right + 1, step)):
+        for k in range(top + 3 + (index * 7) % 11, bottom, 13):
+            draw.line([(x + 4 + (k % 5), k), (x + 4 + (k % 5), k + 4)], fill=dark)
+            draw.point((x + 9 + (k % 3), k + 2), fill=light)
 
 
 def background(name):
     tiles, highlights, list_rows = MENUS[name]
     image = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle([0, 0, WIDTH - 1, HEIGHT - 1], radius=7, fill=NIGHT, outline=EDGE)
-    # Testata con la striscia calda di Scirocca.
-    draw.rounded_rectangle([2, 2, WIDTH - 3, 15], radius=4, fill=HEADER)
-    for x in range(4, WIDTH - 4):
-        mix = (x - 4) / (WIDTH - 9)
-        color = tuple(int(CORAL[i] + (AMBER[i] - CORAL[i]) * mix) for i in range(3)) + (255,)
-        draw.point((x, 15), fill=color)
-    for i in range(3):
-        draw.line([(WIDTH - 20 + i * 5, 4), (WIDTH - 25 + i * 5, 13)],
-                  fill=(CORAL if i < 2 else AMBER) + (150,))
-    draw.rectangle([3, 17, WIDTH - 4, 125], fill=BODY)
-    # Inventario del giocatore.
-    draw.rectangle([3, 127, WIDTH - 4, HEIGHT - 4], fill=BOTTOM)
-    draw.line([(7, 127), (WIDTH - 8, 127)], fill=EDGE)
+    # Cornice di ferro.
+    draw.rounded_rectangle([0, 0, WIDTH - 1, HEIGHT - 1], radius=5, fill=IRON, outline=IRON_DARK)
+    draw.rounded_rectangle([1, 1, WIDTH - 2, HEIGHT - 2], radius=4, outline=IRON_LIGHT)
+    # Testata: assi di noce con filo d'oro.
+    draw.rounded_rectangle([2, 2, WIDTH - 3, 15], radius=3, fill=WALNUT)
+    for x in range(8, WIDTH - 8, 17):
+        draw.line([(x, 3), (x, 13)], fill=WALNUT_LINE)
+    draw.line([(4, 15), (WIDTH - 5, 15)], fill=GOLD)
+    draw.line([(4, 16), (WIDTH - 5, 16)], fill=GOLD_DARK)
+    for x in (6, WIDTH - 8):
+        rivet(draw, x, 5)
+        rivet(draw, x, 10)
+    # Piccolo stemma a destra della testata.
+    draw.polygon([(WIDTH - 22, 4), (WIDTH - 12, 4), (WIDTH - 12, 9), (WIDTH - 17, 14), (WIDTH - 22, 9)],
+                 fill=CORAL + (255,), outline=GOLD)
+    draw.line([(WIDTH - 17, 5), (WIDTH - 17, 12)], fill=GOLD)
+    # Corpo di legno e zona dell'inventario.
+    planks(draw, 3, 17, WIDTH - 4, 125, OAK, OAK_DARK, OAK_LIGHT)
+    draw.rectangle([3, 126, WIDTH - 4, HEIGHT - 4], fill=BOTTOM_WOOD)
+    draw.line([(3, 126), (WIDTH - 4, 126)], fill=IRON_DARK)
+    draw.line([(3, 127), (WIDTH - 4, 127)], fill=IRON)
     for row in range(3):
         for column in range(9):
             slot_frame(draw, column, 139 + row * 18)
     for column in range(9):
         slot_frame(draw, column, 197)
     for row in list_rows:
-        for column in range(9):
-            slot_frame(draw, column, 17 + row * 18)
+        first, last = (0, 8) if isinstance(row, int) else (row[1], row[2])
+        line = row if isinstance(row, int) else row[0]
+        for column in range(first, last + 1):
+            slot_frame(draw, column, 17 + line * 18)
     for slot in highlights:
-        slot_frame(draw, slot % 9, 17 + (slot // 9) * 18, edge=AMBER + (255,))
+        slot_frame(draw, slot % 9, 17 + (slot // 9) * 18, edge=GOLD)
     for entry in tiles:
         tile(draw, *entry)
     return image

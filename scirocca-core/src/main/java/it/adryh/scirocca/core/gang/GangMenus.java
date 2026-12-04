@@ -78,7 +78,7 @@ final class GangMenus {
                 this::askName, price());
         menu.item(31, item(Material.GOLD_INGOT, text("gui-found-price", price()),
                 lines("gui-found-price-lore", Placeholder.unparsed("seed",
-                        Money.format(city.settings().cents("gang.kit.cassa-iniziale"))))));
+                        Money.format(city.settings().cents("clan.kit.cassa-iniziale"))))));
         tile(menu, GangLayout.VISITOR_RANKING, Material.BOOK, "gui-ranking", "gui-ranking-lore",
                 viewer -> ranking(viewer, 0));
         if (offering != null) {
@@ -405,26 +405,19 @@ final class GangMenus {
             return;
         }
         withTreasury(player, gang, balance -> {
-            List<Weapons.Offer> offers = Weapons.offers(city, "gang.armeria");
-            boolean ready = Weapons.available();
+            List<ClanGear> offers = ClanGear.load(city);
             Menu menu = menu("elenco", text("gui-armory-title",
                     Placeholder.unparsed("balance", Money.format(balance))));
-            paginate(menu, offers, page, this::armory, (slot, offer) -> {
-                boolean sellable = ready && Weapons.installed(offer.weapon());
+            paginate(menu, offers, page, this::armory, (slot, gear) -> {
                 TagResolver values = TagResolver.resolver(
-                        Placeholder.unparsed("name", offer.name()),
-                        Placeholder.unparsed("price", Money.format(offer.priceCents())));
-                ItemStack icon = weaponIcon(offer.model(), text("gui-weapon-name", values),
-                        lines(sellable ? "gui-weapon-lore" : "gui-weapon-missing", values));
-                if (sellable) {
-                    button(menu, slot, icon, viewer -> confirm(viewer, text("gui-confirm-buy-title"),
-                            icon.clone(),
-                            buyer -> actions.buy(buyer, offer,
-                                    () -> reopen(buyer, who -> armory(who, page))),
-                            who -> armory(who, page)));
-                } else {
-                    menu.item(slot, icon);
-                }
+                        Placeholder.unparsed("name", gear.name()),
+                        Placeholder.unparsed("price", Money.format(gear.priceCents())));
+                ItemStack icon = item(gear.item(), text("gui-weapon-name", values), lines("gui-weapon-lore", values));
+                icon.setAmount(gear.amount());
+                button(menu, slot, icon, viewer -> confirm(viewer, text("gui-confirm-buy-title"),
+                        icon.clone(),
+                        buyer -> actions.buy(buyer, gear, () -> reopen(buyer, who -> armory(who, page))),
+                        who -> armory(who, page)));
             });
             if (offers.isEmpty()) {
                 menu.item(22, item(Material.BARRIER, text("gui-armory-empty"),
@@ -452,32 +445,24 @@ final class GangMenus {
             return;
         }
         boolean boss = GangRules.isBoss(own.rank()) && !state.bossTaken();
-        int remaining = Math.max(0, city.settings().number("gang.kit.membri") - state.memberKits());
+        int remaining = Math.max(0, city.settings().number("clan.kit.membri") - state.memberKits());
         StarterKit kit = StarterKit.load(city.settings(), boss);
         Menu menu = menu("kit", text(boss ? "gui-kit-boss-title" : "gui-kit-title"));
 
         List<ItemStack> contents = new ArrayList<>();
-        List<Weapons.Offer> catalog = Weapons.offers(city, "gang.armeria");
-        for (String weapon : kit.weapons()) {
-            Weapons.Offer known = Weapons.find(catalog, weapon).orElse(null);
-            String name = known == null ? weapon.replace('_', ' ') : known.name();
-            contents.add(weaponIcon(known == null ? 0 : known.model(),
-                    text("gui-weapon-name", Placeholder.unparsed("name", name)),
-                    lines("gui-kit-item")));
+        for (ItemStack content : kit.items()) {
+            ItemStack shown = content.clone();
+            ItemMeta meta = shown.getItemMeta();
+            describe(meta, text("gui-kit-item-name", Placeholder.unparsed("name", kitName(shown.getType()))),
+                    lines("gui-kit-item"));
+            shown.setItemMeta(meta);
+            contents.add(shown);
         }
-        contents.add(vestIcon(text("gang-vest-item", GangActions.gangName(gang)),
-                lines("gui-kit-item")));
-        if (kit.food() > 0) {
-            ItemStack food = item(Material.COOKED_BEEF, text("gui-kit-food",
-                    Placeholder.unparsed("amount", Integer.toString(kit.food()))), lines("gui-kit-item"));
-            food.setAmount(kit.food());
-            contents.add(food);
-        }
-        // Oggetti centrati sulla seconda riga.
-        int shown = Math.min(9, contents.size());
-        for (int i = 0; i < shown; i++) {
-            menu.item(9 + (9 - shown) / 2 + i, contents.get(i));
-        }
+        // Prima riga: spade e scudi; seconda: armatura e provviste. Ognuna centrata.
+        int split = Math.min(9, kit.swords() + kit.shields());
+        placeCentered(menu, 9, contents.subList(0, Math.min(split, contents.size())));
+        placeCentered(menu, 18, contents.subList(Math.min(split, contents.size()),
+                Math.min(contents.size(), split + 9)));
 
         TagResolver values = Placeholder.unparsed("amount", Integer.toString(remaining));
         boolean available = !state.claimed() && (boss || remaining > 0);
@@ -489,6 +474,26 @@ final class GangMenus {
                 values);
         back(menu, this::main);
         menu.open(player);
+    }
+
+    private static String kitName(Material material) {
+        return switch (material) {
+            case IRON_SWORD -> "Spada di ferro";
+            case SHIELD -> "Scudo";
+            case IRON_HELMET -> "Elmo di ferro";
+            case IRON_CHESTPLATE -> "Corazza di ferro";
+            case IRON_LEGGINGS -> "Gambali di ferro";
+            case IRON_BOOTS -> "Schinieri di ferro";
+            case COOKED_BEEF -> "Provviste";
+            default -> material.name().toLowerCase(Locale.ROOT).replace('_', ' ');
+        };
+    }
+
+    private static void placeCentered(Menu menu, int firstSlot, List<ItemStack> items) {
+        int shown = Math.min(9, items.size());
+        for (int i = 0; i < shown; i++) {
+            menu.item(firstSlot + (9 - shown) / 2 + i, items.get(i));
+        }
     }
 
     // ---- classifica e conferme ----

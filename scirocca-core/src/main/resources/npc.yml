@@ -72,9 +72,9 @@ tipi:
       secchio: {oggetto: BUCKET, prezzo: 4}
       piccone_ferro: {oggetto: IRON_PICKAXE, prezzo: 12}
   oste:
-    nome: "<#B8722C>Oste"
+    nome: "<#E8A94F>Oste"
     dialogo:
-      - "<#B8722C>Oste: <white>Siediti, hai fame? Pago in monete d'oro, grazie."
+      - "<#E8A94F>Oste: <white>Siediti, hai fame? Pago in monete d'oro, grazie."
     vendita:
       pane: {oggetto: BREAD, quantita: 2, prezzo: 1}
       mela: {oggetto: APPLE, quantita: 2, prezzo: 1}
@@ -92,9 +92,9 @@ tipi:
       patate: {oggetto: POTATO, quantita: 4, prezzo: 1}
       barbabietole: {oggetto: BEETROOT_SEEDS, quantita: 8, prezzo: 1}
   stalliere:
-    nome: "<#7B5B3A>Stalliere"
+    nome: "<#D2B48C>Stalliere"
     dialogo:
-      - "<#7B5B3A>Stalliere: <white>Selle e corde per i tuoi cavalli."
+      - "<#D2B48C>Stalliere: <white>Selle e corde per i tuoi cavalli."
     vendita:
       sella: {oggetto: SADDLE, prezzo: 10}
       guinzaglio: {oggetto: LEAD, prezzo: 3}

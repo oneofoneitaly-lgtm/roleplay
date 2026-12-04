@@ -32,7 +32,8 @@ ATLAS_H = 80  # altezza (5 righe)
 # ------------------------------------------------------------------ tessere
 
 TILES = ["lama", "acciaio", "ferro_scuro", "ottone", "cuoio", "legno_chiaro", "legno_scuro", "rosso",
-         "oro", "corda", "lama_legno", "argento", "moneta", "lingotto", "tela", "borchia", "cuoio_liscio"]
+         "oro", "corda", "lama_legno", "argento", "moneta", "lingotto", "tela", "borchia", "cuoio_liscio",
+         "lama_diamante", "diamante"]
 
 
 def tile_region(name):
@@ -138,6 +139,19 @@ def make_tile(name):
         _fill(image, (118, 80, 48), 7, 17)
         d = ImageDraw.Draw(image)
         d.line([(0, 15), (15, 15)], fill=(78, 50, 28, 255))
+    elif name == "lama_diamante":
+        # come la lama di ferro, ma azzurro diamante con la scanalatura piu' scura
+        profile = [214, 204, 186, 168, 150, 126, 110, 100, 100, 110, 126, 150, 168, 186, 204, 214]
+        rng = _noise(21)
+        for y in range(16):
+            for x in range(16):
+                v = profile[x] + rng.randint(-5, 5) + (6 if y < 3 else 0)
+                px((x, y), (max(0, v - 130 + 40), min(255, v - 20 + 30), min(255, v + 10 + 20), 255))
+    elif name == "diamante":
+        _fill(image, (96, 214, 224), 10, 22, vertical=True, streak=4)
+        d = ImageDraw.Draw(image)
+        d.line([(0, 0), (15, 0)], fill=(200, 250, 255, 255))
+        d.line([(0, 15), (15, 15)], fill=(40, 140, 160, 255))
     elif name == "borchia":
         _fill(image, (96, 100, 112), 6, 16)
         d = ImageDraw.Draw(image)
@@ -249,7 +263,8 @@ BLOCKLIKE = {
     "head": {"rotation": [0, 0, 0], "translation": [0, 13, 0], "scale": [1, 1, 1]},
 }
 
-# Scudo: tenuto davanti al corpo (valori di partenza, da rifinire guardando il gioco).
+# Scudo: lo scudo di serie ha il centro sull'angolo del blocco (0,0,0) e queste trasformazioni: il modello
+# viene quindi centrato sullo zero (vedi shield()) cosi' le stesse trasformazioni lo mettono nel braccio giusto.
 SHIELD_DISPLAY = {
     "thirdperson_righthand": {"rotation": [0, 90, 0], "translation": [10, 6, -4], "scale": [1, 1, 1]},
     "thirdperson_lefthand": {"rotation": [0, 90, 0], "translation": [10, 6, 12], "scale": [1, 1, 1]},
@@ -257,7 +272,7 @@ SHIELD_DISPLAY = {
     "firstperson_lefthand": {"rotation": [0, 180, 5], "translation": [10, 0, -10], "scale": [1.25, 1.25, 1.25]},
     "gui": {"rotation": [15, -25, -5], "translation": [2, 3, 0], "scale": [0.65, 0.65, 0.65]},
     "ground": {"rotation": [0, 0, 0], "translation": [4, 4, 2], "scale": [0.25, 0.25, 0.25]},
-    "fixed": {"rotation": [0, 180, -5], "translation": [-2, 4, -5], "scale": [0.5, 0.5, 0.5]},
+    "fixed": {"rotation": [0, 180, 0], "translation": [-2, 4, -5], "scale": [0.5, 0.5, 0.5]},
 }
 
 
@@ -298,7 +313,38 @@ def sword_iron():
     ]
 
 
+def sword_diamond():
+    d = True
+    sides = {"east": "diamante", "west": "diamante", "up": "diamante", "down": "ferro_scuro"}
+    return [
+        box(6.8, -2.0, 6.8, 9.2, 0.2, 9.2, "oro", diagonal=d),                              # pomo
+        box(7.2, 0.2, 7.2, 8.8, 4.8, 8.8, "cuoio", diagonal=d),                             # impugnatura
+        box(3.4, 4.8, 6.7, 12.6, 6.0, 9.3, "ottone", diagonal=d),                           # elsa dorata
+        box(2.8, 4.2, 7.0, 3.4, 5.6, 9.0, "oro", diagonal=d),                               # volute
+        box(12.6, 4.2, 7.0, 13.2, 5.6, 9.0, "oro", diagonal=d),
+        box(7.3, 5.9, 6.9, 8.7, 6.5, 9.1, "diamante", diagonal=d),                          # gemma
+        box(6.9, 6.0, 7.35, 9.1, 10.0, 8.65, "lama_diamante", sides=sides, diagonal=d),
+        box(7.0, 10.0, 7.4, 9.0, 13.4, 8.6, "lama_diamante", sides=sides, diagonal=d),
+        box(7.2, 13.4, 7.5, 8.8, 16.2, 8.5, "lama_diamante", sides=sides, diagonal=d),
+        box(7.5, 16.2, 7.7, 8.5, 17.6, 8.3, "lama_diamante", sides=sides, diagonal=d),
+        box(7.7, 17.6, 7.85, 8.3, 18.4, 8.15, "lama_diamante", sides=sides, diagonal=d),
+    ]
+
+
+def centered(elements, k=1.3):
+    """Sposta gli elementi con il centro sullo zero e li ingrandisce in larghezza e altezza (non nello spessore)."""
+    for element in elements:
+        for key in ("from", "to"):
+            x, y, z = element[key]
+            element[key] = [round((x - 8) * k, 3), round((y - 8) * k, 3), round(z - 8 + 0.5, 3)]
+    return elements
+
+
 def shield():
+    return centered(_shield_parts())
+
+
+def _shield_parts():
     return [
         box(3, 8, 7, 13, 15, 9, "rosso", sides={"east": "legno_scuro", "west": "legno_scuro", "up": "legno_scuro",
                                                  "down": "legno_scuro", "south": "rosso", "north": "legno_chiaro"}),
@@ -470,6 +516,7 @@ def write_json(path, data):
 MODELS = {
     "spada_legno": (sword_wood, HAND_SWORD, "front"),
     "spada_ferro": (sword_iron, HAND_SWORD, "front"),
+    "spada_diamante": (sword_diamond, HAND_SWORD, "front"),
     "scudo": (shield, SHIELD_DISPLAY, "front"),
     "arco": (lambda: bow(0), HAND_BOW, "front"),
     "arco_teso_0": (lambda: bow(0.8), HAND_BOW, "front"),
@@ -489,7 +536,7 @@ def write_models():
     for name, (builder, display, light) in MODELS.items():
         write_json(SC / "models" / "item" / f"{name}.json", model(builder(), display, light))
     # oggetti di Minecraft sostituiti
-    overrides = {"wooden_sword": "spada_legno", "iron_sword": "spada_ferro", "iron_helmet": "elmo_ferro",
+    overrides = {"wooden_sword": "spada_legno", "iron_sword": "spada_ferro", "diamond_sword": "spada_diamante", "iron_helmet": "elmo_ferro",
                  "iron_chestplate": "corazza_ferro", "iron_leggings": "gambali_ferro",
                  "iron_boots": "schinieri_ferro"}
     for vanilla, ours in overrides.items():

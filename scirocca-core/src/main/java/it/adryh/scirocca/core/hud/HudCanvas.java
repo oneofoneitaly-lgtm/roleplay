@@ -34,6 +34,8 @@ final class HudCanvas {
     private static final int GAP = 5;
     /** Spazio tra gli estremi oltre alle scritte: icona, distacco e margine. */
     private static final int PADDING = 19;
+    /** Come {@code PADDING}, per i riquadri senza icona. */
+    private static final int PADDING_PLAIN = 8;
 
     private static final String SUPPORTED =
             "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,:!'-+/()?_&#€ ";
@@ -42,7 +44,7 @@ final class HudCanvas {
             'I', 4, '.', 2, ',', 3, ':', 2, '!', 2, '\'', 2, '-', 4, '(', 3, ')', 3, ' ', 4);
 
     /** L'ordine è quello di {@code ICONS} in tools/hud.py. */
-    enum Icon { BANK, JOB, DUTY, CLAN, ONLINE, CLOCK }
+    enum Icon { BANK, JOB, DUTY, CLAN, ONLINE, CLOCK, PIN }
 
     /** Colore di una scritta: la posizione è quella di {@code TINTS} in tools/hud.py. */
     enum Tint { WHITE, GRAY, GREEN, ROSSO, ARANCIO, GIALLO, VERDE, AZZURRO, VIOLA, BIANCO, NERO;
@@ -83,23 +85,54 @@ final class HudCanvas {
         return Math.max(0, fit(texts).stream().mapToInt(text -> advanceOf(text.value())).sum() - 1);
     }
 
+    /** Un riquadro con la sua icona (se {@code null}, solo scritte): un pezzo della riga in alto. */
+    record Pill(Icon icon, List<Text> texts) {
+    }
+
+    /** Spazio tra due riquadri affiancati. */
+    static final int BETWEEN_PILLS = 3;
+
+    /** Larghezza totale di un riquadro, estremi compresi. */
+    static int pillWidth(Icon icon, List<Text> texts, int width) {
+        return 2 * CAP_WIDTH + middle(icon, fit(texts), width);
+    }
+
+    private static int middle(Icon icon, List<Text> fitted, int width) {
+        return Math.min(MAX_TEXT, Math.max(width, width(fitted))) + (icon == null ? PADDING_PLAIN : PADDING);
+    }
+
     /**
      * Una riga: icona a sinistra e scritte, in un riquadro scuro. Con la stessa {@code width}
-     * per tutte le righe i riquadri risultano uguali e le icone incolonnate.
+     * per tutte le righe i riquadri risultano uguali e le icone incolonnate. Ancorata a destra.
      */
     static List<Run> row(Icon icon, List<Text> texts, int width) {
-        return row(icon, texts, width, false);
+        return at(icon, texts, width, -(MARGIN + pillWidth(icon, texts, width)));
     }
 
-    /** Un riquadro centrato sullo schermo (l'orologio in alto). */
+    /** Un riquadro centrato sullo schermo. */
     static List<Run> centered(Icon icon, List<Text> texts) {
-        return row(icon, texts, 0, true);
+        return at(icon, texts, 0, -(pillWidth(icon, texts, 0) / 2));
     }
 
-    private static List<Run> row(Icon icon, List<Text> texts, int width, boolean center) {
+    /** Più riquadri affiancati, centrati insieme sullo schermo. */
+    static List<Run> group(List<Pill> pills) {
+        int total = BETWEEN_PILLS * (pills.size() - 1);
+        for (Pill pill : pills) {
+            total += pillWidth(pill.icon(), pill.texts(), 0);
+        }
+        List<Run> runs = new ArrayList<>();
+        int left = -(total / 2);
+        for (Pill pill : pills) {
+            runs.addAll(at(pill.icon(), pill.texts(), 0, left));
+            left += pillWidth(pill.icon(), pill.texts(), 0) + BETWEEN_PILLS;
+        }
+        return runs;
+    }
+
+    /** Un riquadro senza icona: il bordo sinistro sta a {@code left} dal punto di ancoraggio. */
+    static List<Run> at(Icon icon, List<Text> texts, int width, int left) {
         List<Text> fitted = fit(texts);
-        int middle = Math.min(MAX_TEXT, Math.max(width, width(fitted))) + PADDING;
-        int left = center ? -((middle + 2 * CAP_WIDTH) / 2) : -(MARGIN + middle + 2 * CAP_WIDTH);
+        int middle = middle(icon, fitted, width);
         HudCanvas canvas = new HudCanvas();
 
         canvas.moveTo(left);
@@ -117,8 +150,12 @@ final class HudCanvas {
         canvas.glyph(CAP_RIGHT, CAP_WIDTH + 1);
 
         canvas.moveTo(left + CAP_WIDTH);
-        canvas.glyph((char) (TILE + icon.ordinal()), TILE_WIDTH + 1);
-        canvas.moveTo(left + CAP_WIDTH + TILE_WIDTH + GAP);
+        if (icon != null) {
+            canvas.glyph((char) (TILE + icon.ordinal()), TILE_WIDTH + 1);
+            canvas.moveTo(left + CAP_WIDTH + TILE_WIDTH + GAP);
+        } else {
+            canvas.moveTo(left + CAP_WIDTH + PADDING_PLAIN / 2);
+        }
         for (Text text : fitted) {
             canvas.use(text.tint());
             canvas.write(text.value());

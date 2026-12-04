@@ -65,21 +65,59 @@ def pill(img, x, y, w, icon_index, texts):
         cx += sum(ADV.get(c, 6) for c in value)
 
 
-def hud_preview(path):
-    w, h = 320 * S, 180 * S
-    img = world(w, h)
-    rows = [(0, [("42 €", TINT["WHITE"])]), (1, [("FABBRO", TINT["WHITE"])]),
-            (3, [("NESSUN CLAN", TINT["GRAY"])])]
-    width = max(sum(ADV.get(c, 6) for c, in [(ch,) for ch in "".join(v for v, _ in r)]) for _, r in rows) + 19 + 6
-    for index, (icon, texts) in enumerate(rows):
-        pill(img, 320 - 4 - width, 4 + index * 18, width, icon, texts)
-    clock = [("VEN 4 DIC  ", TINT["GRAY"]), ("15:00", TINT["WHITE"])]
-    cw = sum(ADV.get(c, 6) for c in "VEN 4 DIC  15:00") + 19 + 6
-    pill(img, (320 - cw) // 2, 4, cw, 5, clock)
+def plain_pill(img, x, y, w, texts):
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(layer).rounded_rectangle([x * S, y * S, (x + w) * S, (y + hud.PILL_HEIGHT) * S],
+                                            radius=2 * S, fill=hud.PILL)
+    img.alpha_composite(layer)
+    cx = x + 3 + 4
+    for value, tint in texts:
+        draw_text(img, cx, y + 4, value, tuple(int(tint[i:i + 2], 16) for i in (0, 2, 4)))
+        cx += sum(ADV.get(c, 6) for c in value)
+
+
+def sprite(img, name, state, x, y):
+    for segment_name, width, art, colors, states in hud.SEGMENTS:
+        if segment_name == name:
+            sheet = hud.segment_sheet(width, art, colors, states)
+            height = len(art)
+            index = states.index(state)
+            cell = sheet.crop((0, index * height, width, index * height + height))
+            img.alpha_composite(cell.resize((width * S, height * S), Image.NEAREST), (x * S, y * S))
+
+
+def hud_preview(path, clan=True):
+    W, H = 480, 270  # schermo a 1080p con GUI x4
+    img = world(W * S, H * S)
+    # In alto al centro: data, banca e lavoro affiancati
+    pills = [(5, [("VEN 4 DIC  ", TINT["GRAY"]), ("15:58", TINT["WHITE"])]),
+             (0, [("5.160 €", TINT["WHITE"])]),
+             (1, [("FABBRO", TINT["WHITE"])])]
+    widths = [sum(ADV.get(c, 6) for c in "".join(v for v, _ in texts)) + 19 + 6 for _, texts in pills]
+    left = (W - (sum(widths) + 3 * (len(pills) - 1))) // 2
+    for (icon, texts), width in zip(pills, widths):
+        pill(img, left, 4, width, icon, texts)
+        left += width + 3
+    if clan:
+        texts = [("CAPO ", TINT["GRAY"]), ("LUPI NERI", TINT["ROSSO"])]
+        width = sum(ADV.get(c, 6) for c in "CAPO LUPI NERI") + 19 + 6
+        pill(img, W - 4 - width, 22, width, 3, texts)
+    # Hotbar medievale in basso
     d = ImageDraw.Draw(img)
     for i in range(9):
-        d.rectangle([(160 - 90 + i * 20) * S, 158 * S, (160 - 90 + i * 20 + 19) * S, 177 * S],
-                    fill=(40, 40, 46, 200), outline=(150, 150, 160, 255), width=S // 2)
+        x = W // 2 - 91 + i * 20
+        d.rectangle([x * S, (H - 22) * S, (x + 19) * S, (H - 3) * S], fill=(74, 52, 34, 235), outline=(34, 20, 12, 255), width=S // 2)
+        d.rectangle([(x + 2) * S, (H - 20) * S, (x + 17) * S, (H - 5) * S], fill=(48, 34, 24, 235))
+    # Barre: cuori, scudi, cosce di pollo
+    for i in range(20):
+        sprite(img, "vita", "full" if i < 17 else "empty", W // 2 - 90 + i * 9, H - 31)
+    for i in range(10):
+        sprite(img, "armatura", "full" if i < 6 else ("half" if i == 6 else "empty"), W // 2 - 90 + i * 7, H - 40)
+        sprite(img, "cibo", "full" if i < 8 else ("half" if i == 8 else "empty"), W // 2 - 90 + 74 + i * 7, H - 40)
+    # Puntina e regione sopra le barre
+    texts = [("BORGO DEL MERCATO", TINT["WHITE"])]
+    width = sum(ADV.get(c, 6) for c in "BORGO DEL MERCATO") + 19 + 6
+    pill(img, (W - width) // 2, H - 55 - 4, width, 6, texts)
     img.convert("RGB").save(path)
 
 
@@ -145,9 +183,134 @@ def identity_preview(path):
     sheet.save(path)
 
 
+def tooltip(img, x, y, lines, scale):
+    f = font(11 * scale // 3 + 2)
+    f_bold = font(11 * scale // 3 + 2, True)
+    pad = 5 * scale // 3 + 2
+    height = sum(int(f.size * 1.45) for _ in lines) + pad * 2
+    width = max(int(f.getlength(t)) for t, _, _ in lines) + pad * 2
+    d = ImageDraw.Draw(img, "RGBA")
+    d.rectangle([x, y, x + width, y + height], fill=(16, 0, 16, 240), outline=(80, 0, 160, 255), width=2)
+    cy = y + pad
+    for text, color, bold in lines:
+        d.text((x + pad, cy), text, font=f_bold if bold else f, fill=color)
+        cy += int(f.size * 1.45)
+
+
+def menu_frame(name, scale=3):
+    import menu
+    bg = menu.background(name)
+    scene = world(bg.width * scale + 60, bg.height * scale + 60)
+    scene.alpha_composite(bg.resize((bg.width * scale, bg.height * scale), Image.NEAREST), (30, 30))
+    return scene, 30, scale
+
+
+def guida_preview(out_main, out_detail):
+    scene, o, k = menu_frame("guida")
+    d = ImageDraw.Draw(scene, "RGBA")
+    d.text((o + 8 * k, o + 4 * k), "Guida di Scirocca", font=font(14, True), fill=(255, 255, 255, 255))
+    tooltip(scene, o + 60 * k, o + 118 * k, [
+        ("Primi passi", (255, 255, 255, 255), True),
+        ("Il percorso giusto per iniziare: personaggio,", (170, 170, 170, 255), False),
+        ("mestiere, monete, banca, casa.", (170, 170, 170, 255), False),
+        ("", (0, 0, 0, 0), False),
+        ("Clic per leggere", (255, 255, 85, 255), False)], k)
+    scene.convert("RGB").save(out_main)
+
+    scene, o, k = menu_frame("guida_dettaglio")
+    d = ImageDraw.Draw(scene, "RGBA")
+    d.text((o + 8 * k, o + 4 * k), "Primi passi", font=font(14, True), fill=(255, 255, 255, 255))
+    steps = [(255, 200, 80), (130, 200, 255), (240, 220, 120), (170, 110, 70), (90, 90, 100),
+             (255, 215, 60), (200, 150, 90), (230, 230, 240)]
+    fnum = font(12, True)
+    positions = [(4, 0)] + [((i % 9), 1 + i // 9) for i in range(len(steps))]
+    for i, color in enumerate(steps):
+        col, row = (i % 9), 1 + i // 9
+        x, y = o + (7 + col * 18 + 1) * k, o + (17 + row * 18 + 1) * k
+        d.rounded_rectangle([x + 3, y + 3, x + 16 * k - 3, y + 16 * k - 3], radius=5, fill=color + (255,))
+        d.text((x + 16 * k - 4, y + 16 * k - 4), str(i + 1), font=fnum, fill=(255, 255, 255, 255), anchor="rb",
+               stroke_width=2, stroke_fill=(0, 0, 0, 255))
+    hx, hy = o + (7 + 4 * 18 + 1) * k, o + (17 + 1) * k
+    d.rounded_rectangle([hx + 3, hy + 3, hx + 16 * k - 3, hy + 16 * k - 3], radius=5, fill=(255, 235, 140, 255))
+    tooltip(scene, o + (7 + 1 * 18) * k, o + (17 + 3 * 18) * k, [
+        ("5. Forgia le monete", (255, 255, 255, 255), True),
+        ("Porta le monete a un fabbro: tasto destro su", (170, 170, 170, 255), False),
+        ("un'incudine con le monete in mano. 9 monete", (170, 170, 170, 255), False),
+        ("diventano 1 lingotto forgiato. Il fabbro", (170, 170, 170, 255), False),
+        ("trattiene una piccola percentuale.", (170, 170, 170, 255), False)], k)
+    scene.convert("RGB").save(out_detail)
+
+
+def mock_items(scene, o, k, slots, colors):
+    d = ImageDraw.Draw(scene, "RGBA")
+    f = font(11, True)
+    for (slot, label), color in zip(slots, colors):
+        col, row = slot % 9, slot // 9
+        x, y = o + (7 + col * 18 + 1) * k, o + (17 + row * 18 + 1) * k
+        d.rounded_rectangle([x + 3, y + 3, x + 16 * k - 3, y + 16 * k - 3], radius=5, fill=color + (255,))
+        if label:
+            d.text((x + 8 * k, y + 8 * k), label, font=f, fill=(255, 255, 255, 255), anchor="mm",
+                   stroke_width=2, stroke_fill=(0, 0, 0, 255))
+
+
+def titled(scene, o, k, text, color=(255, 255, 255, 255)):
+    ImageDraw.Draw(scene, "RGBA").text((o + 8 * k, o + 4 * k), text, font=font(14, True), fill=color)
+
+
+def menus_preview(out_clan, out_png):
+    # Clan: menu principale, equipaggiamento (kit) e armeria
+    panels = []
+    scene, o, k = menu_frame("principale")
+    titled(scene, o, k, "Clan · Capo")
+    panels.append(scene)
+    scene, o, k = menu_frame("kit")
+    titled(scene, o, k, "Equipaggiamento del capo")
+    sw, sh, ar = (200, 200, 210), (150, 110, 70), (170, 175, 190)
+    first = [(9 + 1 + i, "") for i in range(3)] + [(9 + 4 + i, "") for i in range(3)]
+    mock_items(scene, o, k, first, [sw] * 3 + [sh] * 3)
+    second = [(18 + 2 + i, "") for i in range(4)] + [(18 + 6, "16")]
+    mock_items(scene, o, k, second, [ar] * 4 + [(190, 90, 60)])
+    panels.append(scene)
+    scene, o, k = menu_frame("elenco")
+    titled(scene, o, k, "Armeria · 1.000,00 €")
+    gear = [(10, "")] * 0
+    cols = [sw, sh, (140, 100, 60), (230, 230, 230), (180, 180, 190), ar, ar, ar, ar, (230, 190, 60)]
+    mock_items(scene, o, k, [(9 + i, "") for i in range(len(cols))], cols)
+    panels.append(scene)
+    w, h = panels[0].size
+    sheet = Image.new("RGB", (w * 3, h), (24, 26, 32))
+    for i, p in enumerate(panels):
+        sheet.paste(p.convert("RGB"), (i * w, 0))
+    sheet.save(out_clan)
+
+    panels = []
+    scene, o, k = menu_frame("negozio")
+    titled(scene, o, k, "Fabbro delle armi", (255, 215, 90, 255))
+    cols = [sw, sw, sh, (140, 100, 60), (230, 230, 230), (170, 175, 190), (170, 175, 190),
+            ar, ar, ar, ar, (200, 200, 210), (190, 190, 200), (150, 150, 160)]
+    slots = [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25]
+    mock_items(scene, o, k, [(s_, "") for s_ in slots], cols)
+    panels.append(scene)
+    scene, o, k = menu_frame("banca")
+    titled(scene, o, k, "Banchiere", (110, 220, 240, 255))
+    mock_items(scene, o, k, [(4, "")], [(240, 230, 190)])
+    gold = (240, 190, 40)
+    mock_items(scene, o, k, [(19 + i, str(v)) for i, v in enumerate((1, 5, 10, 25, 50, 100))], [gold] * 6)
+    mock_items(scene, o, k, [(40, "")], [(255, 215, 70)])
+    panels.append(scene)
+    w, h = panels[0].size
+    sheet = Image.new("RGB", (w * 2, h), (24, 26, 32))
+    for i, p in enumerate(panels):
+        sheet.paste(p.convert("RGB"), (i * w, 0))
+    sheet.save(out_png)
+
+
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
     out.mkdir(parents=True, exist_ok=True)
     hud_preview(out / "anteprima-hud.png")
+    hud_preview(out / "anteprima-hud-senza-clan.png", clan=False)
     tab_preview(out / "anteprima-tab.png")
     identity_preview(out / "anteprima-identita.png")
+    guida_preview(out / "anteprima-guida.png", out / "anteprima-guida-pagina.png")
+    menus_preview(out / "anteprima-menu-clan.png", out / "anteprima-menu-png.png")

@@ -14,11 +14,13 @@ import it.adryh.scirocca.core.gang.Gang;
 import it.adryh.scirocca.core.gang.GangRules;
 import it.adryh.scirocca.core.gang.GangService;
 import it.adryh.scirocca.core.hud.HudCanvas.Icon;
+import it.adryh.scirocca.core.hud.HudCanvas.Pill;
 import it.adryh.scirocca.core.hud.HudCanvas.Run;
 import it.adryh.scirocca.core.hud.HudCanvas.Text;
 import it.adryh.scirocca.core.hud.HudCanvas.Tint;
 import it.adryh.scirocca.core.jobs.Job;
 import it.adryh.scirocca.core.jobs.JobService;
+import it.adryh.scirocca.core.world.RegionModule;
 import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -77,10 +79,13 @@ public final class HudModule implements SciroccaModule, Listener {
     private final City city;
     private final JobService jobs;
     private final GangService gangs;
+    private final RegionModule regions;
     private final Map<UUID, Scoreboard> boards = new HashMap<>();
     private final Map<UUID, Long> balances = new HashMap<>();
     private final Map<UUID, BossBar> screens = new HashMap<>();
     private final Map<UUID, Component> corners = new HashMap<>();
+    /** Data, banca e lavoro in alto al centro: si rifanno a ogni aggiornamento lento. */
+    private final Map<UUID, Component> tops = new HashMap<>();
     /** Letta dal thread della chat: deve essere concorrente. */
     private final Map<UUID, Component> badges = new ConcurrentHashMap<>();
     /** Grado staff (permesso scirocca.tag.ID, dal piu' alto): colore del nome e targhetta. */
@@ -112,10 +117,11 @@ public final class HudModule implements SciroccaModule, Listener {
     private ZoneId zone = ZoneId.systemDefault();
     private int updates;
 
-    public HudModule(City city, JobService jobs, GangService gangs) {
+    public HudModule(City city, JobService jobs, GangService gangs, RegionModule regions) {
         this.city = city;
         this.jobs = jobs;
         this.gangs = gangs;
+        this.regions = regions;
     }
 
     @Override
@@ -170,6 +176,7 @@ public final class HudModule implements SciroccaModule, Listener {
         }
         screens.clear();
         corners.clear();
+        tops.clear();
         boards.clear();
         balances.clear();
         badges.clear();
@@ -193,6 +200,7 @@ public final class HudModule implements SciroccaModule, Listener {
             player.hideBossBar(screen);
         }
         corners.remove(player.getUniqueId());
+        tops.remove(player.getUniqueId());
         boards.remove(player.getUniqueId());
         balances.remove(player.getUniqueId());
         badges.remove(player.getUniqueId());
@@ -260,6 +268,7 @@ public final class HudModule implements SciroccaModule, Listener {
             boolean corner = city.settings().flag("hud.schermo");
             if (corner) {
                 corners.put(player.getUniqueId(), corner(player));
+                tops.put(player.getUniqueId(), top(player));
             }
             if (corner || city.settings().flag("hud.barre")) {
                 showScreen(player);
@@ -363,8 +372,9 @@ public final class HudModule implements SciroccaModule, Listener {
     private void showScreen(Player player) {
         Component content = Component.empty()
                 .append(corners.getOrDefault(player.getUniqueId(), Component.empty()))
-                .append(clock())
-                .append(bars(player));
+                .append(tops.getOrDefault(player.getUniqueId(), Component.empty()))
+                .append(bars(player))
+                .append(place(player));
         BossBar bar = screens.get(player.getUniqueId());
         if (bar == null) {
             // Il giallo è il colore reso trasparente dalla resource pack.
@@ -386,52 +396,58 @@ public final class HudModule implements SciroccaModule, Listener {
         }
     }
 
-    /** Data e ora: un riquadro al centro dello schermo, in alto. */
-    private Component clock() {
+    /** In alto al centro, affiancati: data e ora, banca e lavoro. */
+    private Component top(Player player) {
         ZonedDateTime now = ZonedDateTime.now(zone);
-        List<Text> texts = List.of(new Text(DATE.format(now).replace(".", "") + "  ", Tint.GRAY),
-                new Text(TIME.format(now), Tint.WHITE));
-        Key font = Key.key("scirocca", "hud_0");
-        Component clock = Component.empty();
-        for (Run run : HudCanvas.centered(Icon.CLOCK, texts)) {
-            clock = clock.append(glyphs(run, font, run.tint().centerMarker()));
-        }
-        return clock;
-    }
-
-    /** In alto a destra, dall'alto: banca, lavoro e clan. */
-    private Component corner(Player player) {
         Job job = jobs.of(player.getUniqueId());
         boolean onDuty = jobs.isOnDuty(player.getUniqueId());
         Long balance = balances.get(player.getUniqueId());
-        MemberRow member = gangs.member(player.getUniqueId()).orElse(null);
-        Gang gang = member == null ? null : gangs.gang(member.gangId()).orElse(null);
-
         List<Text> work = onDuty
                 ? List.of(new Text(city.messages().raw("hud-screen-duty") + " ", Tint.GREEN),
                         new Text(job.name(), Tint.WHITE))
                 : List.of(new Text(job.name(), Tint.WHITE));
-        List<Text> crew = gang == null
-                ? List.of(new Text(city.messages().raw("hud-screen-no-gang"), Tint.GRAY))
-                : List.of(new Text(GangRules.rankName(member.rank()) + " ", Tint.GRAY),
-                        new Text(gang.name(), Tint.valueOf(gang.color().name())));
+        List<Pill> pills = List.of(
+                new Pill(Icon.CLOCK, List.of(new Text(DATE.format(now).replace(".", "") + "  ", Tint.GRAY),
+                        new Text(TIME.format(now), Tint.WHITE))),
+                new Pill(Icon.BANK, List.of(new Text(balance == null ? "..." : compact(balance), Tint.WHITE))),
+                new Pill(onDuty ? Icon.DUTY : Icon.JOB, work));
+        Key font = Key.key("scirocca", "hud_0");
+        Component top = Component.empty();
+        for (Run run : HudCanvas.group(pills)) {
+            top = top.append(glyphs(run, font, run.tint().centerMarker()));
+        }
+        return top;
+    }
 
-        List<Icon> icons = List.of(Icon.BANK, onDuty ? Icon.DUTY : Icon.JOB, Icon.CLAN);
-        List<List<Text>> rows = List.of(
-                List.of(new Text(balance == null ? "..." : compact(balance), Tint.WHITE)),
-                work,
-                crew);
-        // Tutti i riquadri larghi come il più lungo, così le icone restano incolonnate.
-        int width = rows.stream().mapToInt(HudCanvas::width).max().orElse(0);
-
+    /** In alto a destra, sotto la riga principale e solo per chi è in un clan: nome e grado. */
+    private Component corner(Player player) {
+        MemberRow member = gangs.member(player.getUniqueId()).orElse(null);
+        Gang gang = member == null ? null : gangs.gang(member.gangId()).orElse(null);
+        if (gang == null) {
+            return Component.empty();
+        }
+        List<Text> crew = List.of(new Text(GangRules.rankName(member.rank()) + " ", Tint.GRAY),
+                new Text(gang.name(), Tint.valueOf(gang.color().name())));
+        Key font = Key.key("scirocca", "hud_1");
         Component corner = Component.empty();
-        for (int row = 0; row < rows.size(); row++) {
-            Key font = Key.key("scirocca", "hud_" + row);
-            for (Run run : HudCanvas.row(icons.get(row), rows.get(row), width)) {
-                corner = corner.append(glyphs(run, font, run.tint().marker()));
-            }
+        for (Run run : HudCanvas.row(Icon.CLAN, crew, 0)) {
+            corner = corner.append(glyphs(run, font, run.tint().marker()));
         }
         return corner;
+    }
+
+    /** Sopra le barre, al centro: una puntina e il nome della regione in cui si trova il giocatore. */
+    private Component place(Player player) {
+        if (!city.settings().flag("hud.luogo")) {
+            return Component.empty();
+        }
+        List<Text> texts = List.of(new Text(regions.nameAt(player.getLocation()), Tint.WHITE));
+        Key font = Key.key("scirocca", "hud_luogo");
+        Component line = Component.empty();
+        for (Run run : HudCanvas.centered(Icon.PIN, texts)) {
+            line = line.append(glyphs(run, font, run.tint().bottomMarker()));
+        }
+        return line;
     }
 
     /** Vita, armatura, cibo e colpi: solo dove il gioco mostrerebbe i cuori. */

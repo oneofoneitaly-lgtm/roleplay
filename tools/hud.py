@@ -41,6 +41,8 @@ ICONS = [
     ("clan", (190, 40, 60), "#######|#.###.#|#.###.#|#.###.#|.#####.|..###..|...#..."),
     ("online", (139, 87, 214), "..###..|..###..|..###..|...#...|.#####.|#######|#######"),
     ("ora", (24, 163, 176), ".#####.|###.###|###.###|###...#|#######|#######|.#####."),
+    # puntina da appendere: testa tonda e ago
+    ("luogo", (206, 84, 52), "..###..|.#####.|.#####.|..###..|...#...|...#...|...#..."),
 ]
 
 # Colori delle scritte: indice = componente blu del colore riservato (254, 253, indice).
@@ -56,29 +58,38 @@ PILL_HEIGHT = 15
 PILL = (10, 12, 20, 168)
 FILL_COUNT = 8
 
-# Barre in basso: nome, larghezza e altezza di ogni blocco, colore, stati (pieno, mezzo, vuoto).
+# Barre in basso, in stile medievale: cuori, scudi di ferro e cosce di pollo. Ogni elemento ha una cella larga
+# "larghezza" (disegno + 1 pixel vuoto) e alta quanto il disegno. Stati: pieno, mezzo, vuoto.
 # L'ordine dei codici (da U+E300) e' quello di HudBars.java.
-SEGMENTS = [("vita", 9, 8, (232, 48, 58), ("full", "empty")),
-            ("armatura", 6, 7, (45, 135, 240), ("full", "half", "empty")),
-            ("cibo", 5, 7, (240, 178, 44), ("full", "half", "empty"))]
+OUTLINE = (34, 20, 12, 255)
+EMPTY_FILL = (66, 48, 38, 190)
+HEART = ("..kk..kk", ".kffkffk", "kfhffffk", "kfffffdk", "kfffffdk", ".kffffdk", "..kfddk.", "...kk...")
+SHIELD = ("kkkkkk", "khfffk", "kfffsk", "kfbbsk", ".kfsk.", ".kssk.", "..kk..")
+DRUMSTICK = (".kkkk.", "kfhffk", "kffffk", "kfffdk", ".kfdk.", ".kbk..", "kbbk..")
+SEGMENTS = [("vita", 9, HEART, {"f": (214, 46, 58), "h": (255, 150, 150), "d": (146, 26, 40)}, ("full", "empty")),
+            ("armatura", 7, SHIELD, {"f": (152, 164, 182), "h": (214, 224, 238), "s": (94, 104, 122),
+                                      "b": (236, 192, 72)}, ("full", "half", "empty")),
+            ("cibo", 7, DRUMSTICK, {"f": (200, 112, 52), "h": (244, 166, 96), "d": (138, 70, 32),
+                                    "b": (242, 232, 208)}, ("full", "half", "empty"))]
 GUN = "..............|#############|#############|.###########.|..###...##...|..###....#...|.####........|.###.........|.###........."
-BORDER = (6, 8, 13, 215)
-EMPTY = (44, 48, 62, 175)
 # Distanza del bordo superiore di ogni elemento dal fondo dello schermo.
-FROM_BOTTOM = {"vita": 31, "armatura": 40, "cibo": 40, "cifre": 42, "arma": 43}
+FROM_BOTTOM = {"vita": 31, "armatura": 40, "cibo": 40, "cifre": 42, "arma": 43, "luogo": 55}
 
 
-def segment_sheet(width, height, color, states):
+def segment_sheet(width, art, colors, states):
+    height = len(art)
     sheet = Image.new("RGBA", (width, height * len(states)), (0, 0, 0, 0))
+    art_width = len(art[0])
     for index, state in enumerate(states):
-        for y in range(height):
-            for x in range(width):
-                pixel = BORDER
-                if 0 < x < width - 1 and 0 < y < height - 1:
-                    inner = x - 1
-                    filled = state == "full" or (state == "half" and inner < (width - 2 + 1) // 2)
-                    shade = 1.18 if y == 1 else (0.82 if y == height - 2 else 1.0)
-                    pixel = tuple(min(255, int(c * shade)) for c in color) + (255,) if filled else EMPTY
+        for y, row in enumerate(art):
+            for x, code in enumerate(row):
+                if code == ".":
+                    continue
+                if code == "k":
+                    pixel = OUTLINE
+                else:
+                    filled = state == "full" or (state == "half" and x < art_width // 2)
+                    pixel = colors[code] + (255,) if filled else EMPTY_FILL
                 sheet.putpixel((x, index * height + y), pixel)
     return sheet
 
@@ -98,15 +109,24 @@ def stats_ascent(name):
     return FROM_BOTTOM[name] - 90
 
 
-def build_stats(save, write_json, assets, spaces, letter_chars):
+def build_stats(save, write_json, assets, spaces, letter_chars, pill_chars, tile_chars):
+    # La riga del luogo (ping e regione): lettere e riquadro in un font a parte, sopra le barre.
+    write_json(assets / "font" / "hud_luogo.json", {"providers": [
+        {"type": "space", "advances": spaces},
+        {"type": "bitmap", "file": "scirocca:hud/lettere.png", "ascent": stats_ascent("luogo"),
+         "height": 7, "chars": letter_chars},
+        {"type": "bitmap", "file": "scirocca:hud/riquadro.png", "ascent": stats_ascent("luogo") + 4,
+         "height": PILL_HEIGHT, "chars": pill_chars},
+        {"type": "bitmap", "file": "scirocca:hud/icone.png", "ascent": stats_ascent("luogo") + 2,
+         "height": 11, "chars": tile_chars}]})
     providers = [{"type": "space", "advances": spaces},
                  {"type": "bitmap", "file": "scirocca:hud/lettere.png", "ascent": stats_ascent("cifre"),
                   "height": 7, "chars": letter_chars}]
     code = 0xE300
-    for name, width, height, color, states in SEGMENTS:
-        save(segment_sheet(width, height, color, states), assets / "textures" / "hud" / f"barra_{name}.png")
+    for name, width, art, colors, states in SEGMENTS:
+        save(segment_sheet(width, art, colors, states), assets / "textures" / "hud" / f"barra_{name}.png")
         providers.append({"type": "bitmap", "file": f"scirocca:hud/barra_{name}.png",
-                          "ascent": stats_ascent(name), "height": height,
+                          "ascent": stats_ascent(name), "height": len(art),
                           "chars": [chr(code + i) for i in range(len(states))]})
         code += len(states)
     save(gun_icon(), assets / "textures" / "hud" / "arma.png")
@@ -252,7 +272,7 @@ def build(save, write_json, root):
             bitmap("riquadro", row, 0, PILL_HEIGHT, pill_chars),
             bitmap("icone", row, 2, 11, tile_chars),
         ]})
-    build_stats(save, write_json, assets, spaces, letter_chars)
+    build_stats(save, write_json, assets, spaces, letter_chars, pill_chars, tile_chars)
     vanilla = root / "assets" / "minecraft"
     # La barra gialla porta la HUD: il suo disegno diventa trasparente.
     for part in ("background", "progress"):
