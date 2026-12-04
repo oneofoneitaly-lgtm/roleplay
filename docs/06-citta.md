@@ -187,7 +187,7 @@ La dotazione con oggetti del gioco si scrive in `lavori.yml` come `mc:BOW` o `mc
 Per spostarsi sulla mappa si noleggiano o si comprano cavalli e asini, ma compaiono solo nelle stalle che crei tu.
 
 1. Mettiti dove devono comparire e scrivi `/stalla crea <nome>` (`/stalla lista`, `/stalla vai <nome>`, `/stalla elimina <nome>`).
-2. Vicino (entro `stalle.raggio` blocchi, 40 di serie) piazza lo Stalliere: `/png crea stalliere`.
+2. Vicino (entro `stalle.raggio` blocchi, 40 di serie) piazza lo Stalliere: `/png crea stalliere-noleggio`.
 3. Per un cartello: `/ologramma preset stallanoleggio`.
 
 Dal menu dello Stalliere: noleggio a tempo (`noleggio-minuti`, poi la cavalcatura sparisce), acquisto (resta per sempre, massimo

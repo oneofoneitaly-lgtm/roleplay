@@ -132,7 +132,7 @@ tipi:
     dialogo:
       - "<white>Cancelliere: <gray>Qui si rilascia il documento d'identità."
       - "<gray>La prima volta è gratis. Se lo perdi, torna tra 7 giorni oppure paga 100 € per averlo subito."
-  stalliere:
+  stalliere-noleggio:
     nome: "<white>Stalliere"
     # Apre il menu delle stalle (noleggio e acquisto di cavalli e asini).
     # La cavalcatura compare al punto di stalla piu' vicino (/stalla crea <nome>).

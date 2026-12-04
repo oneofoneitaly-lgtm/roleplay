@@ -53,7 +53,7 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Stalle: cavalli e asini da noleggiare (a tempo) o da comprare (per sempre).
  * Lo staff segna con {@code /stalla crea} i punti dove le cavalcature compaiono; il giocatore apre il menu
- * parlando con lo Stalliere (tipo di NPC con {@code stalla: true}) e la cavalcatura lo aspetta al punto
+ * parlando con lo Stalliere (tipo di NPC con {@code stalla: true}, in npc.yml "stalliere-noleggio") e la cavalcatura lo aspetta al punto
  * di stalla piu' vicino a quell'NPC. Fuori dalle stalle non c'e' modo di farle comparire.
  */
 public final class StableModule implements SciroccaModule, Listener, TabExecutor {
@@ -605,7 +605,7 @@ public final class StableModule implements SciroccaModule, Listener, TabExecutor
                 stables.put(id, new Stable(id, name, at.getWorld().getName(), at.getX(), at.getY(), at.getZ(),
                         at.getYaw()));
                 save();
-                info(sender, "Stalla '" + name + "' creata qui. Metti uno Stalliere vicino (/png crea stalliere): "
+                info(sender, "Stalla '" + name + "' creata qui. Metti uno stalliere-noleggio vicino (/png crea stalliere-noleggio): "
                         + "vale per le stalle entro " + city.settings().number("stalle.raggio") + " blocchi.");
             }
             case "elimina" -> {
