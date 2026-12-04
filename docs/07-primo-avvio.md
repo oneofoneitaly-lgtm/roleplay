@@ -46,3 +46,14 @@ suffissi youtuber, media, partner, e mette Adryhh_ come founder. Poi:
 - `lp user NICK parent set mod` (qualsiasi grado staff)
 - `lp user NICK parent add vip_oro` (VIP: icona dopo il nome in chat e tab)
 - `lp user NICK parent add youtuber` (anche media, partner: secondo suffisso)
+
+## Ologrammi, case in affitto e NPC utili (solo staff li piazzano)
+
+- Ologrammi: `/ologramma preset` mostra i modelli (fabbro, lavori, castello, celle, mercato, banca, case, locanda,
+  attrezzi, stalla, benvenuto). `/ologramma preset fabbro` lo crea dove sei; poi `sposta`, `muovi <id> dx dy dz`,
+  `scala`, `riga`, `togli`, `rimuovi`, `lista`, `vicino`. Testi in MiniMessage, sempre in maiuscoletto.
+- NPC: `/png tipi`, `/png crea fabbro` (anche attrezzi, oste, contadino, stalliere, banchiere, guida, notaio),
+  `/png rimuovi` (il piu' vicino). Ricette e prezzi in plugins/SciroccaCore/npc.yml.
+- Case: `/casa bacchetta` (click sinistro/destro = due angoli), `/casa crea <nome>`, `/casa ologramma <nome>`
+  (casa libera/occupata con tutte le info). I giocatori: `/casa affitta`, `/casa rinnova`, `/casa aggiungi <nick>`,
+  `/casa info` (alias `/plot info`). 5 lingotti ogni 7 giorni, poi la casa torna libera.
