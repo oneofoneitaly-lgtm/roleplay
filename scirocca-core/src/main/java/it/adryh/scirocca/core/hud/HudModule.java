@@ -220,9 +220,7 @@ public final class HudModule implements SciroccaModule, Listener {
             return;
         }
         UUID uuid = event.getPlayer().getUniqueId();
-        Component badge = Component.empty()
-                .append(staffBadges.getOrDefault(uuid, Component.empty()))
-                .append(badges.getOrDefault(uuid, Component.empty()));
+        Component badge = rankBadge(uuid);
         Component suffix = suffixes.getOrDefault(uuid, Component.empty());
         TextColor color = nameColors.get(uuid);
         event.renderer(ChatRenderer.viewerUnaware((source, displayName, message) -> {
@@ -280,13 +278,27 @@ public final class HudModule implements SciroccaModule, Listener {
     }
 
     /** Il ruolo visibile agli altri: fuori servizio si è semplici cittadini. */
+    /** Chi ha un grado staff mostra solo quello (niente targhetta del lavoro); gli altri il lavoro. */
+    private Component rankBadge(UUID uuid) {
+        Component staff = staffBadges.getOrDefault(uuid, Component.empty());
+        return staff.equals(Component.empty()) ? badges.getOrDefault(uuid, Component.empty()) : staff;
+    }
+
+    /**
+     * Vero solo se il permesso e' assegnato davvero (da un gruppo LuckPerms): un op non riceve nessun grado
+     * da solo, perche' per lui ogni permesso non definito varrebbe vero.
+     */
+    private static boolean granted(Player player, String node) {
+        return player.isPermissionSet(node) && player.hasPermission(node);
+    }
+
     /** Staff, suffisso e colore del nome: lo staff col colore del grado, la corte col colore del rank. */
     private void refreshRank(Player player) {
         UUID uuid = player.getUniqueId();
         Component staff = Component.empty();
         TextColor color = null;
         for (Map.Entry<String, String> entry : STAFF.entrySet()) {
-            if (player.hasPermission("scirocca.tag." + entry.getKey())) {
+            if (granted(player, "scirocca.tag." + entry.getKey())) {
                 staff = city.theme().icon("ruolo_staff_" + entry.getKey()).orElse(Component.empty());
                 color = TextColor.fromHexString(entry.getValue());
                 break;
@@ -294,14 +306,14 @@ public final class HudModule implements SciroccaModule, Listener {
         }
         Component suffix = Component.empty();
         for (String id : VIPS) {
-            if (player.hasPermission("scirocca.vip." + id)) {
+            if (granted(player, "scirocca.vip." + id)) {
                 suffix = city.theme().glyph("vip_" + id)
                         .map(glyph -> (Component) Component.text(" ").append(glyph)).orElse(Component.empty());
                 break;
             }
         }
         for (String id : SUFFIXES) {
-            if (player.hasPermission("scirocca.suffix." + id)) {
+            if (granted(player, "scirocca.suffix." + id)) {
                 Component special = city.theme().glyph("ruolo_tag_" + id)
                         .map(glyph -> (Component) Component.text(" ").append(glyph)).orElse(Component.empty());
                 suffix = suffix.append(special);
@@ -487,8 +499,7 @@ public final class HudModule implements SciroccaModule, Listener {
         // L'appartenenza a una gang non è pubblica: in lista compare solo il ruolo.
         TextColor nameColor = nameColors.get(player.getUniqueId());
         player.playerListName(Component.empty()
-                .append(staffBadges.getOrDefault(player.getUniqueId(), Component.empty()))
-                .append(badges.getOrDefault(player.getUniqueId(), Component.empty()))
+                .append(rankBadge(player.getUniqueId()))
                 .append(Component.text(SmallCaps.of(player.getName()),
                         nameColor != null ? nameColor : NamedTextColor.WHITE))
                 .append(suffixes.getOrDefault(player.getUniqueId(), Component.empty())));
