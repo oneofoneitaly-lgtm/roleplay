@@ -29,6 +29,10 @@ public final class Theme {
     /** Spazi negativi di gui.json: portano il cursore sull'angolo del menu e poi sul titolo. */
     private static final String TO_CORNER = "\uF801";
     private static final String TO_TITLE = "\uF802";
+    /** Come sopra per l'incudine (il titolo parte piu' a destra): sfondi dei quattro passi della creazione del personaggio. */
+    private static final String TO_ANVIL_CORNER = "\uF803";
+    private static final String TO_ANVIL_TITLE = "\uF804";
+    private static final String[] IDENTITY_STEPS = {"\uE10E", "\uE10F", "\uE110", "\uE111"};
 
     /** Sfondi dei menu definiti in resource-pack/assets/scirocca/font/gui.json. */
     private static final Map<String, String> MENUS = Map.ofEntries(
@@ -172,6 +176,17 @@ public final class Theme {
     /** Testo in maiuscoletto piccolo; senza resource pack resta testo normale. */
     public Component small(Component text) {
         return iconsEnabled ? text.font(SMALL_FONT) : text;
+    }
+
+    /** Titolo dell'incudine di creazione del personaggio, con lo sfondo del passo (0 nome ... 3 sesso). */
+    public Component identityTitle(int step, Component fallback) {
+        if (!iconsEnabled || step < 0 || step >= IDENTITY_STEPS.length) {
+            return fallback;
+        }
+        // Lo sfondo disegna gia' titolo e domanda: dopo di lui non resta testo da scrivere.
+        return Component.text(TO_ANVIL_CORNER + IDENTITY_STEPS[step] + TO_ANVIL_TITLE)
+                .font(GUI_FONT)
+                .color(TextColor.color(0xFFFFFF));
     }
 
     /**

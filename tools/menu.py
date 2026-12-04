@@ -203,7 +203,95 @@ MENUS = {
     "negozio": ([], [], [(1, 1, 7), (2, 1, 7), (3, 1, 7), (4, 1, 7)]),
     "banca": ([], [4], [(2, 1, 7), (4, 4, 4)]),
 }
-MENU_ORDER = list(MENUS)
+
+# ---------------------------------------------------------------- creazione del personaggio (incudine)
+
+ANVIL_WIDTH, ANVIL_HEIGHT = 176, 166
+# Passi della creazione: (nome del file, etichetta del campo, righe di spiegazione).
+IDENTITY_STEPS = [
+    ("identita_nome", "NOME", ["COME TI CHIAMI?", "SCRIVI IL NOME", "POI PREMI IL VERDE"]),
+    ("identita_cognome", "COGNOME", ["E IL COGNOME?", "SCRIVILO QUI", "POI PREMI IL VERDE"]),
+    ("identita_eta", "ETA", ["QUANTI ANNI HAI?", "SOLO NUMERI", "POI PREMI IL VERDE"]),
+    ("identita_sesso", "SESSO", ["M MASCHIO", "F FEMMINA", "POI PREMI IL VERDE"]),
+]
+STEP_LABELS = ["NOME", "COGNOME", "ETA", "SESSO"]
+# Posizioni dell'incudine vanilla (dal vertice del menu): campo di testo, caselle e inventario.
+ANVIL_FIELD = (59, 20, 169, 36)   # resta trasparente: il gioco ci disegna il campo sopra lo sfondo
+ANVIL_IN = (26, 46)
+ANVIL_OUT = (133, 46)
+
+
+def anvil_slot(draw, x, y):
+    draw.rectangle([x, y, x + 17, y + 17], fill=SLOT_EDGE)
+    draw.rectangle([x + 1, y + 1, x + 16, y + 16], fill=SLOT)
+    draw.line([(x + 1, y + 17), (x + 17, y + 17)], fill=SLOT_LIGHT)
+    draw.line([(x + 17, y + 1), (x + 17, y + 17)], fill=SLOT_LIGHT)
+
+
+def anvil_background(index):
+    """Sfondo di un passo: testata col titolo e i quattro passi, campo di testo, pergamena con la domanda."""
+    name, label, lines = IDENTITY_STEPS[index]
+    image = Image.new("RGBA", (ANVIL_WIDTH, ANVIL_HEIGHT), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle([0, 0, ANVIL_WIDTH - 1, ANVIL_HEIGHT - 1], radius=5, fill=IRON, outline=IRON_DARK)
+    draw.rounded_rectangle([1, 1, ANVIL_WIDTH - 2, ANVIL_HEIGHT - 2], radius=4, outline=IRON_LIGHT)
+    # Testata di noce col titolo e i quattro passi (il corrente e' oro, i fatti pieni).
+    draw.rounded_rectangle([2, 2, ANVIL_WIDTH - 3, 15], radius=3, fill=WALNUT)
+    for x in range(8, ANVIL_WIDTH - 8, 17):
+        draw.line([(x, 3), (x, 13)], fill=WALNUT_LINE)
+    draw.line([(4, 15), (ANVIL_WIDTH - 5, 15)], fill=GOLD)
+    draw.line([(4, 16), (ANVIL_WIDTH - 5, 16)], fill=GOLD_DARK)
+    for x in (6, ANVIL_WIDTH - 8):
+        rivet(draw, x, 5)
+        rivet(draw, x, 10)
+    title = "IL TUO PERSONAGGIO"
+    small_text(draw, 13, 7, title, (20, 10, 4, 255))
+    small_text(draw, 12, 6, title, (238, 214, 150, 255))
+    for step in range(4):
+        cx = 118 + step * 11
+        if step < index:
+            draw.ellipse([cx, 5, cx + 6, 11], fill=GOLD, outline=GOLD_DARK)
+        elif step == index:
+            draw.ellipse([cx - 1, 4, cx + 7, 12], fill=PARCHMENT, outline=GOLD)
+            draw.ellipse([cx + 1, 6, cx + 5, 10], fill=CORAL + (255,))
+        else:
+            draw.ellipse([cx, 5, cx + 6, 11], fill=WALNUT_LINE, outline=IRON_DARK)
+    # Corpo di legno: riga del campo e pergamena con la domanda.
+    planks(draw, 3, 17, ANVIL_WIDTH - 4, 69, OAK, OAK_DARK, OAK_LIGHT)
+    small_text(draw, 9, 29, label, (20, 10, 4, 255))
+    small_text(draw, 8, 28, label, (250, 238, 205, 255))
+    # Cornice intorno al campo di testo e buco trasparente per il campo vero.
+    fx1, fy1, fx2, fy2 = ANVIL_FIELD
+    draw.rectangle([fx1 - 2, fy1 - 2, fx2 + 2, fy2 + 2], fill=IRON_DARK)
+    draw.rectangle([fx1 - 1, fy1 - 1, fx2 + 1, fy2 + 1], fill=GOLD_DARK)
+    draw.rectangle([fx1, fy1, fx2, fy2], fill=(0, 0, 0, 0))
+    draw.rounded_rectangle([5, 40, ANVIL_WIDTH - 6, 69], radius=3, fill=PARCHMENT, outline=INK)
+    draw.line([(8, 67), (ANVIL_WIDTH - 9, 67)], fill=PARCHMENT_DARK)
+    for rx, ry in ((8, 43), (ANVIL_WIDTH - 11, 43)):
+        rivet(draw, rx, ry)
+    anvil_slot(draw, *ANVIL_IN)
+    anvil_slot(draw, *ANVIL_OUT)
+    # Testo della domanda tra le due caselle.
+    for row, text in enumerate(lines):
+        assert small_width(text) <= 84, text
+        left = 88 - small_width(text) // 2
+        top = 45 + row * 8
+        color = INK if row == 0 else (92, 64, 36, 255)
+        small_text(draw, left, top, text, color)
+    # Zona dell'inventario.
+    draw.rectangle([3, 70, ANVIL_WIDTH - 4, ANVIL_HEIGHT - 4], fill=BOTTOM_WOOD)
+    draw.line([(3, 70), (ANVIL_WIDTH - 4, 70)], fill=IRON_DARK)
+    draw.line([(3, 71), (ANVIL_WIDTH - 4, 71)], fill=IRON)
+    for row in range(3):
+        for column in range(9):
+            slot_frame(draw, column, 83 + row * 18)
+    for column in range(9):
+        slot_frame(draw, column, 141)
+    return image
+
+
+ANVIL_ORDER = [step[0] for step in IDENTITY_STEPS]
+MENU_ORDER = list(MENUS) + ANVIL_ORDER
 
 
 def shade(color, factor, alpha=255):
@@ -313,12 +401,16 @@ def background(name):
 
 
 def gui_font(save, write_json, assets):
-    """font/gui.json: uno sfondo per carattere, da U+E101, e i due spazi negativi."""
-    providers = [{"type": "space", "advances": {"": -8, "": -169}}]
+    """font/gui.json: uno sfondo per carattere, da U+E101, e gli spazi negativi (menu normali e incudine)."""
+    providers = [{"type": "space", "advances": {"\uf801": -8, "\uf802": -169, "\uf803": -60, "\uf804": -117}}]
     for index, name in enumerate(MENU_ORDER):
-        save(background(name), assets / "textures" / "gui" / f"{name}.png")
+        if name in ANVIL_ORDER:
+            image, height = anvil_background(ANVIL_ORDER.index(name)), ANVIL_HEIGHT
+        else:
+            image, height = background(name), HEIGHT
+        save(image, assets / "textures" / "gui" / f"{name}.png")
         providers.append({"type": "bitmap", "file": f"scirocca:gui/{name}.png",
-                          "ascent": 13, "height": HEIGHT, "chars": [chr(0xE101 + index)]})
+                          "ascent": 13, "height": height, "chars": [chr(0xE101 + index)]})
     write_json(assets / "font" / "gui.json", {"providers": providers})
 
 

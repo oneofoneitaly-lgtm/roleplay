@@ -45,6 +45,7 @@ public final class RigModule implements SciroccaModule {
         float lastX = Float.NaN;
         float lastZ = Float.NaN;
         float lastLift = Float.NaN;
+        float lastOffset = Float.NaN;
 
         Piece(ItemDisplay display, String part, Vector3f pivot) {
             this.display = display;
@@ -168,7 +169,7 @@ public final class RigModule implements SciroccaModule {
             ItemDisplay display = base.getWorld().spawn(base, ItemDisplay.class, d -> {
                 d.setItemStack(item);
                 d.setPersistent(false);
-                d.setTeleportDuration(2);
+                d.setTeleportDuration(1);
                 d.setInterpolationDelay(0);
                 d.setInterpolationDuration(2);
                 d.setViewRange(2.0f);
@@ -176,6 +177,9 @@ public final class RigModule implements SciroccaModule {
             });
             Piece piece = new Piece(display, e.getKey(), e.getValue());
             rig.pieces.add(piece);
+            if (rig.kind != Kind.HORSE && owner instanceof Player player) {
+                player.addPassenger(display);
+            }
             place(rig, piece, 0f, 0f, 0f);
         }
         rig.last = owner.getLocation();
@@ -280,23 +284,33 @@ public final class RigModule implements SciroccaModule {
 
     private void place(Rig rig, Piece piece, float rx, float rz, float lift) {
         Location at = anchor(rig);
-        if (piece.display.getWorld() != at.getWorld()) {
-            piece.display.teleport(at);
+        float offset = 0f;
+        if (rig.kind != Kind.HORSE && rig.owner instanceof Player player) {
+            // Il pezzo viaggia come passeggero del giocatore (segue ogni movimento senza ritardo): se per un
+            // teletrasporto e' sceso, lo si rimonta. Il punto d'attacco e' in cima al corpo: si compensa col
+            // movimento del modello.
+            if (!rig.owner.equals(piece.display.getVehicle())) {
+                player.addPassenger(piece.display);
+            }
+            piece.display.setRotation(at.getYaw(), 0f);
+            offset = (float) (at.getY() - rig.owner.getLocation().getY() - player.getHeight());
         } else {
             piece.display.teleport(at);
         }
-        if (piece.lastX == rx && piece.lastZ == rz && piece.lastLift == lift) {
+        if (piece.lastX == rx && piece.lastZ == rz && piece.lastLift == lift && piece.lastOffset == offset) {
             return;
         }
         piece.lastX = rx;
         piece.lastZ = rz;
         piece.lastLift = lift;
-        Vector3f translation = new Vector3f(piece.pivot.x / 16f, (piece.pivot.y + lift) / 16f, piece.pivot.z / 16f);
+        piece.lastOffset = offset;
+        Vector3f translation = new Vector3f(piece.pivot.x / 16f, piece.pivot.y / 16f + lift / 16f + offset,
+                piece.pivot.z / 16f);
         Quaternionf rotation = new Quaternionf().rotationZ((float) Math.toRadians(rz))
                 .mul(new Quaternionf().rotationX((float) Math.toRadians(rx)));
         piece.display.setTransformation(new Transformation(translation, rotation, new Vector3f(1f, 1f, 1f),
                 new Quaternionf()));
         piece.display.setInterpolationDelay(0);
-        piece.display.setInterpolationDuration(2);
+        piece.display.setInterpolationDuration(rig.kind == Kind.HORSE ? 2 : 1);
     }
 }

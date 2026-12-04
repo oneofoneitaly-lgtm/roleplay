@@ -130,7 +130,7 @@ public final class IdentityModule implements SciroccaModule, Listener, TabExecut
         AnvilView view = MenuType.ANVIL.builder()
                 .location(player.getLocation())
                 .checkReachable(false)
-                .title(Component.text(title))
+                .title(city.theme().identityTitle(session.step, Component.text(title)))
                 .build(player);
         view.setItem(0, input(session));
         player.openInventory(view);

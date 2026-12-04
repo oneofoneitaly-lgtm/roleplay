@@ -4,7 +4,9 @@
       "type": "space",
       "advances": {
         "\uf801": -8,
-        "\uf802": -169
+        "\uf802": -169,
+        "\uf803": -60,
+        "\uf804": -117
       }
     },
     {
@@ -122,6 +124,42 @@
       "height": 222,
       "chars": [
         "\ue10d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:gui/identita_nome.png",
+      "ascent": 13,
+      "height": 166,
+      "chars": [
+        "\ue10e"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:gui/identita_cognome.png",
+      "ascent": 13,
+      "height": 166,
+      "chars": [
+        "\ue10f"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:gui/identita_eta.png",
+      "ascent": 13,
+      "height": 166,
+      "chars": [
+        "\ue110"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:gui/identita_sesso.png",
+      "ascent": 13,
+      "height": 166,
+      "chars": [
+        "\ue111"
       ]
     }
   ]

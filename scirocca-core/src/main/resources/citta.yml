@@ -138,8 +138,8 @@ cosmetici:
   zaino: "200"
 
 rig:
-  # Se i modelli 3D compaiono girati, prova 90, 180 o 270
-  rotazione-gradi: 0
+  # Rotazione fissa dei modelli 3D (180 = davanti verso dove guardi). Se sono girati, prova 0, 90 o 270
+  rotazione-gradi: 180
   # Altezza dal suolo a cui si aggancia il cosmetico sulla testa e sulle spalle (in blocchi)
   altezza-testa: 1.75
   altezza-spalle: 1.5
