@@ -81,8 +81,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_cittadino.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue010"
       ]
@@ -90,8 +90,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_re.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue011"
       ]
@@ -99,8 +99,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_regina.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue012"
       ]
@@ -108,8 +108,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_principe.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue013"
       ]
@@ -117,8 +117,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_duca.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue014"
       ]
@@ -126,8 +126,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_conte.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue015"
       ]
@@ -135,8 +135,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_barone.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue016"
       ]
@@ -144,8 +144,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_lord.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue017"
       ]
@@ -153,8 +153,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_cancelliere.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue018"
       ]
@@ -162,8 +162,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_consigliere.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue019"
       ]
@@ -171,8 +171,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_guardia_reale.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue01a"
       ]
@@ -180,8 +180,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_guardia_civile.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue01b"
       ]
@@ -189,8 +189,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_capitano.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue01c"
       ]
@@ -198,8 +198,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_cavaliere.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue01d"
       ]
@@ -207,8 +207,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_soldato.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue01e"
       ]
@@ -216,8 +216,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_arciere.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue01f"
       ]
@@ -225,8 +225,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_boia.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue020"
       ]
@@ -234,8 +234,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_carceriere.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue021"
       ]
@@ -243,8 +243,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_giudice.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue022"
       ]
@@ -252,8 +252,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_vescovo.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue023"
       ]
@@ -261,8 +261,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_sacerdote.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue024"
       ]
@@ -270,8 +270,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_monaco.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue025"
       ]
@@ -279,8 +279,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_guaritore.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue026"
       ]
@@ -288,8 +288,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_coltivatore.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue027"
       ]
@@ -297,8 +297,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_allevatore.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue028"
       ]
@@ -306,8 +306,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_pescatore.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue029"
       ]
@@ -315,8 +315,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_cacciatore.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue02a"
       ]
@@ -324,8 +324,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_boscaiolo.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue02b"
       ]
@@ -333,8 +333,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_minatore.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue02c"
       ]
@@ -342,8 +342,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_fabbro.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue02d"
       ]
@@ -351,8 +351,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_armaiolo.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue02e"
       ]
@@ -360,8 +360,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_fornaio.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue02f"
       ]
@@ -369,8 +369,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_macellaio.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue030"
       ]
@@ -378,8 +378,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_oste.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue031"
       ]
@@ -387,8 +387,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_mercante.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue032"
       ]
@@ -396,8 +396,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_taverniere.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue033"
       ]
@@ -405,8 +405,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_sarto.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue034"
       ]
@@ -414,8 +414,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_stalliere.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue035"
       ]
@@ -423,8 +423,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_ladro.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue036"
       ]
@@ -432,8 +432,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_bandito.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue037"
       ]
@@ -441,8 +441,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_contrabbandiere.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue038"
       ]
@@ -450,8 +450,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_mercenario.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue039"
       ]
@@ -459,8 +459,8 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_mendicante.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue03a"
       ]
@@ -468,10 +468,181 @@
     {
       "type": "bitmap",
       "file": "scirocca:font/ruolo_vagabondo.png",
-      "ascent": 8,
-      "height": 9,
+      "ascent": 7,
+      "height": 8,
       "chars": [
         "\ue03b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/ruolo_staff_founder.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue03c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/ruolo_staff_owner.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue03d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/ruolo_staff_sradmin.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue03e"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/ruolo_staff_admin.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue03f"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/ruolo_staff_srmod.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue040"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/ruolo_staff_mod.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue041"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/ruolo_staff_helper.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue042"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/ruolo_staff_trainee.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue043"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/ruolo_tag_youtuber.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue044"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/ruolo_tag_media.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue045"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/ruolo_tag_partner.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue046"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/vip_bronzo.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue047"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/vip_argento.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue048"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/vip_oro.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue049"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/vip_platino.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue04a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/vip_ametista.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue04b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/vip_zaffiro.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue04c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/vip_smeraldo.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue04d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:font/vip_rubino.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue04e"
       ]
     }
   ]
