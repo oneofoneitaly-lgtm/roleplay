@@ -220,9 +220,7 @@ public final class HudModule implements SciroccaModule, Listener {
             return;
         }
         UUID uuid = event.getPlayer().getUniqueId();
-        Component badge = Component.empty()
-                .append(staffBadges.getOrDefault(uuid, Component.empty()))
-                .append(badges.getOrDefault(uuid, Component.empty()));
+        Component badge = rankBadge(uuid);
         Component suffix = suffixes.getOrDefault(uuid, Component.empty());
         TextColor color = nameColors.get(uuid);
         event.renderer(ChatRenderer.viewerUnaware((source, displayName, message) -> {
@@ -280,6 +278,12 @@ public final class HudModule implements SciroccaModule, Listener {
     }
 
     /** Il ruolo visibile agli altri: fuori servizio si è semplici cittadini. */
+    /** Chi ha un grado staff mostra solo quello (niente targhetta del lavoro); gli altri il lavoro. */
+    private Component rankBadge(UUID uuid) {
+        Component staff = staffBadges.getOrDefault(uuid, Component.empty());
+        return staff.equals(Component.empty()) ? badges.getOrDefault(uuid, Component.empty()) : staff;
+    }
+
     /**
      * Vero solo se il permesso e' assegnato davvero (da un gruppo LuckPerms): un op non riceve nessun grado
      * da solo, perche' per lui ogni permesso non definito varrebbe vero.
@@ -495,8 +499,7 @@ public final class HudModule implements SciroccaModule, Listener {
         // L'appartenenza a una gang non è pubblica: in lista compare solo il ruolo.
         TextColor nameColor = nameColors.get(player.getUniqueId());
         player.playerListName(Component.empty()
-                .append(staffBadges.getOrDefault(player.getUniqueId(), Component.empty()))
-                .append(badges.getOrDefault(player.getUniqueId(), Component.empty()))
+                .append(rankBadge(player.getUniqueId()))
                 .append(Component.text(SmallCaps.of(player.getName()),
                         nameColor != null ? nameColor : NamedTextColor.WHITE))
                 .append(suffixes.getOrDefault(player.getUniqueId(), Component.empty())));
