@@ -84,14 +84,17 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
     }
 
     private record Type(String id, String name, List<String> dialogue, List<Recipe> forge, List<Sale> sales,
-                        Withdraw withdraw, Registry registry) {
+                        Withdraw withdraw, Registry registry, boolean stable) {
     }
 
     private record Placed(String id, String type, String world, double x, double y, double z, float yaw) {
     }
 
-    public NpcModule(City city) {
+    private final StableModule stables;
+
+    public NpcModule(City city, StableModule stables) {
         this.city = city;
+        this.stables = stables;
         this.key = new NamespacedKey(city.plugin(), "png_id");
     }
 
@@ -126,12 +129,23 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
 
     private void loadTypes() {
         types.clear();
-        ConfigurationSection root = CitySettings.load(city.plugin(), "npc.yml").raw().getConfigurationSection("tipi");
-        if (root == null) {
-            return;
+        YamlConfiguration all = CitySettings.load(city.plugin(), "npc.yml").raw();
+        ConfigurationSection root = all.getConfigurationSection("tipi");
+        // I tipi nuovi del jar (anagrafe, stalliere...) compaiono anche se il npc.yml sul server e' una copia vecchia.
+        ConfigurationSection bundled = all.getDefaults() == null ? null
+                : all.getDefaults().getConfigurationSection("tipi");
+        java.util.Set<String> ids = new java.util.LinkedHashSet<>();
+        if (root != null) {
+            ids.addAll(root.getKeys(false));
         }
-        for (String id : root.getKeys(false)) {
-            ConfigurationSection s = root.getConfigurationSection(id);
+        if (bundled != null) {
+            ids.addAll(bundled.getKeys(false));
+        }
+        for (String id : ids) {
+            ConfigurationSection s = root == null ? null : root.getConfigurationSection(id);
+            if (s == null && bundled != null) {
+                s = bundled.getConfigurationSection(id);
+            }
             if (s == null) {
                 continue;
             }
@@ -190,7 +204,7 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
                         Money.parse(d.getString("costo-subito", "100")).orElse(10_000L));
             }
             types.put(id, new Type(id, s.getString("nome", id), s.getStringList("dialogo"), forge, sales, withdraw,
-                    registry));
+                    registry, s.getBoolean("stalla", false)));
         }
     }
 
@@ -295,7 +309,9 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
         for (String line : type.dialogue()) {
             player.sendMessage(SmallCapsText.of(MM.deserialize(line)));
         }
-        if (type.registry() != null) {
+        if (type.stable()) {
+            stables.open(player, event.getRightClicked().getLocation(), type.name());
+        } else if (type.registry() != null) {
             openRegistry(player, type);
         } else if (type.withdraw() != null) {
             openBank(player, type);

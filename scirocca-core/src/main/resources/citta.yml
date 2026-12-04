@@ -117,3 +117,35 @@ pack:
   # true: chi rifiuta la pack viene disconnesso
   obbligatoria: false
   icone: true
+
+essenziali:
+  # Quante home puo' salvarne ogni giocatore (lo staff non ha limite)
+  max-home: 3
+  # Quanto dura una richiesta /tpa
+  tpa-secondi: 60
+
+stalle:
+  # Entro quanti blocchi dallo Stalliere deve stare un punto di stalla (/stalla crea) per essere usato
+  raggio: 40
+  noleggio-minuti: 30
+  cavallo-noleggio: "15"
+  asino-noleggio: "8"
+  cavallo-acquisto: "600"
+  asino-acquisto: "300"
+  # Quante cavalcature comprate puo' avere ogni giocatore (massimo 5)
+  max-posseduti: 3
+  velocita-cavallo: 0.24
+  velocita-asino: 0.17
+  salto-cavallo: 0.7
+  salto-asino: 0.5
+
+anticheat:
+  attivo: true
+  # Avvisi a chi ha il permesso scirocca.anticheat.avvisi (di serie gli op) e nel log
+  avvisi: true
+  velocita: true
+  volo: true
+  raggio: true
+  autoclick: true
+  # Livello a cui chi sbaglia viene espulso (0 = mai)
+  espelli-livello: 30

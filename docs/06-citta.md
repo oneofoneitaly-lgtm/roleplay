@@ -181,3 +181,16 @@ Lo staff (permesso admin) può assegnare qualsiasi rank.
 | Guardie, soldato, capitano, cavaliere | ricevono manette e la loro arma (spada, scudo); si tolgono a fine servizio |
 
 La dotazione con oggetti del gioco si scrive in `lavori.yml` come `mc:BOW` o `mc:ARROW:48`.
+
+## Stalle: cavalli e asini
+
+Per spostarsi sulla mappa si noleggiano o si comprano cavalli e asini, ma compaiono solo nelle stalle che crei tu.
+
+1. Mettiti dove devono comparire e scrivi `/stalla crea <nome>` (`/stalla lista`, `/stalla vai <nome>`, `/stalla elimina <nome>`).
+2. Vicino (entro `stalle.raggio` blocchi, 40 di serie) piazza lo Stalliere: `/png crea stalliere`.
+3. Per un cartello: `/ologramma preset stallanoleggio`.
+
+Dal menu dello Stalliere: noleggio a tempo (`noleggio-minuti`, poi la cavalcatura sparisce), acquisto (resta per sempre, massimo
+`max-posseduti` a testa) e chiamata gratuita delle cavalcature comprate. Ne esce una alla volta; il menu permette di riporla.
+Prezzi e velocita' sono in `citta.yml` sotto `stalle:`. Gli acquisti stanno in `stalle-dati.yml`. Solo il proprietario puo'
+montare; sella e inventario non si toccano e alla morte non cade niente.

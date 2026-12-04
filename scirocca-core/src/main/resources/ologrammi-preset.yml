@@ -49,6 +49,12 @@ preset:
   stalla:
     - "<#7B5B3A><bold>STALLA"
     - "<gray>Selle e cavalli per cavalieri e stallieri"
+  stallanoleggio:
+    - "<#7B5B3A><bold>STALLA E NOLEGGIO"
+    - "<gray>Cavalli e asini per spostarti in fretta"
+    - "<white>Tasto destro sullo Stalliere per il menu"
+    - "<yellow>Noleggio a tempo o acquisto per sempre"
+    - "<gray>La cavalcatura ti aspetta qui alla stalla"
   benvenuto:
     - "<gold><bold>BENVENUTO A SCIROCCA"
     - "<gray>La citta' che non si raffredda mai"

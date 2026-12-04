@@ -190,6 +190,11 @@ commands:
     usage: "/regione bacchetta|crea <nome>|ridisegna|rinomina|elimina|lista|info"
     permission: scirocca.admin
     aliases: [regioni, zona]
+  stalla:
+    description: "Staff: punti di stalla dove compaiono i cavalli"
+    usage: "/stalla crea <nome>|elimina <nome>|lista|vai <nome>"
+    permission: scirocca.admin
+    aliases: [stalle]
   png:
     description: "Staff: NPC utili (fabbro, oste, ...)"
     usage: "/png crea <tipo>|rimuovi|lista|tipi"
