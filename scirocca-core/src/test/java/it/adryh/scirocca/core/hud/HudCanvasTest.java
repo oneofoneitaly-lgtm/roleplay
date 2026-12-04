@@ -149,17 +149,17 @@ class HudCanvasTest {
         if (c >= '\uE210' && c <= '\uE217') {
             return (1 << (c - '\uE210')) + 1;
         }
-        if (c >= '\uE220' && c <= '\uE225') {
+        if (c >= '\uE220' && c <= '\uE226') {
             return 12;
         }
         if (c == '\uE300' || c == '\uE301') {
             return 10;
         }
         if (c >= '\uE302' && c <= '\uE304') {
-            return 7;
+            return 8;
         }
         if (c >= '\uE305' && c <= '\uE307') {
-            return 6;
+            return 8;
         }
         if (c == HudBars.GUN) {
             return 14;
