@@ -238,9 +238,9 @@ public final class HudModule implements SciroccaModule, Listener {
             if (color != null) {
                 name = name.color(color);
             }
-            return SmallCapsText.of(Component.empty().append(badge).append(city.messages().get("chat-line",
+            return SmallCapsText.resolve(SmallCapsText.of(Component.empty().append(badge).append(city.messages().get("chat-line",
                     Placeholder.component("name", name.append(suffix)),
-                    Placeholder.component("message", message))));
+                    Placeholder.component("message", message)))));
         }));
     }
 

@@ -20,6 +20,19 @@ public final class SmallCapsText {
         return component.font(PLAIN_FONT);
     }
 
+    /** Da chiamare dopo {@link #of}: le parti segnate con {@link #plain} tornano al font normale di Minecraft. */
+    public static Component resolve(Component component) {
+        Component result = component;
+        if (PLAIN_FONT.equals(component.style().font())) {
+            result = result.font(DEFAULT_FONT);
+        }
+        List<Component> children = result.children();
+        if (children.isEmpty()) {
+            return result;
+        }
+        return result.children(children.stream().map(SmallCapsText::resolve).toList());
+    }
+
     /** Le parti con un font proprio (icone, menu) non vengono toccate. */
     public static Component of(Component component) {
         Key font = component.style().font();
