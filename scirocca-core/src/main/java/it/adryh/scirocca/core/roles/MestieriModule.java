@@ -52,7 +52,7 @@ import org.bukkit.potion.PotionEffectType;
 public final class MestieriModule implements SciroccaModule, Listener {
 
     private static final List<String> COMMANDS = List.of("benedici", "scomunica", "editto", "onora", "convoca",
-            "meditazione", "ripara", "inforna", "offri", "banditore", "tingi", "borseggia", "minaccia",
+            "meditazione", "offri", "banditore", "borseggia", "minaccia",
             "nascondi", "furia", "elemosina", "bivacco", "abilita");
 
     private static final Set<String> NOBLES = Set.of("re", "regina", "principe", "duca", "conte", "barone", "lord");
@@ -67,9 +67,9 @@ public final class MestieriModule implements SciroccaModule, Listener {
 
     /** Cosa sa fare ogni lavoro: mostrato da /abilita. */
     private static final Map<String, String> HELP = Map.ofEntries(
-            Map.entry("re", "/editto <testo> · /onora <nick> · /convoca <nick>"),
-            Map.entry("regina", "/editto <testo> · /onora <nick> · /convoca <nick>"),
-            Map.entry("principe", "/editto <testo> · /onora <nick> · /convoca <nick>"),
+            Map.entry("re", "/editto <testo> · /onora <nick> · /convoca <nick> · /dono <nick> <importo>"),
+            Map.entry("regina", "/editto <testo> · /onora <nick> · /convoca <nick> · /dono <nick> <importo>"),
+            Map.entry("principe", "/editto <testo> · /onora <nick> · /convoca <nick> · /dono <nick> <importo>"),
             Map.entry("duca", "/editto <testo> · /convoca <nick>"),
             Map.entry("conte", "/editto <testo> · /convoca <nick>"),
             Map.entry("barone", "/editto <testo> · /convoca <nick>"),
@@ -79,25 +79,25 @@ public final class MestieriModule implements SciroccaModule, Listener {
             Map.entry("vescovo", "/benedici [nick] · /scomunica <nick|revoca> · /convoca <nick> · /meditazione"),
             Map.entry("sacerdote", "/benedici [nick] · /meditazione"),
             Map.entry("monaco", "/meditazione"),
-            Map.entry("coltivatore", "raccolti maturi: doppio raccolto"),
-            Map.entry("allevatore", "allevamento: a volte nasce un cucciolo in più"),
-            Map.entry("pescatore", "pesca: a volte prendi il doppio"),
-            Map.entry("cacciatore", "caccia: a volte bottino doppio"),
-            Map.entry("macellaio", "animali uccisi: a volte carne doppia"),
-            Map.entry("boscaiolo", "tronchi: a volte uno in più"),
-            Map.entry("minatore", "minerali: a volte uno in più"),
-            Map.entry("fabbro", "/ripara (serve 1 lingotto di ferro)"),
-            Map.entry("armaiolo", "/ripara (serve 1 lingotto di ferro)"),
-            Map.entry("fornaio", "/inforna (3 grano → 4 pane)"),
-            Map.entry("oste", "/offri <nick> · /banditore <testo>"),
-            Map.entry("taverniere", "/offri <nick> · /banditore <testo>"),
-            Map.entry("mercante", "/banditore <testo>"),
-            Map.entry("sarto", "/tingi <colore> (armatura di cuoio in mano)"),
-            Map.entry("stalliere", "/destriero"),
+            Map.entry("coltivatore", "raccogli piante mature: paga a ogni raccolto · /vendi <nick> <prezzo>"),
+            Map.entry("allevatore", "mungi mucche, tosa pecore, fai nascere cuccioli: paga a ogni azione · /vendi <nick> <prezzo>"),
+            Map.entry("pescatore", "pesca: paga a ogni cattura · /vendi <nick> <prezzo>"),
+            Map.entry("cacciatore", "caccia animali selvatici: paga a ogni preda · /vendi <nick> <prezzo>"),
+            Map.entry("macellaio", "abbatti bestiame: paga a ogni capo · /vendi <nick> <prezzo>"),
+            Map.entry("boscaiolo", "taglia tronchi: paga a ogni tronco · /vendi <nick> <prezzo>"),
+            Map.entry("minatore", "scava minerali: paga a ogni filone · /vendi <nick> <prezzo>"),
+            Map.entry("fabbro", "fondi lingotti e forgia attrezzi di ferro · /vendi <nick> <prezzo>"),
+            Map.entry("armaiolo", "forgia spade, armature, archi e scudi · /vendi <nick> <prezzo>"),
+            Map.entry("fornaio", "sforna pane, torte e biscotti · /vendi <nick> <prezzo>"),
+            Map.entry("oste", "cuoci carne e prepara zuppe · /offri <nick> · /banditore <testo> · /vendi <nick> <prezzo>"),
+            Map.entry("taverniere", "prepara zuppe e bevande · /offri <nick> · /banditore <testo> · /vendi <nick> <prezzo>"),
+            Map.entry("mercante", "/banditore <testo> · /vendi <nick> <prezzo>"),
+            Map.entry("sarto", "tosa pecore e cuci armature di cuoio · /vendi <nick> <prezzo>"),
+            Map.entry("stalliere", "fai nascere cavalli, asini e muli · /destriero · /vendi <nick> <prezzo>"),
             Map.entry("ladro", "/borseggia <nick> (accucciato, vicino)"),
-            Map.entry("bandito", "/minaccia <nick>"),
-            Map.entry("contrabbandiere", "/nascondi"),
-            Map.entry("mercenario", "/furia"),
+            Map.entry("bandito", "/minaccia <nick> · /rapina <nick> <importo>"),
+            Map.entry("contrabbandiere", "/nascondi · /vendi <nick> <prezzo>"),
+            Map.entry("mercenario", "/furia · /ingaggio <nick> <importo>"),
             Map.entry("mendicante", "/elemosina"),
             Map.entry("vagabondo", "/bivacco"));
 
@@ -131,13 +131,8 @@ public final class MestieriModule implements SciroccaModule, Listener {
         city.bind("onora", new PlayerCommand(city, this::honour));
         city.bind("convoca", new PlayerCommand(city, this::summon));
         city.bind("meditazione", new PlayerCommand(city, (player, args) -> meditate(player)));
-        city.bind("ripara", new PlayerCommand(city, (player, args) -> repair(player)));
-        city.bind("inforna", new PlayerCommand(city, (player, args) -> bake(player)));
         city.bind("offri", new PlayerCommand(city, this::offerMeal));
         city.bind("banditore", new PlayerCommand(city, this::crier));
-        city.bind("tingi", new PlayerCommand(city, this::dye, (player, args) -> City.matching(
-                Arrays.stream(DyeColor.values()).map(color -> color.name().toLowerCase(Locale.ROOT)).toList(),
-                args[args.length - 1])));
         city.bind("borseggia", new PlayerCommand(city, this::pickpocket));
         city.bind("minaccia", new PlayerCommand(city, this::threaten));
         city.bind("nascondi", new PlayerCommand(city, (player, args) -> hide(player)));
@@ -349,50 +344,6 @@ public final class MestieriModule implements SciroccaModule, Listener {
 
     // ---- artigiani e locande ----
 
-    private void repair(Player smith) {
-        if (!allowed(smith, "fabbro", "armaiolo")) {
-            return;
-        }
-        ItemStack held = smith.getInventory().getItemInMainHand();
-        ItemMeta meta = held.getItemMeta();
-        if (!(meta instanceof Damageable damageable) || held.getType().getMaxDurability() <= 0
-                || damageable.getDamage() == 0) {
-            fail(smith, "Tieni in mano un oggetto danneggiato.");
-            return;
-        }
-        PlayerInventory inventory = smith.getInventory();
-        if (!inventory.contains(Material.IRON_INGOT)) {
-            fail(smith, "Ti serve 1 lingotto di ferro.");
-            return;
-        }
-        if (!ready(smith, "ripara", 30)) {
-            return;
-        }
-        inventory.removeItem(new ItemStack(Material.IRON_INGOT, 1));
-        int heal = held.getType().getMaxDurability() / 2;
-        damageable.setDamage(Math.max(0, damageable.getDamage() - heal));
-        held.setItemMeta(damageable);
-        smith.playSound(smith.getLocation(), Sound.BLOCK_ANVIL_USE, 1f, 1f);
-        tell(smith, "Oggetto riparato.");
-    }
-
-    private void bake(Player baker) {
-        if (!allowed(baker, "fornaio")) {
-            return;
-        }
-        if (!baker.getInventory().containsAtLeast(new ItemStack(Material.WHEAT), 3)) {
-            fail(baker, "Ti servono 3 grano.");
-            return;
-        }
-        if (!ready(baker, "inforna", 10)) {
-            return;
-        }
-        baker.getInventory().removeItem(new ItemStack(Material.WHEAT, 3));
-        give(baker, new ItemStack(Material.BREAD, 4));
-        baker.playSound(baker.getLocation(), Sound.BLOCK_FURNACE_FIRE_CRACKLE, 1f, 1f);
-        tell(baker, "Hai sfornato 4 pani.");
-    }
-
     private void offerMeal(Player host, String[] args) {
         if (!allowed(host, "oste", "taverniere")) {
             return;
@@ -438,27 +389,6 @@ public final class MestieriModule implements SciroccaModule, Listener {
                 announce(each, seller.getName(), joined(args, 0));
             }
         }
-    }
-
-    private void dye(Player tailor, String[] args) {
-        if (!allowed(tailor, "sarto")) {
-            return;
-        }
-        ItemStack held = tailor.getInventory().getItemInMainHand();
-        if (args.length == 0 || !(held.getItemMeta() instanceof LeatherArmorMeta leather)) {
-            fail(tailor, "Uso: /tingi <colore> con un'armatura di cuoio in mano.");
-            return;
-        }
-        Color color;
-        try {
-            color = DyeColor.valueOf(args[0].toUpperCase(Locale.ROOT)).getColor();
-        } catch (IllegalArgumentException unknown) {
-            fail(tailor, "Colore sconosciuto.");
-            return;
-        }
-        leather.setColor(color);
-        held.setItemMeta(leather);
-        tell(tailor, "Tessuto tinto.");
     }
 
     // ---- fuorilegge e vagabondi ----
@@ -556,59 +486,6 @@ public final class MestieriModule implements SciroccaModule, Listener {
         wanderer.setHealth(Math.min(limit, wanderer.getHealth() + 6));
         wanderer.setFoodLevel(Math.min(20, wanderer.getFoodLevel() + 4));
         tell(wanderer, "Ti riposi accanto al fuoco da campo.");
-    }
-
-    // ---- bonus passivi ----
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onBreak(BlockBreakEvent event) {
-        Player player = event.getPlayer();
-        Block block = event.getBlock();
-        Material type = block.getType();
-        boolean bonus = false;
-        if (block.getBlockData() instanceof Ageable crop) {
-            bonus = passive(player, "coltivatore") && crop.getAge() == crop.getMaximumAge();
-        } else if (Tag.LOGS.isTagged(type)) {
-            bonus = passive(player, "boscaiolo") && random.nextInt(100) < 25;
-        } else if (type.name().endsWith("_ORE") || type == Material.ANCIENT_DEBRIS) {
-            bonus = passive(player, "minatore") && random.nextInt(100) < 25;
-        }
-        if (bonus) {
-            ItemStack tool = player.getInventory().getItemInMainHand();
-            for (ItemStack drop : block.getDrops(tool, player)) {
-                block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), drop);
-            }
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onFish(PlayerFishEvent event) {
-        if (event.getState() == PlayerFishEvent.State.CAUGHT_FISH && event.getCaught() instanceof Item caught
-                && passive(event.getPlayer(), "pescatore") && random.nextInt(100) < 30) {
-            give(event.getPlayer(), caught.getItemStack().clone());
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onKill(EntityDeathEvent event) {
-        Player killer = event.getEntity().getKiller();
-        if (killer != null && event.getEntity() instanceof Animals && passive(killer, "cacciatore", "macellaio")
-                && random.nextInt(100) < 50) {
-            List<ItemStack> copies = event.getDrops().stream().map(ItemStack::clone).toList();
-            event.getDrops().addAll(copies);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onBreed(EntityBreedEvent event) {
-        if (event.getBreeder() instanceof Player breeder && passive(breeder, "allevatore")
-                && random.nextInt(100) < 30) {
-            Entity extra = event.getEntity().getWorld().spawnEntity(event.getEntity().getLocation(),
-                    event.getEntityType());
-            if (extra instanceof org.bukkit.entity.Ageable young) {
-                young.setBaby();
-            }
-        }
     }
 
     @EventHandler

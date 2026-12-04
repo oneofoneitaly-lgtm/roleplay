@@ -366,3 +366,10 @@ role-info: "<text><msg></text>"
 role-err: "<err><msg></err>"
 role-announce: "<warm><who></warm> <muted>›</muted> <text><msg></text>"
 role-cooldown: "<muted>Devi attendere ancora <seconds> secondi.</muted>"
+
+work-earn: "<warm>+<amount> monete</warm> <muted>· <job></muted>"
+work-paid: "<warm>Paga del lavoro: <amount> monete d'oro.</warm> <muted>Falle forgiare da un fabbro.</muted>"
+work-cap: "<err>Per quest'ora hai già guadagnato abbastanza. Riposa un poco.</err>"
+
+door-need-axe: "<err>Solo un'ascia di ferro può sfondare una porta.</err>"
+work-gate: "<err>Non è il tuo mestiere: serve <need>.</err>"

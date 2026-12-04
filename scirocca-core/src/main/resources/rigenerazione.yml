@@ -1,0 +1,5 @@
+# Tutto ciò che si rompe si rimette a posto da solo.
+porte-minuti: 9      # le porte si sfondano solo con un'ascia di ferro e tornano dopo questo tempo
+tronchi-minuti: 2    # un tronco tagliato ricresce
+minerali-minuti: 5   # carbone, ferro, oro e diamante tornano nel filone
+raccolti-secondi: 2  # le piante mature raccolte vengono riseminate

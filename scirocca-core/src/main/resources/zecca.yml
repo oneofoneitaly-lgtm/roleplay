@@ -1,0 +1,13 @@
+# Monete d'oro e lingotti forgiati.
+# Le paghe dei mestieri escono in monete d'oro (soldo nero). Un fabbro le forgia su un'incudine:
+# monete-per-lingotto monete diventano 1 lingotto forgiato (denaro vero), e il fabbro trattiene
+# la commissione in monete. Il lingotto si deposita in banca con /deposita.
+monete-per-lingotto: 9
+commissione-percento: 10   # la tiene il fabbro; se forgi da fabbro le tue monete non la paghi
+raggio: 8                  # distanza massima tra il fabbro e l'incudine
+valore-lingotto: 9.00      # euro sul conto per ogni lingotto depositato
+
+# Se sul server non c'è mai un fabbro, metti true: chiunque può forgiare da solo, ma paga una commissione
+# più alta che sparisce (nessuno la incassa).
+forgia-senza-fabbro: false
+commissione-senza-fabbro: 30
