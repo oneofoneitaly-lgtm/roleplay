@@ -1,0 +1,117 @@
+# Paghe dei mestieri manuali, in monete d'oro (anche decimali: le frazioni si sommano). Si guadagna lavorando davvero:
+# coltivare, mungere, scavare, tagliare, pescare, cacciare, forgiare, cucinare...
+# Il guadagno si accumula e le monete (oggetti d'oro) arrivano nell'inventario ogni "intervallo-secondi".
+# Sono soldo nero: un fabbro le forgia in lingotti (vedi zecca.yml).
+# Serve aver scelto il lavoro (menu del Mestierante o /lavoro scegli), non serve /servizio.
+#
+# Chiavi:  raccolto:<BLOCCO>  piante mature      blocco:<BLOCCO> o blocco:LOG  minerali e tronchi
+#          mungi  tosa  alleva:<ANIMALE>  pesca  caccia:<ANIMALE>
+#          forgia:<OGGETTO>  oggetto preso dal forno      crea:<OGGETTO>  oggetto costruito
+# I blocchi piazzati dai giocatori non pagano (niente trucchi piazza-e-rompi).
+
+limite-orario: 400   # monete all'ora
+intervallo-secondi: 60
+
+lavori:
+  coltivatore:
+    raccolto:WHEAT: 0.50
+    raccolto:CARROTS: 0.50
+    raccolto:POTATOES: 0.50
+    raccolto:BEETROOTS: 0.60
+    raccolto:NETHER_WART: 0.70
+    blocco:MELON: 0.25
+    blocco:PUMPKIN: 0.25
+  allevatore:
+    mungi: 0.80
+    tosa: 0.60
+    alleva:COW: 1.00
+    alleva:SHEEP: 1.00
+    alleva:PIG: 1.00
+    alleva:CHICKEN: 0.80
+    alleva:RABBIT: 0.80
+    alleva:GOAT: 1.20
+  pescatore:
+    pesca: 1.20
+  cacciatore:
+    caccia:RABBIT: 0.80
+    caccia:FOX: 1.50
+    caccia:WOLF: 1.50
+    caccia:POLAR_BEAR: 3.00
+    caccia:TURTLE: 0.50
+  macellaio:
+    caccia:COW: 0.80
+    caccia:PIG: 0.80
+    caccia:SHEEP: 0.80
+    caccia:CHICKEN: 0.50
+    caccia:RABBIT: 0.60
+    caccia:GOAT: 1.00
+  boscaiolo:
+    blocco:LOG: 0.30
+  minatore:
+    blocco:COAL_ORE: 0.40
+    blocco:DEEPSLATE_COAL_ORE: 0.45
+    blocco:IRON_ORE: 0.70
+    blocco:DEEPSLATE_IRON_ORE: 0.80
+    blocco:GOLD_ORE: 1.00
+    blocco:DEEPSLATE_GOLD_ORE: 1.20
+    blocco:DIAMOND_ORE: 4.00
+    blocco:DEEPSLATE_DIAMOND_ORE: 4.50
+  fabbro:
+    forgia:IRON_INGOT: 0.80
+    forgia:GOLD_INGOT: 1.20
+    forgia:COPPER_INGOT: 0.40
+    crea:IRON_PICKAXE: 3.00
+    crea:IRON_AXE: 3.00
+    crea:IRON_SHOVEL: 2.00
+    crea:IRON_HOE: 2.00
+    crea:SHEARS: 2.00
+    crea:BUCKET: 2.50
+    crea:ANVIL: 8.00
+  armaiolo:
+    crea:IRON_SWORD: 3.00
+    crea:IRON_HELMET: 5.00
+    crea:IRON_CHESTPLATE: 8.00
+    crea:IRON_LEGGINGS: 7.00
+    crea:IRON_BOOTS: 4.00
+    crea:SHIELD: 3.00
+    crea:BOW: 2.00
+    crea:CROSSBOW: 3.00
+    crea:ARROW: 0.10
+    crea:CHAINMAIL_HELMET: 4.00
+  fornaio:
+    crea:BREAD: 0.40
+    crea:CAKE: 3.00
+    crea:COOKIE: 0.05
+    crea:PUMPKIN_PIE: 1.20
+  oste:
+    forgia:COOKED_BEEF: 0.50
+    forgia:COOKED_PORKCHOP: 0.50
+    forgia:COOKED_CHICKEN: 0.40
+    forgia:COOKED_MUTTON: 0.50
+    forgia:COOKED_COD: 0.40
+    forgia:COOKED_SALMON: 0.50
+    forgia:BAKED_POTATO: 0.20
+    crea:MUSHROOM_STEW: 0.60
+    crea:RABBIT_STEW: 1.50
+    crea:BEETROOT_SOUP: 0.60
+  taverniere:
+    crea:MUSHROOM_STEW: 0.60
+    crea:RABBIT_STEW: 1.50
+    crea:BEETROOT_SOUP: 0.60
+    crea:HONEY_BOTTLE: 0.50
+    crea:SUSPICIOUS_STEW: 1.00
+  sarto:
+    tosa: 0.60
+    crea:LEATHER_HELMET: 1.50
+    crea:LEATHER_CHESTPLATE: 2.50
+    crea:LEATHER_LEGGINGS: 2.00
+    crea:LEATHER_BOOTS: 1.20
+    crea:LEATHER: 3.00
+    crea:WHITE_BED: 1.50
+    crea:LEAD: 0.50
+  stalliere:
+    alleva:HORSE: 3.00
+    alleva:DONKEY: 3.00
+    alleva:MULE: 3.00
+    crea:LEAD: 0.50
+    crea:CARROT_ON_A_STICK: 1.00

@@ -29,6 +29,8 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Horse;
 import org.bukkit.entity.Player;
 import org.bukkit.Material;
@@ -461,7 +463,7 @@ public final class PoliceModule implements SciroccaModule, Listener, InspectionP
         }
         for (Map.Entry<UUID, Horse> entry : List.copyOf(steeds.entrySet())) {
             Player owner = Bukkit.getPlayer(entry.getKey());
-            if (owner == null || !jobs.isOnDuty(owner, "cavaliere") || !entry.getValue().isValid()) {
+            if (owner == null || !canSteed(owner) || !entry.getValue().isValid()) {
                 entry.getValue().remove();
                 steeds.remove(entry.getKey());
             }
@@ -538,6 +540,11 @@ public final class PoliceModule implements SciroccaModule, Listener, InspectionP
     }
 
     // ---- giudice, carceriere, boia, capitano, cavaliere ----
+
+    /** Chi può avere un destriero: il cavaliere in servizio, lo stalliere (sempre) e gli admin. */
+    private boolean canSteed(Player player) {
+        return isJob(player, "cavaliere") || jobs.of(player.getUniqueId()).id().equals("stalliere");
+    }
 
     private boolean isJob(Player player, String id) {
         return jobs.isOnDuty(player, id) || player.hasPermission(City.ADMIN);
@@ -640,7 +647,7 @@ public final class PoliceModule implements SciroccaModule, Listener, InspectionP
 
     /** Il cavaliere chiama o congeda il suo destriero. */
     private void steed(Player knight) {
-        if (!isJob(knight, "cavaliere") && !isJob(knight, "stalliere")) {
+        if (!canSteed(knight)) {
             city.send(knight, "duty-required");
             return;
         }
@@ -652,12 +659,22 @@ public final class PoliceModule implements SciroccaModule, Listener, InspectionP
         }
         Horse horse = knight.getWorld().spawn(knight.getLocation(), Horse.class, spawned -> {
             spawned.setPersistent(false);
+            spawned.setRemoveWhenFarAway(false);
             spawned.setAdult();
             spawned.setTamed(true);
             spawned.setOwner(knight);
             spawned.getInventory().setSaddle(new ItemStack(Material.SADDLE));
+            AttributeInstance speed = spawned.getAttribute(Attribute.MOVEMENT_SPEED);
+            if (speed != null) {
+                speed.setBaseValue(0.3);
+            }
+            AttributeInstance jump = spawned.getAttribute(Attribute.JUMP_STRENGTH);
+            if (jump != null) {
+                jump.setBaseValue(0.7);
+            }
             spawned.customName(city.messages().get("steed-name", Placeholder.unparsed("player", knight.getName())));
         });
+        horse.addPassenger(knight);
         steeds.put(knight.getUniqueId(), horse);
         city.send(knight, "steed-called");
     }

@@ -95,7 +95,26 @@ public final class Theme {
             Map.entry("ruolo_contrabbandiere", "\uE038"),
             Map.entry("ruolo_mercenario", "\uE039"),
             Map.entry("ruolo_mendicante", "\uE03A"),
-            Map.entry("ruolo_vagabondo", "\uE03B"));
+            Map.entry("ruolo_vagabondo", "\uE03B"),
+            Map.entry("ruolo_staff_founder", "\uE03C"),
+            Map.entry("ruolo_staff_owner", "\uE03D"),
+            Map.entry("ruolo_staff_sradmin", "\uE03E"),
+            Map.entry("ruolo_staff_admin", "\uE03F"),
+            Map.entry("ruolo_staff_srmod", "\uE040"),
+            Map.entry("ruolo_staff_mod", "\uE041"),
+            Map.entry("ruolo_staff_helper", "\uE042"),
+            Map.entry("ruolo_staff_trainee", "\uE043"),
+            Map.entry("ruolo_tag_youtuber", "\uE044"),
+            Map.entry("ruolo_tag_media", "\uE045"),
+            Map.entry("ruolo_tag_partner", "\uE046"),
+            Map.entry("vip_bronzo", "\uE047"),
+            Map.entry("vip_argento", "\uE048"),
+            Map.entry("vip_oro", "\uE049"),
+            Map.entry("vip_platino", "\uE04A"),
+            Map.entry("vip_ametista", "\uE04B"),
+            Map.entry("vip_zaffiro", "\uE04C"),
+            Map.entry("vip_smeraldo", "\uE04D"),
+            Map.entry("vip_rubino", "\uE04E"));
 
     private final TagResolver resolver;
     private final boolean iconsEnabled;

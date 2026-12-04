@@ -1,0 +1,107 @@
+# Guida per i nuovi giocatori: il libro di benvenuto (/guida) e il consiglio che arriva
+# quando si cambia mestiere. Testo in formato MiniMessage (niente simboli < > nel testo).
+
+titolo: "Guida di Scirocca"
+
+pagine:
+  - |-
+    <dark_red><bold>Benvenuto a Scirocca</bold></dark_red>
+
+    Un villaggio medievale dove ognuno ha il suo mestiere. Nessuno può fare tutto da solo: lavora, commercia e fatti un nome.
+  - |-
+    <bold>1. Scegli un mestiere</bold>
+
+    Parla con il <gold>Mestierante</gold> (un PNG in paese) e scegli: coltivatore, minatore, fabbro, fornaio...
+
+    Nobili, guardie e clero li nomina chi sta più in alto.
+  - |-
+    <bold>2. Lavora davvero</bold>
+
+    Raccogli, scava, pesca, taglia, cucina, forgia. Ogni azione ti paga <gold>monete d'oro</gold>: le vedi sopra la barra degli oggetti.
+
+    Piante, alberi e minerali ricrescono da soli.
+  - |-
+    <bold>3. Le monete sono soldo nero</bold>
+
+    Tienile in un <gold>sacchetto</gold> (lo cuce il sarto, tasto destro per aprirlo).
+
+    Portale a un <gold>fabbro</gold>: tasto destro su un'incudine con le monete in mano.
+
+    9 monete = 1 <gold>lingotto forgiato</gold> (il fabbro trattiene una percentuale).
+  - |-
+    <bold>4. Denaro vero</bold>
+
+    Scrivi <gold>/deposita</gold> per mettere i lingotti forgiati sul conto.
+
+    Con <gold>/banca</gold> vedi il saldo e paghi gli altri. Con <gold>/vendi</gold> vendi la merce che hai in mano.
+  - |-
+    <bold>5. Il villaggio è una catena</bold>
+
+    Minatore, poi fabbro, poi armaiolo.
+    Coltivatore, poi fornaio, poi oste.
+    Cacciatore e macellaio portano carne e pelli a oste e sarto.
+
+    Compra e vendi con gli altri.
+  - |-
+    <bold>6. Porte e legge</bold>
+
+    Le porte si sfondano solo con un'<gold>ascia di ferro</gold> (la fa il fabbro) e tornano dopo 9 minuti.
+
+    Le guardie multano e arrestano. Il giudice condanna, il boia punisce.
+  - |-
+    <bold>Comandi utili</bold>
+
+    /guida · il libro
+    /guida lavoro · consigli sul tuo mestiere
+    /abilita · cosa sa fare il tuo mestiere
+    /lavoro · i mestieri
+    /servizio · entra in servizio
+    /banca · /deposita
+
+predefinito: "Usa /abilita per vedere cosa sa fare il tuo ruolo e /lavoro per i mestieri."
+
+mestieri:
+  cittadino: "Sei un plebeo. Parla con il Mestierante per scegliere un mestiere e iniziare a guadagnare monete d'oro."
+  coltivatore: "Raccogli grano, carote, patate e barbabietole mature: ogni raccolto paga e la pianta ricresce da sola. Porta il grano al fornaio, le verdure all'oste, e vendi con /vendi."
+  allevatore: "Mungi le mucche con un secchio, tosa le pecore, fai nascere cuccioli: ogni azione paga. Vendi latte e lana, e porta carne e pelle a oste e sarto."
+  pescatore: "Pesca vicino all'acqua: ogni cattura paga. Il pesce lo cuociono oste e macellaio, a te non serve il forno."
+  cacciatore: "Caccia gli animali selvatici adulti: ogni preda paga. Porta la carne all'oste e la pelle al sarto."
+  macellaio: "Abbatti il bestiame adulto: ogni capo paga. La carne cruda va all'oste, la pelle al sarto. Puoi cuocere la carne al forno."
+  boscaiolo: "Taglia i tronchi: ogni tronco paga e ricresce dopo 2 minuti. Il legno serve a tutti: vendilo con /vendi."
+  minatore: "Scava carbone, ferro, oro e diamante: ogni filone paga e torna dopo 5 minuti. Porta ferro, carbone e oro al fabbro: il minerale lo fonde lui."
+  fabbro: "Fondi i lingotti nel forno (solo tu puoi ritirarli) e forgia attrezzi di ferro: l'ascia di ferro sfonda le porte. Le monete degli altri le forgi su un'incudine con il tasto destro: trattieni una percentuale."
+  armaiolo: "Servono lingotti di ferro: comprali dal fabbro. Forgi spade, armature, scudi, archi e frecce per guardie e soldati."
+  fornaio: "Compra il grano dal coltivatore e sforna pane, torte e biscotti: ogni pezzo paga."
+  oste: "Compra carne dal macellaio e cuocila al forno, prepara zuppe, servi i clienti con /offri e chiama la gente con /banditore."
+  taverniere: "Prepara zuppe e bevande, servi i clienti con /offri e chiama la gente con /banditore."
+  sarto: "Compra pelle da cacciatore e macellaio, cuci armature di cuoio e sacchetti per le monete (6 pelli e uno spago); tosa le pecore. Puoi vendere con /vendi."
+  stalliere: "Fai nascere cavalli, asini e muli: ogni cucciolo paga. Con /destriero chiami un cavallo."
+  mercante: "Compra dai produttori e rivendi con /vendi [nick] [prezzo] tenendo la merce in mano. Con /banditore annunci le tue offerte."
+  ladro: "Accucciato e vicino, usa /borseggia [nick]: puoi fallire e farti notare. Non puoi derubare le guardie."
+  bandito: "Con /minaccia rallenti una vittima, con /rapina [nick] [importo] pretendi denaro: la vittima può accettare o rifiutare."
+  contrabbandiere: "Con /nascondi sparisci per 15 secondi. Rivendi la merce con /vendi."
+  mercenario: "Con /furia ottieni forza in battaglia, con /ingaggio [nick] [importo] offri la spada a pagamento."
+  mendicante: "Con /elemosina chiedi qualche moneta a chi ti sta vicino."
+  vagabondo: "Con /bivacco ti riposi e ti curi un poco."
+  re: "Con /editto parli a tutto il regno, /onora premia un suddito, /convoca chiama a corte, /dono regala dal tesoro. Nomini nobili, guardie, clero e mestieri con /lavoro imposta."
+  regina: "Con /editto parli a tutto il regno, /onora premia un suddito, /convoca chiama a corte, /dono regala dal tesoro. Nomini nobili, guardie, clero e mestieri con /lavoro imposta."
+  principe: "Come il sovrano: /editto, /onora, /convoca, /dono. Nomini nobili minori, guardie, clero e mestieri con /lavoro imposta."
+  duca: "Con /editto e /convoca governi la tua terra. Nomini guardie, boia e mestieri con /lavoro imposta."
+  conte: "Con /editto e /convoca governi la tua terra. Nomini guardie, boia e mestieri con /lavoro imposta."
+  barone: "Con /editto e /convoca governi la tua terra. Nomini guardie, boia e mestieri con /lavoro imposta."
+  lord: "Con /editto e /convoca governi la tua terra. Nomini guardie, boia e mestieri con /lavoro imposta."
+  cancelliere: "Custodisci i conti del regno e con /editto fai annunci ufficiali."
+  consigliere: "Consigli la corte: con /convoca chiami qualcuno a palazzo."
+  guardia_reale: "Entra in servizio con /servizio, ritira le armi con /armeria. Con /multa, /arresta e /rilascia fai rispettare la legge. Le manette si usano con il tasto destro sulla persona."
+  guardia_civile: "Entra in servizio con /servizio: con /multa, /arresta e /rilascia fai rispettare la legge. Le manette si usano con il tasto destro sulla persona."
+  capitano: "In servizio dai ordini alle guardie con /ordine [testo]. Nomini guardie civili, soldati, arcieri e carcerieri con /lavoro imposta."
+  cavaliere: "In servizio con /servizio: hai spada e scudo, e con /destriero chiami il tuo cavallo."
+  soldato: "In servizio con /servizio: ricevi spada e scudo per difendere il villaggio."
+  arciere: "In servizio con /servizio: ricevi arco e frecce."
+  boia: "Con /gogna [nick] [minuti] metti un condannato alla gogna, ben visibile a tutti."
+  carceriere: "Custodisci le segrete: con /detenuti vedi chi è dentro e per quanto, con /rilascia liberi chi ha finito la pena."
+  giudice: "Con /sentenza [nick] [minuti] condanni alle segrete, con /detenuti vedi i carcerati."
+  guaritore: "Entra in servizio con /servizio: rianima chi è a terra con il tasto destro e cura con il kit medico."
+  vescovo: "Con /benedici benedici, con /scomunica scomunichi o perdoni, con /convoca chiami a palazzo. Nomini sacerdoti, monaci e guaritori."
+  sacerdote: "Con /benedici dai forza ai fedeli, con /meditazione ti rinfranchi."
+  monaco: "Con /meditazione ti purifichi e ti rinfranchi."

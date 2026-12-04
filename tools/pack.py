@@ -8,6 +8,7 @@ Uso (dalla radice del progetto, serve Pillow):
 I file generati sono gia' nel repository: lo script serve solo per modificarli.
 """
 import json
+import random
 import math
 import sys
 from pathlib import Path
@@ -101,7 +102,20 @@ ROLE_TAGS = [
     ("mercenario", "MERCENARIO", "#6B2D2D", "pugnale"),
     ("mendicante", "MENDICANTE", "#6B6B5A", "nessuno"),
     ("vagabondo", "VAGABONDO", "#5F6B5A", "nessuno"),
+    # Staff e suffissi: sempre in coda, i codici dei lavori non cambiano.
+    ("staff_founder", "FOUNDER", "#FFB62E", "staff"),
+    ("staff_owner", "OWNER", "#E03A3A", "staff"),
+    ("staff_sradmin", "SRADMIN", "#D645A8", "staff"),
+    ("staff_admin", "ADMIN", "#3B7CF0", "staff"),
+    ("staff_srmod", "SRMOD", "#1FBFB0", "staff"),
+    ("staff_mod", "MOD", "#45C455", "staff"),
+    ("staff_helper", "HELPER", "#58C7F5", "staff"),
+    ("staff_trainee", "TRAINEE", "#B5BCC6", "staff"),
+    ("tag_youtuber", "YOUTUBER", "#F03030", "suffisso"),
+    ("tag_media", "MEDIA", "#B66DEB", "suffisso"),
+    ("tag_partner", "PARTNER", "#FF8AD0", "suffisso"),
 ]
+VIP = ["bronzo", "argento", "oro", "platino", "ametista", "zaffiro", "smeraldo", "rubino"]
 TAG_LETTERS = {
     "A": ("010", "101", "111", "101", "101"), "B": ("110", "101", "110", "101", "110"),
     "C": ("011", "100", "100", "100", "011"), "D": ("110", "101", "101", "101", "110"),
@@ -139,6 +153,7 @@ UI_ORDER = ["logo", "bank", "person", "market", "police", "medic", "gang", "job"
 import ruoli_art
 from PIL import ImageFont
 BADGE_FONT = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 13)
+TITLE_FONT = ImageFont.truetype("/usr/share/fonts/truetype/google-fonts/ofl/archivoblack/ArchivoBlack-Regular.ttf", 10)
 
 
 _MAXW = []
@@ -148,60 +163,191 @@ def max_text_width():
     if not _MAXW:
         probe = ImageDraw.Draw(Image.new("L", (400, 30), 0))
         probe.fontmode = "1"
-        _MAXW.append(max(probe.textbbox((0, 0), tx, font=BADGE_FONT)[2] - probe.textbbox((0, 0), tx, font=BADGE_FONT)[0] + 1
+        _MAXW.append(max(title_mask(tx).size[0] + 2
                          for _, tx, _, _ in ROLE_TAGS))
     return _MAXW[0]
 
 
+def _lighten(color, minimum=120):
+    r, g, b = color[:3]
+    lum = 0.3 * r + 0.6 * g + 0.1 * b
+    if lum >= minimum:
+        return (r, g, b, 255)
+    t = (minimum - lum) / (255 - lum) + 0.15
+    return tuple(int(c + (255 - c) * t) for c in (r, g, b)) + (255,)
+
+
+FONT57 = {
+    "A": ("01110", "10001", "10001", "11111", "10001", "10001", "10001"),
+    "B": ("11110", "10001", "10001", "11110", "10001", "10001", "11110"),
+    "C": ("01110", "10001", "10000", "10000", "10000", "10001", "01110"),
+    "D": ("11110", "10001", "10001", "10001", "10001", "10001", "11110"),
+    "E": ("11111", "10000", "10000", "11110", "10000", "10000", "11111"),
+    "F": ("11111", "10000", "10000", "11110", "10000", "10000", "10000"),
+    "G": ("01110", "10001", "10000", "10111", "10001", "10001", "01111"),
+    "H": ("10001", "10001", "10001", "11111", "10001", "10001", "10001"),
+    "I": ("111", "010", "010", "010", "010", "010", "111"),
+    "L": ("10000", "10000", "10000", "10000", "10000", "10000", "11111"),
+    "M": ("1000001", "1100011", "1010101", "1001001", "1000001", "1000001", "1000001"),
+    "N": ("10001", "11001", "10101", "10011", "10001", "10001", "10001"),
+    "O": ("01110", "10001", "10001", "10001", "10001", "10001", "01110"),
+    "P": ("11110", "10001", "10001", "11110", "10000", "10000", "10000"),
+    "R": ("11110", "10001", "10001", "11110", "10100", "10010", "10001"),
+    "S": ("01111", "10000", "10000", "01110", "00001", "00001", "11110"),
+    "T": ("11111", "00100", "00100", "00100", "00100", "00100", "00100"),
+    "U": ("10001", "10001", "10001", "10001", "10001", "10001", "01110"),
+    "V": ("10001", "10001", "10001", "10001", "10001", "01010", "00100"),
+    "W": ("10001", "10001", "10001", "10101", "10101", "11011", "10001"),
+    "X": ("10001", "10001", "01010", "00100", "01010", "10001", "10001"),
+    "Y": ("10001", "10001", "01010", "00100", "00100", "00100", "00100"),
+    "Z": ("11111", "00001", "00010", "00100", "01000", "10000", "11111"),
+    " ": ("000", "000", "000", "000", "000", "000", "000"),
+}
+
+
+def title_mask(text):
+    """Scritta in pixel font 5x7, ingrossata a tratto doppio: ritorna una maschera L pulita senza antialias."""
+    cols = []
+    for ch in text:
+        glyph = FONT57.get(ch, FONT57[" "])
+        cols.append(glyph)
+    width = sum(len(g[0]) + 2 for g in cols) + 1
+    mask = Image.new("L", (width, 8), 0)
+    x = 0
+    for g in cols:
+        for y, row in enumerate(g):
+            for dx, bit in enumerate(row):
+                if bit == "1":
+                    for ox in (0, 1):
+                        for oy in (0, 1):
+                            if x + dx + ox < width and y + oy < 8:
+                                mask.putpixel((x + dx + ox, y + oy), 255)
+        x += len(g[0]) + 2
+    return mask.crop(mask.getbbox())
+
+
+N = 8
+
+
+def detailed_icon(art, accent):
+    """Icona 7x7 portata a 10x10 con sfumatura, riflesso e bordo scuro: sta in 12x12 (la placca nera)."""
+    pal = {"X": _lighten(accent, 120), "o": (255, 214, 107, 255), "D": (30, 32, 42, 255)}
+    base = Image.new("RGBA", (7, 7), (0, 0, 0, 0))
+    for ay, row in enumerate(art):
+        for ax, key in enumerate(row):
+            if key != ".":
+                base.putpixel((ax, ay), pal[key])
+    big = base.resize((N, N), Image.BICUBIC)
+    out = Image.new("RGBA", (N + 2, N + 2), (0, 0, 0, 0))
+    solid = [[big.getpixel((x, y))[3] > 110 for x in range(N)] for y in range(N)]
+    for y in range(-1, N + 1):
+        for x in range(-1, N + 1):
+            inside = 0 <= x < N and 0 <= y < N and solid[y][x]
+            if inside:
+                r, g, b, _ = big.getpixel((x, y))
+                above = y == 0 or not solid[y - 1][x]
+                left = x == 0 or not solid[y][x - 1]
+                below = y == N - 1 or not solid[y + 1][x]
+                right = x == N - 1 or not solid[y][x + 1]
+                k = 1.0
+                if above or left:
+                    k = 1.28
+                elif below or right:
+                    k = 0.68
+                else:
+                    k = 1.0 - 0.28 * (y / (N - 1.0)) + 0.1
+                out.putpixel((x + 1, y + 1), (min(255, int(r * k)), min(255, int(g * k)), min(255, int(b * k)), 255))
+            else:
+                near = any(0 <= x + dx < N and 0 <= y + dy < N and solid[y + dy][x + dx]
+                           for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+                if near and 0 <= x + 1 < N + 2 and 0 <= y + 1 < N + 2:
+                    out.putpixel((x + 1, y + 1), (12, 12, 20, 255))
+    return out
+
+
 def role_badge(text, color, role="nessuno", scale=2):
-    """Targhetta a risoluzione doppia (18 px, mostrata alta 9): icona del rank + scritta ben leggibile."""
-    background = rgba(color)
-    light = sum(w * c for w, c in zip((0.3, 0.6, 0.1), background)) > 170
-    ink = rgba(NIGHT if light else WHITE)
-    shade = rgba(WHITE if light else NIGHT)
-    gold = rgba("#8A5A00" if light else "#FFD66B")
-    dark = rgba(NIGHT if not light else "#000000")
+    """Targhetta medievale a risoluzione doppia (18 px, mostrata alta 9): barra di legno a mattoni,
+    icona in una cornice d'acciaio a sinistra, gemma, nome nel colore del rank con bordo scuro."""
+    accent = rgba(color)
+    text_color = _lighten(accent)
+    outline = (34, 18, 8, 255)
     probe = Image.new("L", (400, 30), 0)
     draw = ImageDraw.Draw(probe)
     draw.fontmode = "1"
     box = draw.textbbox((0, 0), text, font=BADGE_FONT)
     text_w = box[2] - box[0] + 1
     art = ruoli_art.ART.get(role)
-    icon_w = 16 + 3
-    width = 6 + icon_w + max_text_width() + 4
-    height = 9 * scale
+    frame_w = 16
+    width = frame_w + 6 + 3 + max_text_width() + 3
+    height = 8 * scale
     image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    steel_w = frame_w + 6   # cornice dell'icona + tratto d'acciaio con la gemma, poi subito i mattoni
+    # barra di mattoni (comincia dove finisce l'acciaio)
+    rng = random.Random(7)
     for y in range(height):
-        for x in range(width):
-            if (x < 2 or x >= width - 2) and (y < 2 or y >= height - 2):
+        for x in range(steel_w - 1, width):
+            if x >= width - 1 and (y < 2 or y >= height - 2):
                 continue
-            edge = y >= height - 1 or y < 1 or x < 1 or x >= width - 1
-            image.putpixel((x, y), rgba(color, 0.55 if edge else 1.0))
-    left = 4
+            row = y // 6
+            offset = 6 if row % 2 else 0
+            in_bricks = False
+            mortar = in_bricks and ((y % 6 == 5) or ((x + offset) % 12 == 11))
+            base = (204, 140, 66) if not mortar else (150, 92, 42)
+            if not in_bricks and y % 5 == 2:
+                base = (190, 126, 58)   # venatura dell'asse
+            d = rng.randint(-5, 5)
+            top = 22 if y < 2 else (-30 if y >= height - 2 else 0)
+            image.putpixel((x, y), tuple(max(0, min(255, c + d + top)) for c in base) + (255,))
+    # acciaio: cornice dell'icona e tratto verso i mattoni
+    for y in range(height):
+        for x in range(steel_w):
+            if x == 0 and y in (0, height - 1):
+                continue
+            edge = x == 0 or y in (0, height - 1)
+            light = (x == 1 or y == 1) and not edge
+            shade = y >= height - 2 and not edge
+            image.putpixel((x, y), (60, 66, 78, 255) if edge else ((176, 184, 198, 255) if light else ((104, 112, 126, 255) if shade else (132, 140, 154, 255))))
+    for y in range(height):          # separatore scuro tra l'icona e la gemma
+        image.putpixel((frame_w - 1, y), (60, 66, 78, 255))
+    for y in range(3, height - 3):
+        for x in range(3, frame_w - 3):
+            image.putpixel((x, y), (30, 34, 44, 255))
     if art:
-        # placca scura 16x16 con angoli smussati: l'icona sta sempre dentro
-        for py in range(1, 17):
-            for px in range(2, 18):
-                if (px in (2, 17)) and (py in (1, 16)):
-                    continue
-                image.putpixel((px, py), rgba(color, 0.62))
-        pal = {"X": ink, "o": gold, "D": dark}
-        for ay, row in enumerate(art):
-            for ax, key in enumerate(row):
-                if key == ".":
-                    continue
-                for dy in range(2):
-                    for dx in range(2):
-                        image.putpixel((3 + ax * 2 + dx, 2 + ay * 2 + dy), pal[key])
-        area0 = 2 + 16 + 3
-    left = area0 + (width - 4 - area0 - text_w) // 2
+        image.alpha_composite(detailed_icon(art, accent), (3, 3))
+    # gemma incastonata nel tratto d'acciaio, a meta' altezza
+    gx, gy = frame_w + 1, height // 2 - 2
+    for dy in range(4):
+        for dx in range(4):
+            if (dx in (0, 3) and dy in (0, 3)):
+                continue
+            ring = dx in (0, 3) or dy in (0, 3)
+            image.putpixel((gx + dx, gy + dy), (48, 52, 62, 255) if ring else accent)
+    image.putpixel((gx + 1, gy + 1), (255, 255, 255, 255))
+    # nome: lettere grosse, sfumatura chiara in alto, bordo scuro; centrato nella barra e sull'icona
+    area_x0, area_x1 = steel_w + 2, width - 3
+    mask = title_mask(text)
+    bbox = (0, 0) + mask.size
+    glyphs = mask.crop(bbox)
+    gw, gh = glyphs.size
+    left = area_x0 + (area_x1 - area_x0 - gw) // 2
+    top = (height - gh) // 2
     layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    ld = ImageDraw.Draw(layer)
-    ld.fontmode = "1"
-    cap = ld.textbbox((0, 0), "H", font=BADGE_FONT)
-    ty = (height - (cap[3] - cap[1])) // 2 - cap[1] - 1
-    ld.text((left - box[0] + 1, ty + 1), text, font=BADGE_FONT, fill=shade[:3] + (170,))
-    ld.text((left - box[0], ty), text, font=BADGE_FONT, fill=ink)
+    ink = glyphs.load()
+    for oy, ox in ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1), (2, 0)):
+        for y in range(gh):
+            for x in range(gw):
+                if ink[x, y]:
+                    X, Y = left + x + ox, top + y + oy
+                    if 0 <= X < width and 0 <= Y < height:
+                        layer.putpixel((X, Y), outline)
+    for y in range(gh):
+        k = 1.12 if y < gh // 2 else (0.9 if y < gh - 2 else 0.68)
+        fill = tuple(max(0, min(255, int(c * k))) for c in text_color[:3]) + (255,)
+        for x in range(gw):
+            if ink[x, y]:
+                X, Y = left + x, top + y
+                if 0 <= X < width and 0 <= Y < height:
+                    layer.putpixel((X, Y), fill)
     image.alpha_composite(layer)
     return image
 
@@ -224,7 +370,12 @@ def build_font():
     for name, code, image in glyphs:
         save(image, ASSETS / "textures" / "font" / f"{name}.png")
         providers.append({"type": "bitmap", "file": f"scirocca:font/{name}.png",
-                          "ascent": 8, "height": 9, "chars": [chr(code)]})
+                          "ascent": 7 if name.startswith("ruolo_") else 8,
+                          "height": 8 if name.startswith("ruolo_") else 9, "chars": [chr(code)]})
+    # icone VIP (tools/vip.py le ritaglia da tools/arte/vip.png): 16x16, alte come una riga di testo
+    for i, name in enumerate(VIP):
+        providers.append({"type": "bitmap", "file": f"scirocca:font/vip_{name}.png",
+                          "ascent": 7, "height": 8, "chars": [chr(0xE047 + i)]})
     write_json(ASSETS / "font" / "icons.json", {"providers": providers})
 
 

@@ -24,6 +24,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -82,6 +83,30 @@ public final class HudModule implements SciroccaModule, Listener {
     private final Map<UUID, Component> corners = new HashMap<>();
     /** Letta dal thread della chat: deve essere concorrente. */
     private final Map<UUID, Component> badges = new ConcurrentHashMap<>();
+    /** Grado staff (permesso scirocca.tag.ID, dal piu' alto): colore del nome e targhetta. */
+    private static final Map<String, String> STAFF = new LinkedHashMap<>();
+    /** Suffissi speciali (permesso scirocca.suffix.ID), mostrati solo in chat e tab. */
+    private static final List<String> SUFFIXES = List.of("youtuber", "media", "partner");
+    /** Gradi VIP (permesso scirocca.vip.ID): icona dopo il nome, prima del suffisso speciale. */
+    private static final List<String> VIPS = List.of("rubino", "smeraldo", "zaffiro", "ametista", "platino", "oro", "argento", "bronzo");
+    /** Rank di corte il cui nome e' colorato come la targhetta. */
+    private static final Set<String> NOBLE = Set.of("re", "regina", "principe", "duca", "conte", "barone", "lord");
+
+    static {
+        STAFF.put("founder", "#FFB62E");
+        STAFF.put("owner", "#E03A3A");
+        STAFF.put("sradmin", "#D645A8");
+        STAFF.put("admin", "#3B7CF0");
+        STAFF.put("srmod", "#1FBFB0");
+        STAFF.put("mod", "#45C455");
+        STAFF.put("helper", "#58C7F5");
+        STAFF.put("trainee", "#B5BCC6");
+    }
+
+    /** Targhetta staff, suffisso e colore del nome, per la chat (thread diverso: mappe concorrenti). */
+    private final Map<UUID, Component> staffBadges = new ConcurrentHashMap<>();
+    private final Map<UUID, Component> suffixes = new ConcurrentHashMap<>();
+    private final Map<UUID, TextColor> nameColors = new ConcurrentHashMap<>();
     private BukkitTask ticker;
     private BukkitTask barsTicker;
     private ZoneId zone = ZoneId.systemDefault();
@@ -148,6 +173,9 @@ public final class HudModule implements SciroccaModule, Listener {
         boards.clear();
         balances.clear();
         badges.clear();
+        staffBadges.clear();
+        suffixes.clear();
+        nameColors.clear();
     }
 
     @EventHandler
@@ -168,6 +196,9 @@ public final class HudModule implements SciroccaModule, Listener {
         boards.remove(player.getUniqueId());
         balances.remove(player.getUniqueId());
         badges.remove(player.getUniqueId());
+        staffBadges.remove(player.getUniqueId());
+        suffixes.remove(player.getUniqueId());
+        nameColors.remove(player.getUniqueId());
         String team = teamName(player);
         boards.values().forEach(board -> {
             Team existing = board.getTeam(team);
@@ -188,11 +219,21 @@ public final class HudModule implements SciroccaModule, Listener {
         if (!city.settings().flag("hud.chat")) {
             return;
         }
-        Component badge = badges.getOrDefault(event.getPlayer().getUniqueId(), Component.empty());
-        event.renderer(ChatRenderer.viewerUnaware((source, displayName, message) ->
-                SmallCapsText.of(Component.empty().append(badge).append(city.messages().get("chat-line",
-                        Placeholder.component("name", Component.text(source.getName())),
-                        Placeholder.component("message", message))))));
+        UUID uuid = event.getPlayer().getUniqueId();
+        Component badge = Component.empty()
+                .append(staffBadges.getOrDefault(uuid, Component.empty()))
+                .append(badges.getOrDefault(uuid, Component.empty()));
+        Component suffix = suffixes.getOrDefault(uuid, Component.empty());
+        TextColor color = nameColors.get(uuid);
+        event.renderer(ChatRenderer.viewerUnaware((source, displayName, message) -> {
+            Component name = Component.text(source.getName());
+            if (color != null) {
+                name = name.color(color);
+            }
+            return SmallCapsText.of(Component.empty().append(badge).append(city.messages().get("chat-line",
+                    Placeholder.component("name", name.append(suffix)),
+                    Placeholder.component("message", message))));
+        }));
     }
 
     private void refreshBalance(UUID uuid) {
@@ -210,6 +251,7 @@ public final class HudModule implements SciroccaModule, Listener {
         // Prima le icone di tutti: servono a ogni spettatore.
         for (Player player : Bukkit.getOnlinePlayers()) {
             badges.put(player.getUniqueId(), JobService.badge(city.theme(), publicJob(player)));
+            refreshRank(player);
         }
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (refresh || !balances.containsKey(player.getUniqueId())) {
@@ -238,6 +280,49 @@ public final class HudModule implements SciroccaModule, Listener {
     }
 
     /** Il ruolo visibile agli altri: fuori servizio si è semplici cittadini. */
+    /** Staff, suffisso e colore del nome: lo staff col colore del grado, la corte col colore del rank. */
+    private void refreshRank(Player player) {
+        UUID uuid = player.getUniqueId();
+        Component staff = Component.empty();
+        TextColor color = null;
+        for (Map.Entry<String, String> entry : STAFF.entrySet()) {
+            if (player.hasPermission("scirocca.tag." + entry.getKey())) {
+                staff = city.theme().icon("ruolo_staff_" + entry.getKey()).orElse(Component.empty());
+                color = TextColor.fromHexString(entry.getValue());
+                break;
+            }
+        }
+        Component suffix = Component.empty();
+        for (String id : VIPS) {
+            if (player.hasPermission("scirocca.vip." + id)) {
+                suffix = city.theme().glyph("vip_" + id)
+                        .map(glyph -> (Component) Component.text(" ").append(glyph)).orElse(Component.empty());
+                break;
+            }
+        }
+        for (String id : SUFFIXES) {
+            if (player.hasPermission("scirocca.suffix." + id)) {
+                Component special = city.theme().glyph("ruolo_tag_" + id)
+                        .map(glyph -> (Component) Component.text(" ").append(glyph)).orElse(Component.empty());
+                suffix = suffix.append(special);
+                break;
+            }
+        }
+        if (color == null) {
+            Job job = publicJob(player);
+            if (NOBLE.contains(job.id())) {
+                color = TextColor.fromHexString(job.color());
+            }
+        }
+        staffBadges.put(uuid, staff);
+        suffixes.put(uuid, suffix);
+        if (color == null) {
+            nameColors.remove(uuid);
+        } else {
+            nameColors.put(uuid, color);
+        }
+    }
+
     private Job publicJob(Player player) {
         return jobs.isOnDuty(player.getUniqueId()) ? jobs.of(player.getUniqueId()) : jobs.citizen();
     }
@@ -400,8 +485,12 @@ public final class HudModule implements SciroccaModule, Listener {
         player.sendPlayerListHeaderAndFooter(
                 city.messages().chat("tab-header", values), city.messages().chat("tab-footer", values));
         // L'appartenenza a una gang non è pubblica: in lista compare solo il ruolo.
+        TextColor nameColor = nameColors.get(player.getUniqueId());
         player.playerListName(Component.empty()
+                .append(staffBadges.getOrDefault(player.getUniqueId(), Component.empty()))
                 .append(badges.getOrDefault(player.getUniqueId(), Component.empty()))
-                .append(Component.text(SmallCaps.of(player.getName()), NamedTextColor.WHITE)));
+                .append(Component.text(SmallCaps.of(player.getName()),
+                        nameColor != null ? nameColor : NamedTextColor.WHITE))
+                .append(suffixes.getOrDefault(player.getUniqueId(), Component.empty())));
     }
 }

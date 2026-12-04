@@ -111,14 +111,6 @@ commands:
     description: "Meditazione del clero"
     usage: "/meditazione"
     permission: scirocca.cittadino
-  ripara:
-    description: "Il fabbro ripara"
-    usage: "/ripara"
-    permission: scirocca.cittadino
-  inforna:
-    description: "Il fornaio inforna"
-    usage: "/inforna"
-    permission: scirocca.cittadino
   offri:
     description: "L'oste serve un pasto"
     usage: "/offri <giocatore>"
@@ -126,10 +118,6 @@ commands:
   banditore:
     description: "Annuncio ai vicini"
     usage: "/banditore <testo>"
-    permission: scirocca.cittadino
-  tingi:
-    description: "Il sarto tinge il cuoio"
-    usage: "/tingi <colore>"
     permission: scirocca.cittadino
   borseggia:
     description: "Il ladro borseggia"
@@ -159,6 +147,46 @@ commands:
     description: "Cosa sa fare il tuo lavoro"
     usage: "/abilita"
     permission: scirocca.cittadino
+  vendi:
+    description: "Vendi la merce in mano"
+    usage: "/vendi <giocatore> <prezzo>"
+    permission: scirocca.cittadino
+  rapina:
+    description: "Il bandito pretende denaro"
+    usage: "/rapina <giocatore> <importo>"
+    permission: scirocca.cittadino
+  ingaggio:
+    description: "Il mercenario offre la spada"
+    usage: "/ingaggio <giocatore> <importo>"
+    permission: scirocca.cittadino
+  accetta:
+    description: "Accetta una proposta"
+    usage: "/accetta"
+    permission: scirocca.cittadino
+  rifiuta:
+    description: "Rifiuta una proposta"
+    usage: "/rifiuta"
+    permission: scirocca.cittadino
+  dono:
+    description: "Dono reale dal tesoro"
+    usage: "/dono <giocatore> <importo>"
+    permission: scirocca.cittadino
+  deposita:
+    description: "Deposita i lingotti forgiati in banca"
+    usage: "/deposita"
+    permission: scirocca.cittadino
+  guida:
+    description: "Il libro di benvenuto e i consigli sul mestiere"
+    usage: "/guida [lavoro]"
+    permission: scirocca.cittadino
+  sciroccasetup:
+    description: "Admin/console: crea i gradi staff, VIP e suffissi in LuckPerms"
+    usage: "/sciroccasetup [nick]"
+    permission: scirocca.admin
+  sacchetto:
+    description: "Admin: crea un sacchetto di monete"
+    usage: "/sacchetto"
+    permission: scirocca.admin
   prigione:
     description: "Imposta la prigione"
     usage: "/prigione imposta|uscita"

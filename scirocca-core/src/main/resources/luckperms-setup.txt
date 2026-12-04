@@ -1,0 +1,121 @@
+# Comandi LuckPerms lanciati da /sciroccasetup (uno per riga).
+lp creategroup trainee
+lp group trainee setweight 30
+lp group trainee permission set scirocca.staff true
+lp group trainee permission set scirocca.tag.trainee true
+lp creategroup helper
+lp group helper setweight 40
+lp group helper permission set scirocca.staff true
+lp group helper permission set scirocca.tag.helper true
+lp group helper parent add trainee
+lp group helper permission set minecraft.command.msg true
+lp group helper permission set minecraft.command.tp true
+lp creategroup mod
+lp group mod setweight 50
+lp group mod permission set scirocca.staff true
+lp group mod permission set scirocca.tag.mod true
+lp group mod parent add helper
+lp group mod permission set minecraft.command.kick true
+lp group mod permission set minecraft.command.ban true
+lp group mod permission set minecraft.command.pardon true
+lp group mod permission set minecraft.command.teleport true
+lp creategroup srmod
+lp group srmod setweight 60
+lp group srmod permission set scirocca.staff true
+lp group srmod permission set scirocca.tag.srmod true
+lp group srmod parent add mod
+lp group srmod permission set minecraft.command.gamemode true
+lp creategroup admin
+lp group admin setweight 70
+lp group admin permission set scirocca.staff true
+lp group admin permission set scirocca.tag.admin true
+lp group admin parent add srmod
+lp group admin permission set scirocca.admin true
+lp group admin permission set minecraft.command.op true
+lp creategroup sradmin
+lp group sradmin setweight 80
+lp group sradmin permission set scirocca.staff true
+lp group sradmin permission set scirocca.tag.sradmin true
+lp group sradmin parent add admin
+lp group sradmin permission set minecraft.command.whitelist true
+lp group sradmin permission set minecraft.command.stop true
+lp creategroup owner
+lp group owner setweight 90
+lp group owner permission set scirocca.staff true
+lp group owner permission set scirocca.tag.owner true
+lp group owner parent add sradmin
+lp group owner permission set * true
+lp group owner permission set scirocca.tag.trainee false
+lp group owner permission set scirocca.tag.helper false
+lp group owner permission set scirocca.tag.mod false
+lp group owner permission set scirocca.tag.srmod false
+lp group owner permission set scirocca.tag.admin false
+lp group owner permission set scirocca.tag.sradmin false
+lp group owner permission set scirocca.tag.founder false
+lp group owner permission set scirocca.suffix.youtuber false
+lp group owner permission set scirocca.suffix.media false
+lp group owner permission set scirocca.suffix.partner false
+lp creategroup founder
+lp group founder setweight 100
+lp group founder permission set scirocca.staff true
+lp group founder permission set scirocca.tag.founder true
+lp group founder parent add owner
+lp group founder permission set * true
+lp group founder permission set scirocca.tag.trainee false
+lp group founder permission set scirocca.tag.helper false
+lp group founder permission set scirocca.tag.mod false
+lp group founder permission set scirocca.tag.srmod false
+lp group founder permission set scirocca.tag.admin false
+lp group founder permission set scirocca.tag.sradmin false
+lp group founder permission set scirocca.suffix.youtuber false
+lp group founder permission set scirocca.suffix.media false
+lp group founder permission set scirocca.suffix.partner false
+lp creategroup youtuber
+lp group youtuber setweight 200
+lp group youtuber permission set scirocca.suffix.youtuber true
+lp creategroup media
+lp group media setweight 200
+lp group media permission set scirocca.suffix.media true
+lp creategroup partner
+lp group partner setweight 200
+lp group partner permission set scirocca.suffix.partner true
+lp creategroup vip_bronzo
+lp group vip_bronzo setweight 150
+lp group vip_bronzo permission set scirocca.vip.bronzo true
+lp creategroup vip_argento
+lp group vip_argento setweight 150
+lp group vip_argento permission set scirocca.vip.argento true
+lp creategroup vip_oro
+lp group vip_oro setweight 150
+lp group vip_oro permission set scirocca.vip.oro true
+lp creategroup vip_platino
+lp group vip_platino setweight 150
+lp group vip_platino permission set scirocca.vip.platino true
+lp creategroup vip_ametista
+lp group vip_ametista setweight 150
+lp group vip_ametista permission set scirocca.vip.ametista true
+lp creategroup vip_zaffiro
+lp group vip_zaffiro setweight 150
+lp group vip_zaffiro permission set scirocca.vip.zaffiro true
+lp creategroup vip_smeraldo
+lp group vip_smeraldo setweight 150
+lp group vip_smeraldo permission set scirocca.vip.smeraldo true
+lp creategroup vip_rubino
+lp group vip_rubino setweight 150
+lp group vip_rubino permission set scirocca.vip.rubino true
+lp group owner permission set scirocca.vip.bronzo false
+lp group owner permission set scirocca.vip.argento false
+lp group owner permission set scirocca.vip.oro false
+lp group owner permission set scirocca.vip.platino false
+lp group owner permission set scirocca.vip.ametista false
+lp group owner permission set scirocca.vip.zaffiro false
+lp group owner permission set scirocca.vip.smeraldo false
+lp group owner permission set scirocca.vip.rubino false
+lp group founder permission set scirocca.vip.bronzo false
+lp group founder permission set scirocca.vip.argento false
+lp group founder permission set scirocca.vip.oro false
+lp group founder permission set scirocca.vip.platino false
+lp group founder permission set scirocca.vip.ametista false
+lp group founder permission set scirocca.vip.zaffiro false
+lp group founder permission set scirocca.vip.smeraldo false
+lp group founder permission set scirocca.vip.rubino false
