@@ -286,6 +286,15 @@ public final class StableModule implements SciroccaModule, Listener, TabExecutor
 
     /** Apre il menu della stalla: {@code npc} e' il punto in cui sta lo Stalliere. */
     public void open(Player player, Location npc, String title) {
+        try {
+            openMenu(player, npc, title);
+        } catch (RuntimeException exception) {
+            city.plugin().getLogger().log(java.util.logging.Level.SEVERE, "Menu della stalla non aperto", exception);
+            error(player, "Menu della stalla non aperto: " + exception);
+        }
+    }
+
+    private void openMenu(Player player, Location npc, String title) {
         Stable stable = nearest(npc);
         if (stable == null) {
             error(player, "Qui la stalla non e' ancora pronta: avvisa lo staff.");
