@@ -1,0 +1,29 @@
+# Messaggi d'entrata e di uscita (MiniMessage; il maiuscoletto lo mette il plugin).
+# Segnaposto: <player> il nome, <c> il colore del grado VIP, <tier> il nome del grado VIP. Testo vuoto = nessun messaggio.
+entrata:
+  normale: "<dark_gray>[<green>+<dark_gray>] <white><player> <gray>e' entrato a <gold>Scirocca"
+  prima-volta: "<dark_gray>[<gold>*<dark_gray>] <gold><player> <gray>e' arrivato a <gold>Scirocca <gray>per la prima volta. Benvenuto!"
+  vip: "<dark_gray>[<c>+<dark_gray>] <c><player> <dark_gray>| <gray>VIP <c><tier> <gray>e' entrato a <gold>Scirocca"
+uscita:
+  normale: "<dark_gray>[<red>-<dark_gray>] <gray><player> ha lasciato <gold>Scirocca"
+
+# Messaggi automatici in chat, uno a caso ogni tot minuti (solo se c'e' qualcuno online).
+automatici:
+  attivi: true
+  intervallo-minuti: 5
+  prefisso: "<gold><bold>Scirocca</bold> <dark_gray>> "
+  # Scrivi qui i link veri. Se un link e' vuoto, i messaggi che lo usano vengono saltati.
+  link:
+    discord: ""
+    store: ""
+  messaggi:
+    - {testo: "<gray>Serve assistenza? Apri un ticket sul nostro Discord:", link: discord}
+    - {testo: "<gray>Hai bisogno di aiuto o vuoi segnalare qualcuno? Ti aspettiamo su Discord:", link: discord}
+    - {testo: "<gray>Vuoi sostenere il server e avere i vantaggi VIP? Visita lo store:", link: store}
+    - {testo: "<gray>Il tuo grado VIP ti da' home in piu', sconti alle stalle e altro. Guarda lo store:", link: store}
+    - {testo: "<gray>Consiglio: <white>parla col Mestierante <gray>e scegli un mestiere, si lavora davvero e ogni azione ti paga."}
+    - {testo: "<gray>Consiglio: <white>le monete d'oro sono soldo nero<gray>. Falle forgiare in lingotti dal fabbro e depositali in banca."}
+    - {testo: "<gray>Consiglio: <white>scrivi /guida <gray>per i consigli di ogni mestiere."}
+    - {testo: "<gray>Consiglio: <white>per spostarti piu' in fretta noleggia o compra un cavallo dallo Stalliere."}
+    - {testo: "<gray>Consiglio: <white>salva casa tua con /sethome e torna quando vuoi con /home."}
+    - {testo: "<gray>Ricorda: <white>siamo un server di ruolo<gray>. Resta nel personaggio e rispetta gli altri giocatori."}

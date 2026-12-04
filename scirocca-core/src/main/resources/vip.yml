@@ -1,0 +1,128 @@
+# Gradi VIP. Il giocatore ha il grado piu' alto per cui ha il permesso scirocca.vip.<id> (lo da il gruppo vip_<id> di LuckPerms).
+# Si assegnano con /vip dai <nick> <grado>: AGGIUNGE il gruppo VIP senza togliere il ruolo principale (parent add).
+# bonus-economia: % in piu' su stipendio e paga del lavoro.
+# case-extra: case in affitto in piu'. velocita-cavalcature: % di velocita in piu' del cavallo/asino.
+# sconto-negozi: % di sconto dagli NPC (fabbro, oste, mastro attrezzi...). stipendio: euro in piu' a ogni paga, come il plebeo.
+# I vantaggi numerici valgono davvero nel gioco; "extra" sono solo righe di testo per il menu e /vip lista.
+# Messaggio in chat a tutti quando un VIP viene assegnato con /vip dai. Segnaposto: <nick>, <tier>, <c> (colore del grado).
+annuncio-acquisto: "<gold>*</gold> <white><nick> <gray>ha ottenuto il grado <c>VIP <tier><gray>. Grazie per il supporto!"
+# Comandi lanciati dalla console quando si da' o si toglie un VIP (per esempio per il ruolo Discord, se hai un plugin che lo permette).
+# Segnaposto: <nick> e <grado>. Esempio: "discord role add <nick> VIP-<grado>"
+comandi-dai: []
+comandi-togli: []
+acquisto: "<gray>Si acquista sullo store del server. Chiedi allo staff o scrivi su Discord."
+gradi:
+  bronzo:
+    nome: "Bronzo"
+    colore: "#CD7F32"
+    icona: COPPER_INGOT
+    home-extra: 1
+    cavalcature-extra: 0
+    sconto-stalle: 5
+    bonus-economia: 3
+    case-extra: 0
+    velocita-cavalcature: 2
+    sconto-negozi: 2
+    stipendio: "5"
+    extra:
+      - "Icona del grado accanto al nome"
+      - "Messaggio d'entrata dedicato"
+  argento:
+    nome: "Argento"
+    colore: "#C0C0C0"
+    icona: IRON_INGOT
+    home-extra: 2
+    cavalcature-extra: 0
+    sconto-stalle: 10
+    bonus-economia: 6
+    case-extra: 0
+    velocita-cavalcature: 4
+    sconto-negozi: 4
+    stipendio: "10"
+    extra:
+      - "Tutto il grado Bronzo"
+  oro:
+    nome: "Oro"
+    colore: "#FFD700"
+    icona: GOLD_INGOT
+    home-extra: 3
+    cavalcature-extra: 1
+    sconto-stalle: 15
+    bonus-economia: 9
+    case-extra: 0
+    velocita-cavalcature: 6
+    sconto-negozi: 6
+    stipendio: "15"
+    extra:
+      - "Tutto il grado Argento"
+  platino:
+    nome: "Platino"
+    colore: "#7FE5E5"
+    icona: DIAMOND
+    home-extra: 4
+    cavalcature-extra: 1
+    sconto-stalle: 20
+    bonus-economia: 12
+    case-extra: 1
+    velocita-cavalcature: 8
+    sconto-negozi: 8
+    stipendio: "20"
+    extra:
+      - "Tutto il grado Oro"
+  ametista:
+    nome: "Ametista"
+    colore: "#9B59D0"
+    icona: AMETHYST_SHARD
+    home-extra: 5
+    cavalcature-extra: 2
+    sconto-stalle: 25
+    bonus-economia: 15
+    case-extra: 1
+    velocita-cavalcature: 10
+    sconto-negozi: 10
+    stipendio: "25"
+    extra:
+      - "Tutto il grado Platino"
+  zaffiro:
+    nome: "Zaffiro"
+    colore: "#3C6FE0"
+    icona: LAPIS_LAZULI
+    home-extra: 6
+    cavalcature-extra: 2
+    sconto-stalle: 30
+    bonus-economia: 18
+    case-extra: 1
+    velocita-cavalcature: 12
+    sconto-negozi: 12
+    stipendio: "30"
+    extra:
+      - "Tutto il grado Ametista"
+  smeraldo:
+    nome: "Smeraldo"
+    colore: "#2ECC71"
+    icona: EMERALD
+    home-extra: 7
+    cavalcature-extra: 2
+    sconto-stalle: 35
+    bonus-economia: 21
+    case-extra: 2
+    velocita-cavalcature: 14
+    sconto-negozi: 14
+    stipendio: "35"
+    extra:
+      - "Tutto il grado Zaffiro"
+  rubino:
+    nome: "Rubino"
+    colore: "#E0115F"
+    icona: REDSTONE
+    home-extra: 8
+    cavalcature-extra: 2
+    sconto-stalle: 40
+    bonus-economia: 25
+    case-extra: 2
+    velocita-cavalcature: 16
+    sconto-negozi: 16
+    stipendio: "40"
+    extra:
+      - "Tutto il grado Smeraldo"
+      - "Il grado piu' alto del regno"

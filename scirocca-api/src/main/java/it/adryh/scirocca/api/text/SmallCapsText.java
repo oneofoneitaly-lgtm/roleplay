@@ -9,8 +9,15 @@ import net.kyori.adventure.text.TextComponent;
 public final class SmallCapsText {
 
     private static final Key DEFAULT_FONT = Key.key("minecraft", "default");
+    /** Font che si disegna come quello normale di Minecraft (font/normal.json nella resource pack) ma il maiuscoletto non lo tocca. */
+    private static final Key PLAIN_FONT = Key.key("scirocca", "normal");
 
     private SmallCapsText() {
+    }
+
+    /** Un testo che resta col font normale di Minecraft, senza maiuscoletto (per esempio il nome del personaggio). */
+    public static Component plain(Component component) {
+        return component.font(PLAIN_FONT);
     }
 
     /** Le parti con un font proprio (icone, menu) non vengono toccate. */
