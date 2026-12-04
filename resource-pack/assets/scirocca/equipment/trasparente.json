@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "horse_saddle": [
+      {
+        "texture": "scirocca:trasparente"
+      }
+    ],
+    "donkey_saddle": [
+      {
+        "texture": "scirocca:trasparente"
+      }
+    ]
+  }
+}
