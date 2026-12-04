@@ -204,7 +204,7 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
                         Money.parse(d.getString("costo-subito", "100")).orElse(10_000L));
             }
             types.put(id, new Type(id, s.getString("nome", id), s.getStringList("dialogo"), forge, sales, withdraw,
-                    registry, s.getBoolean("stalla", false)));
+                    registry, s.getBoolean("stalla")));
         }
     }
 
