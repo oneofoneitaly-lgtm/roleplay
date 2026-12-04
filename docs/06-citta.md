@@ -54,7 +54,7 @@ il tuo lavoro.
 
 Comandi per tutti: `/lavoro info|lista|scegli|lascia`, `/chiama <servizio> [messaggio]`
 (`/chiama polizia` avvisa tutti gli agenti in servizio), `/fattura <nick> <importo>` e
-`/fattura accetta|rifiuta`, `/documento`, `/arrenditi`.
+`/fattura accetta|rifiuta`, `/arrenditi` (il documento si ritira dal Cancelliere dell'anagrafe).
 
 ## Gang
 

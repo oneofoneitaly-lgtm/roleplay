@@ -40,10 +40,12 @@ final class HudBars {
         HudCanvas canvas = new HudCanvas();
         for (int i = 0; i < HEALTH_BLOCKS; i++) {
             canvas.moveTo(LEFT + i * HEALTH_WIDTH);
-            canvas.glyph(i < health ? HEALTH_FULL : HEALTH_EMPTY, HEALTH_WIDTH + 1);
+            canvas.glyph(i < health ? HEALTH_FULL : HEALTH_EMPTY, HEALTH_WIDTH);
         }
-        halves(canvas, LEFT, ARMOR_FULL, ARMOR_WIDTH, armor);
-        halves(canvas, LEFT + SMALL_BLOCKS * ARMOR_WIDTH + BETWEEN, FOOD_FULL, FOOD_WIDTH, food);
+        // Armatura e cibo affiancati e centrati sotto il riquadro della regione.
+        int smallLeft = -(SMALL_BLOCKS * (ARMOR_WIDTH + FOOD_WIDTH) + BETWEEN) / 2;
+        halves(canvas, smallLeft, ARMOR_FULL, ARMOR_WIDTH, armor);
+        halves(canvas, smallLeft + SMALL_BLOCKS * ARMOR_WIDTH + BETWEEN, FOOD_FULL, FOOD_WIDTH, food);
         if (ammo >= 0) {
             String count = Integer.toString(Math.min(ammo, 9999));
             canvas.moveTo(RIGHT - GUN_WIDTH - 3 - (HudCanvas.advanceOf(count) - 1));
@@ -60,7 +62,7 @@ final class HudBars {
             int state = points >= 2 * i + 2 ? 0 : points == 2 * i + 1 ? 1 : 2;
             canvas.moveTo(left + i * width);
             canvas.use(Tint.WHITE);
-            canvas.glyph((char) (full + state), width + 1);
+            canvas.glyph((char) (full + state), width);
         }
     }
 

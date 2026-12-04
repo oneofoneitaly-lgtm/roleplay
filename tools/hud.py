@@ -58,18 +58,18 @@ PILL_HEIGHT = 15
 PILL = (10, 12, 20, 168)
 FILL_COUNT = 8
 
-# Barre in basso, in stile medievale: cuori, scudi di ferro e cosce di pollo. Ogni elemento ha una cella larga
-# "larghezza" (disegno + 1 pixel vuoto) e alta quanto il disegno. Stati: pieno, mezzo, vuoto.
+# Barre in basso, in stile medievale: cuori, scudi di ferro e cosce di pollo. La cella e' larga quanto il disegno
+# (niente colonne vuote a destra: il gioco le taglia e sbaglierebbe l'avanzamento); il gioco aggiunge 1 pixel di spazio. Stati: pieno, mezzo, vuoto.
 # L'ordine dei codici (da U+E300) e' quello di HudBars.java.
 OUTLINE = (34, 20, 12, 255)
 EMPTY_FILL = (66, 48, 38, 190)
 HEART = ("..kk..kk", ".kffkffk", "kfhffffk", "kfffffdk", "kfffffdk", ".kffffdk", "..kfddk.", "...kk...")
 SHIELD = ("kkkkkk", "khfffk", "kfffsk", "kfbbsk", ".kfsk.", ".kssk.", "..kk..")
 DRUMSTICK = (".kkkk.", "kfhffk", "kffffk", "kfffdk", ".kfdk.", ".kbk..", "kbbk..")
-SEGMENTS = [("vita", 9, HEART, {"f": (214, 46, 58), "h": (255, 150, 150), "d": (146, 26, 40)}, ("full", "empty")),
-            ("armatura", 7, SHIELD, {"f": (152, 164, 182), "h": (214, 224, 238), "s": (94, 104, 122),
+SEGMENTS = [("vita", 8, HEART, {"f": (214, 46, 58), "h": (255, 150, 150), "d": (146, 26, 40)}, ("full", "empty")),
+            ("armatura", 6, SHIELD, {"f": (152, 164, 182), "h": (214, 224, 238), "s": (94, 104, 122),
                                       "b": (236, 192, 72)}, ("full", "half", "empty")),
-            ("cibo", 7, DRUMSTICK, {"f": (200, 112, 52), "h": (244, 166, 96), "d": (138, 70, 32),
+            ("cibo", 6, DRUMSTICK, {"f": (200, 112, 52), "h": (244, 166, 96), "d": (138, 70, 32),
                                     "b": (242, 232, 208)}, ("full", "half", "empty"))]
 GUN = "..............|#############|#############|.###########.|..###...##...|..###....#...|.####........|.###.........|.###........."
 # Distanza del bordo superiore di ogni elemento dal fondo dello schermo.

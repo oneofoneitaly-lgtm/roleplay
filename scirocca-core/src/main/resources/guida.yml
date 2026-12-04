@@ -158,7 +158,7 @@ menu:
           testo: "Dopo la creazione in chat esce sempre Nome Cognome, mai il nick di Minecraft."
         - titolo: "Il documento"
           icona: BOOK
-          testo: "Scrivi /documento per averlo. Riporta nome, età, sesso e mestiere, e puoi mostrarlo agli altri."
+          testo: "Ritiralo dal Cancelliere dell'anagrafe: la prima volta è gratis, se lo perdi puoi rifarlo dopo 7 giorni o subito per 100 €. Riporta nome, età, sesso e mestiere, e puoi mostrarlo agli altri."
         - titolo: "Se ti sei sbagliato"
           icona: BARRIER
           testo: "Chiedi allo staff: può cancellare il personaggio con /identita reset e ricrearlo con te."
@@ -280,7 +280,7 @@ menu:
       passi:
         - titolo: "Persona"
           icona: NAME_TAG
-          testo: "/identita · il tuo personaggio\n/documento · il tuo documento\n/guida · questo menu"
+          testo: "/identita · il tuo personaggio\n/guida · questo menu"
         - titolo: "Lavoro"
           icona: IRON_PICKAXE
           testo: "/lavoro · i mestieri\n/abilita · cosa sa fare il tuo ruolo\n/servizio · entra o esci dal servizio"

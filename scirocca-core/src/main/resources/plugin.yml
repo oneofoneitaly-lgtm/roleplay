@@ -51,10 +51,6 @@ commands:
     description: "Emette o paga una fattura"
     usage: "/fattura <giocatore> <importo> [causale] | accetta | rifiuta"
     permission: scirocca.cittadino
-  documento:
-    description: "Rilascia il documento d'identità"
-    usage: "/documento"
-    permission: scirocca.cittadino
   multa:
     description: "Multa un cittadino"
     usage: "/multa <giocatore> <importo> <causale>"
@@ -232,6 +228,103 @@ commands:
     usage: "/gc <messaggio>"
     aliases: [cc]
     permission: scirocca.cittadino
+  spawn:
+    description: "Vai allo spawn"
+    usage: "/spawn"
+    permission: scirocca.cittadino
+    aliases: [hub]
+  setspawn:
+    description: "Staff: imposta lo spawn dove sei e verso dove guardi"
+    usage: "/setspawn"
+    permission: scirocca.cittadino
+  sethome:
+    description: "Salva una home"
+    usage: "/sethome [nome]"
+    permission: scirocca.cittadino
+  home:
+    description: "Vai a una home"
+    usage: "/home [nome]"
+    permission: scirocca.cittadino
+  delhome:
+    description: "Elimina una home"
+    usage: "/delhome <nome>"
+    permission: scirocca.cittadino
+  homes:
+    description: "Elenco delle tue home"
+    usage: "/homes"
+    permission: scirocca.cittadino
+  setwarp:
+    description: "Staff: crea un warp"
+    usage: "/setwarp <nome>"
+    permission: scirocca.cittadino
+  warp:
+    description: "Vai a un warp"
+    usage: "/warp <nome>"
+    permission: scirocca.cittadino
+  delwarp:
+    description: "Staff: elimina un warp"
+    usage: "/delwarp <nome>"
+    permission: scirocca.cittadino
+  warps:
+    description: "Elenco dei warp"
+    usage: "/warps"
+    permission: scirocca.cittadino
+  tpa:
+    description: "Chiedi di teletrasportarti da un giocatore"
+    usage: "/tpa <giocatore>"
+    permission: scirocca.cittadino
+  tpaccept:
+    description: "Accetta una richiesta"
+    usage: "/tpaccept"
+    permission: scirocca.cittadino
+    aliases: [tpyes]
+  tpdeny:
+    description: "Rifiuta una richiesta"
+    usage: "/tpdeny"
+    permission: scirocca.cittadino
+    aliases: [tpno]
+  back:
+    description: "Torna dove eri"
+    usage: "/back"
+    permission: scirocca.cittadino
+  gm:
+    description: "Staff: cambia modalita' di gioco"
+    usage: "/gm <0|1|2|3> [giocatore]"
+    permission: scirocca.cittadino
+  fly:
+    description: "Staff: volo"
+    usage: "/fly [giocatore]"
+    permission: scirocca.cittadino
+  heal:
+    description: "Staff: cura"
+    usage: "/heal [giocatore]"
+    permission: scirocca.cittadino
+  feed:
+    description: "Staff: sfama"
+    usage: "/feed [giocatore]"
+    permission: scirocca.cittadino
+  tpto:
+    description: "Staff: vai da un giocatore"
+    usage: "/tpto <giocatore>"
+    permission: scirocca.cittadino
+    aliases: [goto]
+  tphere:
+    description: "Staff: porta qui un giocatore"
+    usage: "/tphere <giocatore>"
+    permission: scirocca.cittadino
+  invsee:
+    description: "Staff: guarda l'inventario"
+    usage: "/invsee <giocatore>"
+    permission: scirocca.cittadino
+  annuncio:
+    description: "Staff: annuncio a tutti"
+    usage: "/annuncio <messaggio>"
+    permission: scirocca.cittadino
+    aliases: [bc]
+  velocita:
+    description: "Staff: velocita' di corsa o di volo"
+    usage: "/velocita <1-10>"
+    permission: scirocca.cittadino
 
 permissions:
   scirocca.cittadino:
@@ -242,3 +335,7 @@ permissions:
     default: true
   scirocca.interazione:
     default: true
+  scirocca.anticheat.bypass:
+    default: op
+  scirocca.anticheat.avvisi:
+    default: op

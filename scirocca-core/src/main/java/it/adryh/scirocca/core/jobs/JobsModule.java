@@ -103,7 +103,6 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
                 (player, args) -> args.length == 1 ? City.matching(callable(), args[0]) : List.of()));
         city.bind("radio", new PlayerCommand(city, this::radio));
         city.bind("fattura", new PlayerCommand(city, this::invoice));
-        city.bind("documento", new PlayerCommand(city, (player, args) -> giveDocument(player)));
         long period = Math.max(1, city.settings().number("stipendi.intervallo-minuti")) * 60L * 20;
         salaries = Bukkit.getScheduler().runTaskTimer(city.plugin(), this::paySalaries, period, period);
         Bukkit.getOnlinePlayers().forEach(this::load);
@@ -128,7 +127,7 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
         }
         restraints.releaseAll();
         city.interactions().unregisterProvider(PROVIDER_ID);
-        city.unbind("lavoro", "servizio", "chiama", "radio", "fattura", "documento");
+        city.unbind("lavoro", "servizio", "chiama", "radio", "fattura");
         Bukkit.getOnlinePlayers().forEach(this::removeKit);
         jobs.clear();
         invoices.clear();
@@ -515,15 +514,6 @@ public final class JobsModule implements SciroccaModule, Listener, InspectionPro
     }
 
     // ---- documento e menu sulle persone ----
-
-    private void giveDocument(Player player) {
-        city.items().removeAll(player, Items.DOCUMENT);
-        String character = it.adryh.scirocca.core.city.Identities.fullName(player.getUniqueId());
-        Items.give(player, city.items().create(Items.DOCUMENT,
-                city.messages().get("card-lore-owner",
-                        Placeholder.unparsed("player", character != null ? character : player.getName()))));
-        city.send(player, "document-issued");
-    }
 
     @Override
     public void contribute(Player viewer, InspectionTarget target, InspectionCard.Builder card) {

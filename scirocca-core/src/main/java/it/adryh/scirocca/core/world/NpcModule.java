@@ -10,6 +10,7 @@ import it.adryh.scirocca.core.city.City;
 import it.adryh.scirocca.core.city.CitySettings;
 import it.adryh.scirocca.core.gui.Menu;
 import it.adryh.scirocca.core.roles.Coins;
+import it.adryh.scirocca.core.city.Items;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -77,8 +79,12 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
     private record Withdraw(long centsPerCoin, List<Integer> amounts) {
     }
 
+    /** Anagrafe: il documento si ritira gratis la prima volta e poi dopo {@code waitMillis}, o subito a pagamento. */
+    private record Registry(long waitMillis, long rushCents) {
+    }
+
     private record Type(String id, String name, List<String> dialogue, List<Recipe> forge, List<Sale> sales,
-                        Withdraw withdraw) {
+                        Withdraw withdraw, Registry registry) {
     }
 
     private record Placed(String id, String type, String world, double x, double y, double z, float yaw) {
@@ -177,7 +183,14 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
                 }
                 withdraw = new Withdraw(Math.max(1, Math.round(w.getDouble("euro-per-moneta", 1.0) * 100)), amounts);
             }
-            types.put(id, new Type(id, s.getString("nome", id), s.getStringList("dialogo"), forge, sales, withdraw));
+            Registry registry = null;
+            ConfigurationSection d = s.getConfigurationSection("documento");
+            if (d != null) {
+                registry = new Registry(Math.max(0, d.getLong("attesa-giorni", 7)) * 86_400_000L,
+                        Money.parse(d.getString("costo-subito", "100")).orElse(10_000L));
+            }
+            types.put(id, new Type(id, s.getString("nome", id), s.getStringList("dialogo"), forge, sales, withdraw,
+                    registry));
         }
     }
 
@@ -282,7 +295,9 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
         for (String line : type.dialogue()) {
             player.sendMessage(SmallCapsText.of(MM.deserialize(line)));
         }
-        if (type.withdraw() != null) {
+        if (type.registry() != null) {
+            openRegistry(player, type);
+        } else if (type.withdraw() != null) {
             openBank(player, type);
         } else if (!type.forge().isEmpty()) {
             openForge(player, type);
@@ -370,6 +385,82 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
         Coins.give(player, new ItemStack(sale.item(), sale.amount()));
         say(player, "<green>Comprato: " + sale.amount() + " x " + pretty(sale.item()) + ".");
         reopen(player, type, false);
+    }
+
+    // ---- anagrafe: il documento d'identita' ----
+
+    private File issuedFile() {
+        return new File(city.plugin().getDataFolder(), "documenti-dati.yml");
+    }
+
+    private long lastIssued(UUID uuid) {
+        return YamlConfiguration.loadConfiguration(issuedFile()).getLong("rilasciato." + uuid, 0L);
+    }
+
+    private void markIssued(UUID uuid) {
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(issuedFile());
+        yaml.set("rilasciato." + uuid, System.currentTimeMillis());
+        try {
+            yaml.save(issuedFile());
+        } catch (IOException exception) {
+            city.plugin().getLogger().warning("Impossibile salvare documenti-dati.yml: " + exception.getMessage());
+        }
+    }
+
+    private static String left(long millis) {
+        long hours = Math.max(1, millis / 3_600_000L);
+        return hours >= 24 ? (hours / 24) + " giorni e " + (hours % 24) + " ore" : hours + " ore";
+    }
+
+    private void openRegistry(Player player, Type type) {
+        Menu menu = new Menu(city.theme().menuTitle("negozio", SmallCapsText.of(MM.deserialize(type.name()))));
+        long last = lastIssued(player.getUniqueId());
+        long remaining = last + type.registry().waitMillis() - System.currentTimeMillis();
+        if (city.items().carries(player, Items.DOCUMENT)) {
+            menu.item(13, icon(Material.BARRIER, 1, "Hai gia' il tuo documento",
+                    List.of("<gray>Se lo perdi torna qui.")));
+        } else if (last == 0 || remaining <= 0) {
+            menu.button(13, icon(Material.PAPER, 1, "Ritira il documento",
+                    List.of("<green>Gratuito", "<gold>Clic per ritirarlo")),
+                    viewer -> issue(viewer, false, 0));
+        } else {
+            long cents = type.registry().rushCents();
+            menu.button(13, icon(Material.PAPER, 1, "Ritira subito il documento",
+                    List.of("<yellow>Costo: " + Money.format(cents),
+                            "<gray>Oppure gratis tra " + left(remaining) + ".", "<gold>Clic per pagare e ritirarlo")),
+                    viewer -> issue(viewer, true, cents));
+        }
+        menu.open(player);
+    }
+
+    private void issue(Player player, boolean pay, long cents) {
+        player.closeInventory();
+        if (city.items().carries(player, Items.DOCUMENT)) {
+            say(player, "<red>Hai gia' il tuo documento.");
+            return;
+        }
+        if (!pay) {
+            giveDocument(player);
+            return;
+        }
+        TransferRequest request = TransferRequest.of(AccountId.player(player.getUniqueId()), AccountId.TREASURY,
+                cents, TransactionType.PAYMENT, "Documento d'identita'");
+        city.await(player, city.bank().transfer(request), result -> {
+            if (result.successful()) {
+                giveDocument(player);
+            } else {
+                say(player, "<red>Saldo insufficiente: servono " + Money.format(cents) + ".");
+            }
+        });
+    }
+
+    private void giveDocument(Player player) {
+        String character = it.adryh.scirocca.core.city.Identities.fullName(player.getUniqueId());
+        Items.give(player, city.items().create(Items.DOCUMENT,
+                city.messages().get("card-lore-owner",
+                        Placeholder.unparsed("player", character != null ? character : player.getName()))));
+        markIssued(player.getUniqueId());
+        city.send(player, "document-issued");
     }
 
     // ---- banca: prelievo in monete d'oro ----

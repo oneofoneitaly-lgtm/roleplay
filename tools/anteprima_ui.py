@@ -112,8 +112,8 @@ def hud_preview(path, clan=True):
     for i in range(20):
         sprite(img, "vita", "full" if i < 17 else "empty", W // 2 - 90 + i * 9, H - 31)
     for i in range(10):
-        sprite(img, "armatura", "full" if i < 6 else ("half" if i == 6 else "empty"), W // 2 - 90 + i * 7, H - 40)
-        sprite(img, "cibo", "full" if i < 8 else ("half" if i == 8 else "empty"), W // 2 - 90 + 74 + i * 7, H - 40)
+        sprite(img, "armatura", "full" if i < 6 else ("half" if i == 6 else "empty"), W // 2 - 72 + i * 7, H - 40)
+        sprite(img, "cibo", "full" if i < 8 else ("half" if i == 8 else "empty"), W // 2 - 72 + 74 + i * 7, H - 40)
     # Puntina e regione sopra le barre
     texts = [("BORGO DEL MERCATO", TINT["WHITE"])]
     width = sum(ADV.get(c, 6) for c in "BORGO DEL MERCATO") + 19 + 6

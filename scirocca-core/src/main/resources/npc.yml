@@ -122,3 +122,13 @@ tipi:
       - "<light_purple>Notaio: <white>Case in affitto: 5 lingotti ogni 7 giorni."
       - "<gray>Entra in una casa libera e scrivi <white>/casa affitta<gray>. Rinnova con <white>/casa rinnova<gray>."
       - "<gray>Aggiungi gli amici con <white>/casa aggiungi <nome><gray>. Info: <white>/casa info<gray>."
+  anagrafe:
+    nome: "<white>Cancelliere dell'anagrafe"
+    # Il documento d'identita': gratis la prima volta; se lo perdi si rifa' gratis dopo qualche giorno,
+    # oppure subito pagando dal conto in banca.
+    documento:
+      attesa-giorni: 7
+      costo-subito: "100"
+    dialogo:
+      - "<white>Cancelliere: <gray>Qui si rilascia il documento d'identità."
+      - "<gray>La prima volta è gratis. Se lo perdi, torna tra 7 giorni oppure paga 100 € per averlo subito."
