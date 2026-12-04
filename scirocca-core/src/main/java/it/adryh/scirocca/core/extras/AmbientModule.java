@@ -4,7 +4,6 @@ import it.adryh.scirocca.api.module.SciroccaModule;
 import it.adryh.scirocca.core.city.City;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import net.kyori.adventure.key.Key;
@@ -21,8 +20,8 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scheduler.BukkitTask;
 
 /**
- * Suoni d'ambiente (servono i suoni della resource pack, generati da tools/suoni.py): nella foresta, mentre cammini, si
- * sente una camminata sul sentiero; ogni 6-7 minuti circa, sempre in foresta, un lupo ulula in lontananza. I passi sui
+ * Suoni d'ambiente (servono i suoni della resource pack, generati da tools/suoni.py): dove ci sono tanti alberi, mentre cammini, si
+ * sente una camminata sul sentiero; ogni 2-3 minuti circa, sempre in mezzo a tanti alberi, un lupo ulula in lontananza. I passi sui
  * blocchi (pietra, erba, neve, sabbia, legno) invece sostituiscono quelli di Minecraft direttamente nel pack.
  */
 public final class AmbientModule implements SciroccaModule, Listener {
@@ -30,9 +29,6 @@ public final class AmbientModule implements SciroccaModule, Listener {
     private static final Key FOREST = Key.key("scirocca", "ambient.foresta");
     private static final Key WOLF = Key.key("scirocca", "ambient.lupo");
     private static final long FOREST_CLIP_MILLIS = 31_000L;
-    private static final Set<String> FOREST_BIOMES = Set.of("forest", "flower_forest", "birch_forest",
-            "old_growth_birch_forest", "dark_forest", "taiga", "snowy_taiga", "old_growth_pine_taiga",
-            "old_growth_spruce_taiga", "jungle", "sparse_jungle", "bamboo_jungle", "grove", "pale_garden");
 
     private static final class State {
         Location last;
@@ -88,8 +84,31 @@ public final class AmbientModule implements SciroccaModule, Listener {
         return (min * 60_000L) + ThreadLocalRandom.current().nextLong((max - min) * 60_000L + 1);
     }
 
-    private static boolean inForest(Player player) {
-        return FOREST_BIOMES.contains(player.getLocation().getBlock().getBiome().getKey().getKey());
+    /**
+     * Foresta = tanti alberi vicini (le foreste sono personalizzate, quindi non conta il bioma): si contano i tronchi
+     * in due strati sopra il terreno entro il raggio scelto.
+     */
+    private boolean inForest(Player player) {
+        var raw = city.settings().raw();
+        int radius = Math.max(2, raw.getInt("suoni.alberi-raggio"));
+        int needed = Math.max(1, raw.getInt("suoni.alberi-minimo"));
+        Location at = player.getLocation();
+        org.bukkit.World world = at.getWorld();
+        int cx = at.getBlockX(), cy = at.getBlockY(), cz = at.getBlockZ();
+        int found = 0;
+        for (int dy : new int[] {1, 3}) {
+            for (int x = cx - radius; x <= cx + radius; x++) {
+                for (int z = cz - radius; z <= cz + radius; z++) {
+                    if (!world.isChunkLoaded(x >> 4, z >> 4)) {
+                        continue;
+                    }
+                    if (org.bukkit.Tag.LOGS.isTagged(world.getType(x, cy + dy, z)) && ++found >= needed) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private void tick() {

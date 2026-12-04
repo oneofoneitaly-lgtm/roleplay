@@ -143,8 +143,11 @@ suoni:
   foresta-volume: 0.6
   lupo-volume: 3.0
   # Ogni quanti minuti (a caso tra i due valori) si sente il lupo, solo in foresta
-  lupo-min-minuti: 6
-  lupo-max-minuti: 7
+  lupo-min-minuti: 2
+  lupo-max-minuti: 3
+  # Quando e' "foresta": quanti tronchi entro quanti blocchi dal giocatore (le foreste sono custom, non conta il bioma)
+  alberi-raggio: 8
+  alberi-minimo: 6
 
 rig:
   # Rotazione fissa dei modelli 3D (180 = davanti verso dove guardi). Se sono girati, prova 0, 90 o 270
