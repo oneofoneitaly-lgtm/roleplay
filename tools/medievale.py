@@ -41,6 +41,12 @@ def tile_region(name):
     return [column * 16, row * 16, column * 16 + 16, row * 16 + 16]
 
 
+def json_uv(region):
+    """Minecraft ignora texture_size: le uv dei modelli sono sempre nello spazio 0-16 dell'intera texture."""
+    x0, y0, x1, y1 = region
+    return [round(x0 * 16 / ATLAS, 4), round(y0 * 16 / ATLAS_H, 4), round(x1 * 16 / ATLAS, 4), round(y1 * 16 / ATLAS_H, 4)]
+
+
 def _noise(seed):
     return random.Random(seed)
 
@@ -166,7 +172,7 @@ def box(x0, y0, z0, x1, y1, z1, tile, sides=None, spin=0, pivot=None, diagonal=F
         name = (sides or {}).get(face, tile)
         if name is None:
             continue
-        faces[face] = {"uv": tile_region(name), "texture": "#0"}
+        faces[face] = {"uv": json_uv(tile_region(name)), "texture": "#0"}
     element = {"from": [x0, y0, z0], "to": [x1, y1, z1], "faces": faces}
     angle = spin + (GLOBAL_ANGLE if diagonal else 0)
     if angle:
@@ -197,7 +203,7 @@ def box(x0, y0, z0, x1, y1, z1, tile, sides=None, spin=0, pivot=None, diagonal=F
 
 
 def model(elements, display, light="front"):
-    return {"texture_size": [ATLAS, ATLAS_H], "textures": {"0": TEX, "particle": TEX},
+    return {"textures": {"0": TEX, "particle": TEX},
             "gui_light": light, "elements": elements, "display": display}
 
 
@@ -687,8 +693,9 @@ def render(model_json, atlas, rotation=(0, 0, 0), scale=24, size=18):
     light = np.array([-0.35, 0.75, 0.55])
     light = light / np.linalg.norm(light)
     for depth, corners, normal, uv in faces:
+        uv = [uv[0] * ATLAS / 16, uv[1] * ATLAS_H / 16, uv[2] * ATLAS / 16, uv[3] * ATLAS_H / 16]
         pts = [((c[0] - 8) * scale + side / 2, (8 - c[1]) * scale + side / 2) for c in corners]
-        tile = atlas.crop(tuple(uv)).resize((16, 16), Image.NEAREST)
+        tile = atlas.crop(tuple(int(round(v)) for v in uv)).resize((16, 16), Image.NEAREST)
         shade = 0.55 + 0.45 * max(0.0, float(np.dot(normal, light)))
         array = np.array(tile).astype(float)
         array[..., :3] *= shade
