@@ -1,0 +1,358 @@
+name: SciroccaCore
+version: '${version}'
+main: it.adryh.scirocca.core.Main
+api-version: '1.21.11'
+authors: [Adryh01]
+# Facoltativo: serve per le armi (armeria della polizia, kit e armeria delle gang).
+softdepend: [WeaponMechanics]
+description: Core del server Roleplay Scirocca
+# Scaricate dal server al primo avvio. Le versioni arrivano da gradle/libs.versions.toml.
+libraries:
+  - com.zaxxer:HikariCP:${hikariVersion}
+  - org.mariadb.jdbc:mariadb-java-client:${mariadbVersion}
+
+commands:
+  scirocca:
+    description: Stato del Core e dei moduli
+    permission: scirocca.admin
+  banca:
+    description: Saldo, movimenti e pagamenti
+    usage: /banca [saldo|movimenti|paga <giocatore> <importo> [causale]|dai <giocatore> <importo>]
+    permission: scirocca.banca
+  ispeziona:
+    description: Apre il menu olografico su ciò che stai guardando
+    permission: scirocca.interazione
+
+  carta:
+    description: "Carta bancaria"
+    usage: "/carta richiedi|blocca"
+    permission: scirocca.cittadino
+  atm:
+    description: "Piazza e rimuove gli ATM"
+    usage: "/atm piazza|rimuovi|ruota"
+    permission: scirocca.admin
+  lavoro:
+    description: "Lavori della città"
+    usage: "/lavoro info|lista|lascia|imposta"
+    permission: scirocca.cittadino
+  servizio:
+    description: "Entra ed esce dal servizio"
+    usage: "/servizio"
+    permission: scirocca.cittadino
+  chiama:
+    description: "Chiama un servizio"
+    usage: "/chiama <servizio> [messaggio]"
+    permission: scirocca.cittadino
+  radio:
+    description: "Radio di servizio"
+    usage: "/radio <messaggio>"
+    permission: scirocca.cittadino
+  fattura:
+    description: "Emette o paga una fattura"
+    usage: "/fattura <giocatore> <importo> [causale] | accetta | rifiuta"
+    permission: scirocca.cittadino
+  multa:
+    description: "Multa un cittadino"
+    usage: "/multa <giocatore> <importo> <causale>"
+    permission: scirocca.cittadino
+  arresta:
+    description: "Porta in prigione"
+    usage: "/arresta <giocatore> <minuti> [causale]"
+    permission: scirocca.cittadino
+  rilascia:
+    description: "Libera un cittadino"
+    usage: "/rilascia <giocatore>"
+    permission: scirocca.cittadino
+  sentenza:
+    description: "Il giudice condanna al carcere"
+    usage: "/sentenza <giocatore> <minuti> [motivo]"
+    permission: scirocca.cittadino
+  detenuti:
+    description: "Elenco dei carcerati"
+    usage: "/detenuti"
+    permission: scirocca.cittadino
+  gogna:
+    description: "Il boia mette alla gogna"
+    usage: "/gogna <giocatore> <minuti 1-5|libera>"
+    permission: scirocca.cittadino
+  ordine:
+    description: "Il capitano da' un ordine alle guardie"
+    usage: "/ordine <testo>"
+    permission: scirocca.cittadino
+  destriero:
+    description: "Il cavaliere chiama o congeda il destriero"
+    usage: "/destriero"
+    permission: scirocca.cittadino
+  benedici:
+    description: "Il sacerdote benedice"
+    usage: "/benedici [giocatore]"
+    permission: scirocca.cittadino
+  scomunica:
+    description: "Il vescovo scomunica"
+    usage: "/scomunica <giocatore>|revoca <giocatore>"
+    permission: scirocca.cittadino
+  editto:
+    description: "Annuncio della corte"
+    usage: "/editto <testo>"
+    permission: scirocca.cittadino
+  onora:
+    description: "Il sovrano onora un suddito"
+    usage: "/onora <giocatore>"
+    permission: scirocca.cittadino
+  convoca:
+    description: "Convoca a corte"
+    usage: "/convoca <giocatore>"
+    permission: scirocca.cittadino
+  meditazione:
+    description: "Meditazione del clero"
+    usage: "/meditazione"
+    permission: scirocca.cittadino
+  offri:
+    description: "L'oste serve un pasto"
+    usage: "/offri <giocatore>"
+    permission: scirocca.cittadino
+  banditore:
+    description: "Annuncio ai vicini"
+    usage: "/banditore <testo>"
+    permission: scirocca.cittadino
+  borseggia:
+    description: "Il ladro borseggia"
+    usage: "/borseggia <giocatore>"
+    permission: scirocca.cittadino
+  minaccia:
+    description: "Il bandito minaccia"
+    usage: "/minaccia <giocatore>"
+    permission: scirocca.cittadino
+  nascondi:
+    description: "Il contrabbandiere si nasconde"
+    usage: "/nascondi"
+    permission: scirocca.cittadino
+  furia:
+    description: "Il mercenario si infuria"
+    usage: "/furia"
+    permission: scirocca.cittadino
+  elemosina:
+    description: "Il mendicante chiede l'elemosina"
+    usage: "/elemosina"
+    permission: scirocca.cittadino
+  bivacco:
+    description: "Il vagabondo si riposa"
+    usage: "/bivacco"
+    permission: scirocca.cittadino
+  abilita:
+    description: "Cosa sa fare il tuo lavoro"
+    usage: "/abilita"
+    permission: scirocca.cittadino
+  vendi:
+    description: "Vendi la merce in mano"
+    usage: "/vendi <giocatore> <prezzo>"
+    permission: scirocca.cittadino
+  rapina:
+    description: "Il bandito pretende denaro"
+    usage: "/rapina <giocatore> <importo>"
+    permission: scirocca.cittadino
+  ingaggio:
+    description: "Il mercenario offre la spada"
+    usage: "/ingaggio <giocatore> <importo>"
+    permission: scirocca.cittadino
+  accetta:
+    description: "Accetta una proposta"
+    usage: "/accetta"
+    permission: scirocca.cittadino
+  rifiuta:
+    description: "Rifiuta una proposta"
+    usage: "/rifiuta"
+    permission: scirocca.cittadino
+  dono:
+    description: "Dono reale dal tesoro"
+    usage: "/dono <giocatore> <importo>"
+    permission: scirocca.cittadino
+  tutorial:
+    description: "Il tutorial di Scirocca"
+    usage: "/tutorial"
+    permission: scirocca.cittadino
+  baratto:
+    description: "Scambia oggetti con un altro giocatore"
+    usage: "/baratto <nick> | accetta | rifiuta"
+    permission: scirocca.cittadino
+  deposita:
+    description: "Deposita i lingotti forgiati in banca"
+    usage: "/deposita"
+    permission: scirocca.cittadino
+  guida:
+    description: "Il libro di benvenuto e i consigli sul mestiere"
+    usage: "/guida [lavoro|libro]"
+    permission: scirocca.cittadino
+  ologramma:
+    description: "Staff: ologrammi fissi"
+    usage: "/ologramma crea|preset|riga|sposta|rimuovi|lista"
+    permission: scirocca.admin
+    aliases: [olo]
+  casa:
+    description: "Case in affitto"
+    usage: "/casa info|affitta|rinnova|aggiungi|rimuovi|lascia"
+    permission: scirocca.cittadino
+    aliases: [plot, case]
+  regione:
+    description: "Staff: regioni con nome (la HUD mostra dove ti trovi)"
+    usage: "/regione bacchetta|crea <nome>|ridisegna|rinomina|elimina|lista|info"
+    permission: scirocca.admin
+    aliases: [regioni, zona]
+  vip:
+    description: "Gradi VIP: info, lista dei vantaggi; staff: dai/togli (parent add)"
+    usage: "/vip [lista] | dai <nick> <grado> | togli <nick> [grado]"
+    permission: scirocca.cittadino
+  stalla:
+    description: "Staff: punti di stalla dove compaiono i cavalli"
+    usage: "/stalla crea <nome>|elimina <nome>|lista|vai <nome>"
+    permission: scirocca.admin
+    aliases: [stalle]
+  png:
+    description: "Staff: NPC utili (fabbro, oste, ...)"
+    usage: "/png crea <tipo>|rimuovi|lista|tipi"
+    permission: scirocca.admin
+  identita:
+    description: "Crea il tuo personaggio: nome, cognome, età, sesso"
+    usage: "/identita | info <nick> | reset <nick>"
+    aliases: [personaggio]
+  sciroccasetup:
+    description: "Admin/console: crea i gradi staff, VIP e suffissi in LuckPerms"
+    usage: "/sciroccasetup [nick]"
+    permission: scirocca.admin
+  sacchetto:
+    description: "Admin: crea un sacchetto di monete"
+    usage: "/sacchetto"
+    permission: scirocca.admin
+  prigione:
+    description: "Imposta la prigione"
+    usage: "/prigione imposta|uscita"
+    permission: scirocca.admin
+  armeria:
+    description: "Armeria della polizia"
+    usage: "/armeria [arma]"
+    permission: scirocca.cittadino
+  arrenditi:
+    description: "Rinuncia ai soccorsi"
+    usage: "/arrenditi"
+    permission: scirocca.cittadino
+  gang:
+    description: "Gestione del clan dei regni"
+    usage: "/clan"
+    aliases: [clan]
+    permission: scirocca.cittadino
+  gc:
+    description: "Chat del clan"
+    usage: "/gc <messaggio>"
+    aliases: [cc]
+    permission: scirocca.cittadino
+  spawn:
+    description: "Vai allo spawn"
+    usage: "/spawn"
+    permission: scirocca.cittadino
+    aliases: [hub]
+  setspawn:
+    description: "Staff: imposta lo spawn dove sei e verso dove guardi"
+    usage: "/setspawn"
+    permission: scirocca.cittadino
+  sethome:
+    description: "Salva una home"
+    usage: "/sethome [nome]"
+    permission: scirocca.cittadino
+  home:
+    description: "Vai a una home"
+    usage: "/home [nome]"
+    permission: scirocca.cittadino
+  delhome:
+    description: "Elimina una home"
+    usage: "/delhome <nome>"
+    permission: scirocca.cittadino
+  homes:
+    description: "Elenco delle tue home"
+    usage: "/homes"
+    permission: scirocca.cittadino
+  setwarp:
+    description: "Staff: crea un warp"
+    usage: "/setwarp <nome>"
+    permission: scirocca.cittadino
+  warp:
+    description: "Vai a un warp"
+    usage: "/warp <nome>"
+    permission: scirocca.cittadino
+  delwarp:
+    description: "Staff: elimina un warp"
+    usage: "/delwarp <nome>"
+    permission: scirocca.cittadino
+  warps:
+    description: "Elenco dei warp"
+    usage: "/warps"
+    permission: scirocca.cittadino
+  tpa:
+    description: "Chiedi di teletrasportarti da un giocatore"
+    usage: "/tpa <giocatore>"
+    permission: scirocca.cittadino
+  tpaccept:
+    description: "Accetta una richiesta"
+    usage: "/tpaccept"
+    permission: scirocca.cittadino
+    aliases: [tpyes]
+  tpdeny:
+    description: "Rifiuta una richiesta"
+    usage: "/tpdeny"
+    permission: scirocca.cittadino
+    aliases: [tpno]
+  back:
+    description: "Torna dove eri"
+    usage: "/back"
+    permission: scirocca.cittadino
+  gm:
+    description: "Staff: cambia modalita' di gioco"
+    usage: "/gm <0|1|2|3> [giocatore]"
+    permission: scirocca.cittadino
+  fly:
+    description: "Staff: volo"
+    usage: "/fly [giocatore]"
+    permission: scirocca.cittadino
+  heal:
+    description: "Staff: cura"
+    usage: "/heal [giocatore]"
+    permission: scirocca.cittadino
+  feed:
+    description: "Staff: sfama"
+    usage: "/feed [giocatore]"
+    permission: scirocca.cittadino
+  tpto:
+    description: "Staff: vai da un giocatore"
+    usage: "/tpto <giocatore>"
+    permission: scirocca.cittadino
+    aliases: [goto]
+  tphere:
+    description: "Staff: porta qui un giocatore"
+    usage: "/tphere <giocatore>"
+    permission: scirocca.cittadino
+  invsee:
+    description: "Staff: guarda l'inventario"
+    usage: "/invsee <giocatore>"
+    permission: scirocca.cittadino
+  annuncio:
+    description: "Staff: annuncio a tutti"
+    usage: "/annuncio <messaggio>"
+    permission: scirocca.cittadino
+    aliases: [bc]
+  velocita:
+    description: "Staff: velocita' di corsa o di volo"
+    usage: "/velocita <1-10>"
+    permission: scirocca.cittadino
+
+permissions:
+  scirocca.cittadino:
+    default: true
+  scirocca.admin:
+    default: op
+  scirocca.banca:
+    default: true
+  scirocca.interazione:
+    default: true
+  scirocca.anticheat.bypass:
+    default: op
+  scirocca.anticheat.avvisi:
+    default: op

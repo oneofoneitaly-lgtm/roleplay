@@ -1,0 +1,198 @@
+# Impostazioni della citta': carta, ATM, lavori, gang, armi, HUD e resource pack.
+# Dopo una modifica riavvia il server.
+
+carta:
+  # true: ogni cittadino ottiene la carta con /carta richiedi. false: serve un cancelliere.
+  autoservizio: true
+  # La prima carta e' gratis, le successive costano
+  costo-sostituzione: "25"
+
+atm:
+  # Quanto resta aperto lo sportello dopo aver mostrato la carta
+  sessione-secondi: 60
+
+stipendi:
+  intervallo-minuti: 15
+
+# I lavori sono nel file lavori.yml.
+
+polizia:
+  multa-massima: "5000"
+  multe-rapide: ["50", "150", "500"]
+  arresto-massimo-minuti: 30
+  # Le manette si aprono da sole dopo questo tempo
+  manette-massimo-minuti: 10
+  # Distanza massima dalla prigione per chi e' detenuto
+  raggio-prigione: 8
+
+soccorso:
+  secondi-a-terra: 90
+  # true: senza medici in servizio si muore normalmente
+  solo-con-medici-in-servizio: true
+  vita-dopo-rianimazione: 6
+  cura: 8
+  attesa-cura-secondi: 30
+
+# I clan dei regni si gestiscono dal Contatto (/clan npc per posizionarlo).
+# Non compaiono sopra la testa, in chat o nella lista dei giocatori.
+clan:
+  costo-fondazione: "2000"
+  membri-massimi: 12
+  fuoco-amico: false
+  # Quanto resta valida una proposta di assunzione
+  invito-secondi: 120
+  # Equipaggiamento di partenza: si ritira dal Contatto (uno a persona).
+  kit:
+    # Soldi messi nella cassa alla fondazione ("0" per niente)
+    cassa-iniziale: "1000"
+    # Quanti pacchetti da membro puo' ritirare ogni clan
+    membri: 5
+    capo:
+      spade: 3
+      scudi: 3
+      armatura: true      # elmo, corazza, gambali e schinieri di ferro
+      cibo: 16
+    membro:
+      spade: 3
+      scudi: 3
+      armatura: true
+      cibo: 16
+  # Armeria del Contatto: paga la cassa del clan. "oggetto" e' un materiale di Minecraft.
+  armeria:
+    - {oggetto: IRON_SWORD, nome: "Spada di ferro", prezzo: "150"}
+    - {oggetto: SHIELD, nome: "Scudo", prezzo: "120"}
+    - {oggetto: BOW, nome: "Arco", prezzo: "100"}
+    - {oggetto: ARROW, quantita: 16, nome: "Frecce (x16)", prezzo: "40"}
+    - {oggetto: IRON_AXE, nome: "Ascia di ferro", prezzo: "130"}
+    - {oggetto: IRON_HELMET, nome: "Elmo di ferro", prezzo: "200"}
+    - {oggetto: IRON_CHESTPLATE, nome: "Corazza di ferro", prezzo: "400"}
+    - {oggetto: IRON_LEGGINGS, nome: "Gambali di ferro", prezzo: "300"}
+    - {oggetto: IRON_BOOTS, nome: "Schinieri di ferro", prezzo: "160"}
+    - {oggetto: GOLDEN_CARROT, quantita: 8, nome: "Provviste (x8)", prezzo: "60"}
+
+# Armi di WeaponMechanics. "arma" e' il titolo scritto in cima al file di configurazione dell'arma.
+# Con le liste vuote non c'e' niente da configurare: le tue armi compaiono da sole.
+armi:
+  comando: "wm give %giocatore% %arma% 1"
+  # true: tutti possono usare le armi (di base WeaponMechanics le lascia usare solo agli OP)
+  permesso-per-tutti: true
+  # true: spegne l'invio automatico della resource pack di WeaponMechanics, che sostituirebbe
+  # quella di Scirocca. Le armi di Adryh hanno gia' la loro pack inviata da Scirocca.
+  disattiva-pack-weaponmechanics: true
+  attesa-polizia-secondi: 300
+  # Lista vuota ([]) = TUTTE le armi trovate in plugins/WeaponMechanics/weapons.
+  # Per sceglierle a mano sostituisci [] con voci come queste (arma = titolo nel file dell'arma):
+  #   polizia:
+  #     - arma: AK_47
+  #       nome: "AK-47"
+  #       prezzo: "0"
+  polizia: []
+  # Prezzo delle armi rilevate in automatico (la polizia non paga).
+  prezzo-predefinito: "1500"
+
+tutorial:
+  # Obbligatorio per chi non e' staff: lavoro -> lavorare -> forgiare le monete -> depositare.
+  attivo: true
+  # 0 = automatico (monete di un lingotto + commissione del fabbro)
+  monete-richieste: 0
+
+baratto:
+  attivo: true
+  # Distanza massima tra i due giocatori (blocchi)
+  distanza: 8
+  # Secondi per accettare la richiesta
+  scadenza: 30
+
+hud:
+  # La HUD in alto a destra (serve la resource pack inviata dal server)
+  schermo: true
+  # Vita, armatura, cibo e colpi sopra la hotbar. La resource pack nasconde i cuori:
+  # con false i giocatori restano senza indicatori.
+  barre: true
+  fuso-orario: "Europe/Rome"
+  tab: true
+  # Righe vuote sopra la lista giocatori (Tab): aumentale se finisce sotto l'HUD in alto, riducile se e' troppo bassa
+  tab-righe-sopra: 3
+  # Targhetta del ruolo sopra la testa e in chat
+  nametag: true
+  chat: true
+  aggiorna-secondi: 2
+  # Sopra le barre: puntina e nome della regione (si creano con /regione)
+  luogo: true
+  # Cosa si legge fuori da ogni regione
+  regione-predefinita: "Terre libere"
+
+pack:
+  # Il server ospita la resource pack e la manda a chi entra
+  invio-automatico: true
+  # 127.0.0.1 funziona solo sul tuo PC. Per gli amici: il tuo IP pubblico o dominio,
+  # con la porta qui sotto aperta sul router.
+  indirizzo: "127.0.0.1"
+  porta: 8163
+  # true: chi rifiuta la pack viene disconnesso
+  obbligatoria: false
+  icone: true
+
+essenziali:
+  # Quante home puo' salvarne ogni giocatore (lo staff non ha limite)
+  max-home: 3
+  # Secondi da fermi prima di /home, /spawn, /warp e /back (0 = subito). I VIP e lo staff partono senza attesa.
+  attesa-secondi: 5
+  # Quanto dura una richiesta /tpa
+  tpa-secondi: 60
+
+# Cosmetici medievali in 3D (comprabili da tutti dal Sarto, /png crea sarto)
+cosmetici:
+  cappello: "150"
+  cappuccio: "100"
+  elmo: "400"
+  mantello: "350"
+  faretra: "250"
+  zaino: "200"
+
+suoni:
+  # Suoni d'ambiente: camminata nel bosco e lupo che ulula (servono i suoni della resource pack)
+  ambiente: true
+  foresta-volume: 0.6
+  lupo-volume: 3.0
+  # Ogni quanti minuti (a caso tra i due valori) si sente il lupo, solo in foresta
+  lupo-min-minuti: 2
+  lupo-max-minuti: 3
+  # Quando e' "foresta": quanti tronchi entro quanti blocchi dal giocatore (le foreste sono custom, non conta il bioma)
+  alberi-raggio: 8
+  alberi-minimo: 6
+
+rig:
+  # Rotazione fissa dei modelli 3D (180 = davanti verso dove guardi). Se sono girati, prova 0, 90 o 270
+  rotazione-gradi: 180
+  # Altezza dal suolo a cui si aggancia il cosmetico sulla testa e sulle spalle (in blocchi)
+  altezza-testa: 1.75
+  altezza-spalle: 1.5
+
+stalle:
+  # Cavalli VIP 3D animati (un modello per grado): metti true solo se la resource pack ha le texture in textures/rig
+  cavalli-3d: false
+  # Entro quanti blocchi dallo Stalliere deve stare un punto di stalla (/stalla crea) per essere usato
+  raggio: 40
+  noleggio-minuti: 30
+  cavallo-noleggio: "15"
+  asino-noleggio: "8"
+  cavallo-acquisto: "600"
+  asino-acquisto: "300"
+  # Quante cavalcature comprate puo' avere ogni giocatore (massimo 5)
+  max-posseduti: 3
+  velocita-cavallo: 0.24
+  velocita-asino: 0.17
+  salto-cavallo: 0.7
+  salto-asino: 0.5
+
+anticheat:
+  attivo: true
+  # Avvisi a chi ha il permesso scirocca.anticheat.avvisi (di serie gli op) e nel log
+  avvisi: true
+  velocita: true
+  volo: true
+  raggio: true
+  autoclick: true
+  # Livello a cui chi sbaglia viene espulso (0 = mai)
+  espelli-livello: 30
