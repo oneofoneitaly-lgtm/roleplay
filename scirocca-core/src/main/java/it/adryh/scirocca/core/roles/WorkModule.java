@@ -60,6 +60,33 @@ public final class WorkModule implements SciroccaModule, Listener {
     private final Set<String> blockKeys = new HashSet<>();
     private final Set<String> placed = new HashSet<>();
     private final Map<UUID, Long> unpaid = new HashMap<>();
+    /** Azioni pagate dall'ultimo obiettivo raggiunto (per la HUD). */
+    private final Map<UUID, Integer> goalDone = new HashMap<>();
+
+    /** Dimensione dell'obiettivo del mestiere; 0 = spento. */
+    public int goalSize() {
+        return Math.max(0, city.settings().raw().getInt("hud.obiettivo"));
+    }
+
+    /** Che cosa si conta per quel mestiere (RACCOLTI, PESCATI...); null se il mestiere non e' pagato. */
+    public String goalVerb(String jobId) {
+        if (!rates.containsKey(jobId)) {
+            return null;
+        }
+        return switch (jobId) {
+            case "coltivatore" -> "RACCOLTI";
+            case "pescatore" -> "PESCATI";
+            case "minatore" -> "SCAVATI";
+            case "boscaiolo" -> "TAGLIATI";
+            case "cacciatore" -> "CACCIATI";
+            case "allevatore" -> "ALLEVATI";
+            default -> "LAVORI";
+        };
+    }
+
+    public int goalProgress(UUID id) {
+        return goalDone.getOrDefault(id, 0);
+    }
     /** Per giocatore: inizio finestra oraria e guadagno nella finestra. */
     private final Map<UUID, long[]> window = new HashMap<>();
     private final Map<UUID, Long> milked = new HashMap<>();
@@ -151,6 +178,20 @@ public final class WorkModule implements SciroccaModule, Listener {
             return;
         }
         slot[1] += amount;
+        int size = goalSize();
+        if (size > 0) {
+            int done = goalDone.merge(player.getUniqueId(), times, Integer::sum);
+            if (done >= size) {
+                goalDone.put(player.getUniqueId(), done % size);
+                int bonus = Math.max(0, city.settings().raw().getInt("hud.obiettivo-bonus"));
+                if (bonus > 0) {
+                    Coins.give(player, coins.coin(bonus));
+                }
+                player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.4f);
+                city.send(player, "role-info", Placeholder.unparsed("msg", "Obiettivo del mestiere raggiunto!"
+                        + (bonus > 0 ? " Ricevi " + bonus + " monete di bonus." : "")));
+            }
+        }
         amount = vips.boost(player, amount);
         unpaid.merge(player.getUniqueId(), amount, Long::sum);
         player.sendActionBar(city.messages().get("work-earn",
@@ -178,6 +219,7 @@ public final class WorkModule implements SciroccaModule, Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
+        goalDone.remove(event.getPlayer().getUniqueId());
         pay(event.getPlayer());
         unpaid.remove(event.getPlayer().getUniqueId());
         window.remove(event.getPlayer().getUniqueId());

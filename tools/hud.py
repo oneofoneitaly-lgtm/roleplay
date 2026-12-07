@@ -62,13 +62,22 @@ for _name, _art in zip(("avanti", "avanti-destra", "destra", "indietro-destra", 
                         _rotate(_rotate(_rotate(_up))), _rotate(_rotate(_rotate(_ne))))):
     ICONS.append(("freccia-" + _name, (230, 132, 38), "|".join(_art)))
 
+# Icone dello stato a destra (prigione, casa, cavalcatura, monete, obiettivo): in coda, dopo le frecce.
+ICONS += [
+    ("prigione", (170, 52, 60), "#######|#.#.#.#|#.#.#.#|#.#.#.#|#.#.#.#|#.#.#.#|#######"),
+    ("casa", (176, 110, 60), "...#...|..###..|.#####.|#######|##...##|##.#.##|##.#.##"),
+    ("cavalcatura", (122, 86, 52), "#.....#|#.....#|#.....#|#.....#|##...##|.#####.|..###.."),
+    ("moneta", (214, 158, 40), "..###..|.#...#.|#..#..#|#.###.#|#..#..#|.#...#.|..###.."),
+    ("obiettivo", (52, 160, 90), "#.###..|#.####.|#.#####|#.####.|#.###..|#......|#......"),
+]
+
 # Colori delle scritte: indice = componente blu del colore riservato (254, 253, indice).
 # (254, 251, indice) = stessa tinta ma al centro dello schermo (l'orologio in alto).
 TINTS = [("WHITE", "FFFFFF"), ("GRAY", "A9B2C4"), ("GREEN", "62DE86"), ("ROSSO", "FF5C5F"),
          ("ARANCIO", "FF9A45"), ("GIALLO", "FFD23F"), ("VERDE", "3ECF6B"), ("AZZURRO", "3FC1FF"),
          ("VIOLA", "C084FC"), ("BIANCO", "E9ECEF"), ("NERO", "8C93A3")]
 
-ROWS = 5
+ROWS = 7
 ROW_STEP = 18
 TOP = 4
 PILL_HEIGHT = 15

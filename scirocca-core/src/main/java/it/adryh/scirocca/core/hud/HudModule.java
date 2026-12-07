@@ -14,6 +14,7 @@ import it.adryh.scirocca.core.gang.Gang;
 import it.adryh.scirocca.core.gang.GangRules;
 import it.adryh.scirocca.core.gang.GangService;
 import it.adryh.scirocca.core.hud.HudCanvas.Icon;
+import it.adryh.scirocca.core.roles.Coins;
 import it.adryh.scirocca.core.hud.HudCanvas.Pill;
 import it.adryh.scirocca.core.hud.HudCanvas.Run;
 import it.adryh.scirocca.core.hud.HudCanvas.Text;
@@ -25,6 +26,7 @@ import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -86,6 +88,35 @@ public final class HudModule implements SciroccaModule, Listener {
     private final Map<UUID, Component> corners = new HashMap<>();
     /** Pannello del tutorial (destra) e freccia (centro in alto), scritti dal TutorialModule. */
     private final Map<UUID, Component> guides = new HashMap<>();
+    /** Righe di stato a destra (prigione, monete, obiettivo, casa, cavalcatura), solo quando servono. */
+    private final Map<UUID, Component> statuses = new HashMap<>();
+    private final Coins coins;
+    private java.util.function.ToLongFunction<UUID> jailSource = id -> 0;
+    private java.util.function.ToLongFunction<UUID> rentSource = id -> -1;
+    private java.util.function.Function<UUID, Ride> rideSource = id -> null;
+    private java.util.function.Function<UUID, Goal> goalSource = id -> null;
+
+    /** La cavalcatura in uso: nome e fine del noleggio (0 = di proprieta'). */
+    public record Ride(String name, long endsAt) { }
+
+    /** L'obiettivo del mestiere: che cosa si conta, quanti fatti, su quanti. */
+    public record Goal(String verb, int done, int size) { }
+
+    public void setJailSource(java.util.function.ToLongFunction<UUID> source) {
+        this.jailSource = source;
+    }
+
+    public void setRentSource(java.util.function.ToLongFunction<UUID> source) {
+        this.rentSource = source;
+    }
+
+    public void setRideSource(java.util.function.Function<UUID, Ride> source) {
+        this.rideSource = source;
+    }
+
+    public void setGoalSource(java.util.function.Function<UUID, Goal> source) {
+        this.goalSource = source;
+    }
     /** Data, banca e lavoro in alto al centro: si rifanno a ogni aggiornamento lento. */
     private final Map<UUID, Component> tops = new HashMap<>();
     /** Letta dal thread della chat: deve essere concorrente. */
@@ -120,6 +151,7 @@ public final class HudModule implements SciroccaModule, Listener {
     private int updates;
 
     public HudModule(City city, JobService jobs, GangService gangs, RegionModule regions) {
+        this.coins = new Coins(city.plugin());
         this.city = city;
         this.jobs = jobs;
         this.gangs = gangs;
@@ -179,6 +211,7 @@ public final class HudModule implements SciroccaModule, Listener {
         screens.clear();
         corners.clear();
         guides.clear();
+        statuses.clear();
         tops.clear();
         boards.clear();
         balances.clear();
@@ -204,6 +237,7 @@ public final class HudModule implements SciroccaModule, Listener {
         }
         corners.remove(player.getUniqueId());
         guides.remove(player.getUniqueId());
+        statuses.remove(player.getUniqueId());
         tops.remove(player.getUniqueId());
         boards.remove(player.getUniqueId());
         balances.remove(player.getUniqueId());
@@ -273,6 +307,7 @@ public final class HudModule implements SciroccaModule, Listener {
             boolean corner = city.settings().flag("hud.schermo");
             if (corner) {
                 corners.put(player.getUniqueId(), corner(player));
+                statuses.put(player.getUniqueId(), status(player));
                 tops.put(player.getUniqueId(), top(player));
             }
             if (corner || city.settings().flag("hud.barre")) {
@@ -378,6 +413,7 @@ public final class HudModule implements SciroccaModule, Listener {
         Component content = Component.empty()
                 .append(corners.getOrDefault(player.getUniqueId(), Component.empty()))
                 .append(guides.getOrDefault(player.getUniqueId(), Component.empty()))
+                .append(statuses.getOrDefault(player.getUniqueId(), Component.empty()))
                 .append(tops.getOrDefault(player.getUniqueId(), Component.empty()))
                 .append(bars(player))
                 .append(place(player));
@@ -490,6 +526,63 @@ public final class HudModule implements SciroccaModule, Listener {
             corner = corner.append(glyphs(run, font, run.tint().marker()));
         }
         return corner;
+    }
+
+
+    private static String span(long millis) {
+        long minutes = (millis + 59_999) / 60_000;
+        if (millis < 60_000) {
+            return Math.max(1, (millis + 999) / 1000) + " S";
+        }
+        if (minutes < 60) {
+            return minutes + " MIN";
+        }
+        long hours = (millis + 3_599_999) / 3_600_000;
+        if (hours < 48) {
+            return hours + " ORE";
+        }
+        return (millis + 86_399_999) / 86_400_000 + " GIORNI";
+    }
+
+    /**
+     * Le righe sotto il clan, solo quando servono: pena in prigione, monete in tasca, obiettivo del mestiere,
+     * affitto della casa, cavalcatura. Durante il tutorial non compaiono (il pannello del tutorial occupa il posto).
+     */
+    private Component status(Player player) {
+        UUID id = player.getUniqueId();
+        if (guides.containsKey(id)) {
+            return Component.empty();
+        }
+        List<Object[]> lines = new ArrayList<>();
+        long jail = jailSource.applyAsLong(id);
+        if (jail > 0) {
+            lines.add(new Object[] {Icon.PRISON, "IN PRIGIONE " + span(jail), Tint.ROSSO});
+        }
+        int money = coins.count(player.getInventory(), false);
+        if (money > 0) {
+            lines.add(new Object[] {Icon.COIN, "MONETE " + money, Tint.GIALLO});
+        }
+        Goal goal = goalSource.apply(id);
+        if (goal != null && goal.size() > 0) {
+            lines.add(new Object[] {Icon.GOAL, goal.verb() + " " + goal.done() + "/" + goal.size(), Tint.VERDE});
+        }
+        long rent = rentSource.applyAsLong(id);
+        if (rent >= 0) {
+            lines.add(new Object[] {Icon.HOME, "CASA " + span(rent), rent < 86_400_000L ? Tint.ROSSO : Tint.ARANCIO});
+        }
+        Ride ride = rideSource.apply(id);
+        if (ride != null) {
+            String name = ride.name().length() > 12 ? ride.name().substring(0, 12) : ride.name();
+            lines.add(new Object[] {Icon.MOUNT, ride.endsAt() > 0
+                    ? name + " " + span(Math.max(0, ride.endsAt() - System.currentTimeMillis())) : name, Tint.AZZURRO});
+        }
+        Component result = Component.empty();
+        for (int i = 0; i < lines.size() && i < 5; i++) {
+            Object[] line = lines.get(i);
+            result = result.append(runs(HudCanvas.row((Icon) line[0], List.of(new Text((String) line[1], (Tint) line[2])), 96),
+                    Key.key("scirocca", "hud_" + (2 + i))));
+        }
+        return result;
     }
 
     /** Sopra le barre, al centro: una puntina e il nome della regione in cui si trova il giocatore. */

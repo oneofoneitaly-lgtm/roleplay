@@ -67,6 +67,19 @@ public final class HouseModule implements SciroccaModule, Listener, TabExecutor 
     private final City city;
     private final HologramModule holograms;
     private final Map<String, House> houses = new LinkedHashMap<>();
+
+    /** Millisecondi che mancano alla scadenza dell'affitto piu' vicino del giocatore; -1 se non ha case (per la HUD). */
+    public long rentLeftMillis(UUID id) {
+        long best = -1;
+        long now = System.currentTimeMillis();
+        for (House h : houses.values()) {
+            if (!h.free() && id.equals(h.owner)) {
+                long left = Math.max(0, h.expires - now);
+                best = best < 0 ? left : Math.min(best, left);
+            }
+        }
+        return best;
+    }
     private final Map<UUID, Location> first = new HashMap<>();
     private final Map<UUID, Location> second = new HashMap<>();
     private final NamespacedKey wandKey;

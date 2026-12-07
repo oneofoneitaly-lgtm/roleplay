@@ -1,0 +1,90 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        " ": 4,
+        "\uf000": -1,
+        "\uf010": 1,
+        "\uf001": -2,
+        "\uf011": 2,
+        "\uf002": -4,
+        "\uf012": 4,
+        "\uf003": -8,
+        "\uf013": 8,
+        "\uf004": -16,
+        "\uf014": 16,
+        "\uf005": -32,
+        "\uf015": 32,
+        "\uf006": -64,
+        "\uf016": 64,
+        "\uf007": -128,
+        "\uf017": 128,
+        "\uf008": -256,
+        "\uf018": 256
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:hud/lettere.png",
+      "ascent": -106,
+      "height": 7,
+      "chars": [
+        "ABCDEFGH",
+        "IJKLMNOP",
+        "QRSTUVWX",
+        "YZ012345",
+        "6789.,:!",
+        "'-+/()?_",
+        "&#\u20ac\u0000\u0000\u0000\u0000\u0000"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:hud/riquadro.png",
+      "ascent": -102,
+      "height": 15,
+      "chars": [
+        "\ue200",
+        "\ue201",
+        "\ue210",
+        "\ue211",
+        "\ue212",
+        "\ue213",
+        "\ue214",
+        "\ue215",
+        "\ue216",
+        "\ue217"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "scirocca:hud/icone.png",
+      "ascent": -104,
+      "height": 11,
+      "chars": [
+        "\ue220",
+        "\ue221",
+        "\ue222",
+        "\ue223",
+        "\ue224",
+        "\ue225",
+        "\ue226",
+        "\ue227",
+        "\ue228",
+        "\ue229",
+        "\ue22a",
+        "\ue22b",
+        "\ue22c",
+        "\ue22d",
+        "\ue22e",
+        "\ue22f",
+        "\ue230",
+        "\ue231",
+        "\ue232",
+        "\ue233",
+        "\ue234"
+      ]
+    }
+  ]
+}

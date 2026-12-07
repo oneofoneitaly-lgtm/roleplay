@@ -149,11 +149,13 @@ public final class Main extends JavaPlugin implements SciroccaApi {
         VipModule vips = new VipModule(city);
         modules.register(vips);
         modules.register(new JobsModule(city, jobs, restraints, atm, () -> modules.isEnabled("atm"), places, vips));
-        modules.register(new PoliceModule(city, jobs, restraints, places));
+        PoliceModule police = new PoliceModule(city, jobs, restraints, places);
+        modules.register(police);
         modules.register(new MedicModule(city, jobs, restraints));
         modules.register(new MestieriModule(city, jobs));
         modules.register(new CommerceModule(city, jobs));
-        modules.register(new WorkModule(city, jobs, vips));
+        WorkModule work = new WorkModule(city, jobs, vips);
+        modules.register(work);
         ZeccaModule zecca = new ZeccaModule(city, jobs);
         modules.register(zecca);
         modules.register(new GuidaModule(city, jobs));
@@ -162,7 +164,8 @@ public final class Main extends JavaPlugin implements SciroccaApi {
         modules.register(new SetupModule(city));
         HologramModule holograms = new HologramModule(city);
         modules.register(holograms);
-        modules.register(new HouseModule(city, holograms, vips));
+        HouseModule houses = new HouseModule(city, holograms, vips);
+        modules.register(houses);
         modules.register(new ExtrasModule(city, vips));
         modules.register(new it.adryh.scirocca.core.extras.AmbientModule(city));
         it.adryh.scirocca.core.rig.RigModule rigs = new it.adryh.scirocca.core.rig.RigModule(city);
@@ -180,6 +183,18 @@ public final class Main extends JavaPlugin implements SciroccaApi {
         modules.register(regions);
         HudModule hud = new HudModule(city, jobs, gangs, regions);
         modules.register(hud);
+        hud.setJailSource(police::jailLeftMillis);
+        hud.setRentSource(houses::rentLeftMillis);
+        hud.setRideSource(id -> {
+            var ride = stables.rideOf(id);
+            return ride == null ? null : new HudModule.Ride(ride.name(), ride.endsAt());
+        });
+        hud.setGoalSource(id -> {
+            int size = work.goalSize();
+            org.bukkit.entity.Player online = org.bukkit.Bukkit.getPlayer(id);
+            String verb = online == null || size <= 0 ? null : work.goalVerb(jobs.of(id).id());
+            return verb == null ? null : new HudModule.Goal(verb, work.goalProgress(id), size);
+        });
         modules.register(new it.adryh.scirocca.core.barter.BarterModule(city));
         modules.register(new it.adryh.scirocca.core.tutorial.TutorialModule(city, jobs, hud, npcs, places));
         modules.register(new EssentialsModule(city, vips));

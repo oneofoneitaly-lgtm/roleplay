@@ -67,6 +67,24 @@ public final class StableModule implements SciroccaModule, Listener, TabExecutor
     private final Map<UUID, List<String>> owned = new HashMap<>();
     /** Cavalcatura fuori dalla stalla: giocatore -> animale. */
     private final Map<UUID, Active> active = new HashMap<>();
+
+    /** La cavalcatura in uso: nome e fine del noleggio (0 = di proprieta'). Per la HUD. */
+    public record Ride(String name, long endsAt) { }
+
+    public Ride rideOf(UUID id) {
+        Active a = active.get(id);
+        if (a == null) {
+            return null;
+        }
+        org.bukkit.entity.Entity horse = Bukkit.getEntity(a.horse);
+        if (horse == null || !horse.isValid()) {
+            return null;
+        }
+        net.kyori.adventure.text.Component name = horse.customName();
+        String plain = name == null ? "Cavalcatura"
+                : net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(name);
+        return new Ride(plain, a.endsAt);
+    }
     /** Animale -> giocatore, per riconoscere le cavalcature della stalla. */
     private final Map<UUID, UUID> byHorse = new HashMap<>();
     private BukkitTask ticker;

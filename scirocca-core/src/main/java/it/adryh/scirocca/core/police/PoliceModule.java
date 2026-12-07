@@ -68,6 +68,12 @@ public final class PoliceModule implements SciroccaModule, Listener, InspectionP
     private final Map<UUID, Long> cuffedUntil = new HashMap<>();
     /** Detenuti connessi con l'istante di scarcerazione. */
     private final Map<UUID, Long> jailedUntil = new HashMap<>();
+
+    /** Millisecondi che mancano alla fine della pena; 0 se non e' in prigione (per la HUD). */
+    public long jailLeftMillis(UUID id) {
+        Long until = jailedUntil.get(id);
+        return until == null ? 0 : Math.max(0, until - System.currentTimeMillis());
+    }
     private final Map<UUID, Long> lastCuff = new HashMap<>();
     private final Map<UUID, Long> lastArmory = new HashMap<>();
     private final Map<UUID, Long> pilloryUntil = new HashMap<>();

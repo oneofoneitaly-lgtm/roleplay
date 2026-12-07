@@ -106,6 +106,10 @@ baratto:
 hud:
   # La HUD in alto a destra (serve la resource pack inviata dal server)
   schermo: true
+  # Obiettivo del mestiere a destra: quante azioni pagate formano un obiettivo (0 = spento).
+  obiettivo: 30
+  # Monete d'oro di bonus quando lo raggiungi (0 = nessun bonus).
+  obiettivo-bonus: 0
   # Vita, armatura, cibo e colpi sopra la hotbar. La resource pack nasconde i cuori:
   # con false i giocatori restano senza indicatori.
   barre: true

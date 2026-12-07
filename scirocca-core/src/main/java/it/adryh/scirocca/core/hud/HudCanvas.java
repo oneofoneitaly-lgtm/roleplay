@@ -45,7 +45,7 @@ final class HudCanvas {
 
     /** L'ordine è quello di {@code ICONS} in tools/hud.py. */
     enum Icon { BANK, JOB, DUTY, CLAN, ONLINE, CLOCK, PIN, GUIDE, ARROW_0, ARROW_1, ARROW_2, ARROW_3, ARROW_4,
-        ARROW_5, ARROW_6, ARROW_7;
+        ARROW_5, ARROW_6, ARROW_7, PRISON, HOME, MOUNT, COIN, GOAL;
 
         /** La freccia che indica il settore (0 = avanti, poi in senso orario ogni 45 gradi). */
         static Icon arrow(int sector) {
