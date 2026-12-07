@@ -90,6 +90,19 @@ armi:
   # Prezzo delle armi rilevate in automatico (la polizia non paga).
   prezzo-predefinito: "1500"
 
+tutorial:
+  # Obbligatorio per chi non e' staff: lavoro -> lavorare -> forgiare le monete -> depositare.
+  attivo: true
+  # 0 = automatico (monete di un lingotto + commissione del fabbro)
+  monete-richieste: 0
+
+baratto:
+  attivo: true
+  # Distanza massima tra i due giocatori (blocchi)
+  distanza: 8
+  # Secondi per accettare la richiesta
+  scadenza: 30
+
 hud:
   # La HUD in alto a destra (serve la resource pack inviata dal server)
   schermo: true

@@ -44,7 +44,14 @@ final class HudCanvas {
             'I', 4, '.', 2, ',', 3, ':', 2, '!', 2, '\'', 2, '-', 4, '(', 3, ')', 3, ' ', 4);
 
     /** L'ordine è quello di {@code ICONS} in tools/hud.py. */
-    enum Icon { BANK, JOB, DUTY, CLAN, ONLINE, CLOCK, PIN }
+    enum Icon { BANK, JOB, DUTY, CLAN, ONLINE, CLOCK, PIN, GUIDE, ARROW_0, ARROW_1, ARROW_2, ARROW_3, ARROW_4,
+        ARROW_5, ARROW_6, ARROW_7;
+
+        /** La freccia che indica il settore (0 = avanti, poi in senso orario ogni 45 gradi). */
+        static Icon arrow(int sector) {
+            return values()[ARROW_0.ordinal() + Math.floorMod(sector, 8)];
+        }
+    }
 
     /** Colore di una scritta: la posizione è quella di {@code TINTS} in tools/hud.py. */
     enum Tint { WHITE, GRAY, GREEN, ROSSO, ARANCIO, GIALLO, VERDE, AZZURRO, VIOLA, BIANCO, NERO;

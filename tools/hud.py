@@ -43,7 +43,24 @@ ICONS = [
     ("ora", (24, 163, 176), ".#####.|###.###|###.###|###...#|#######|#######|.#####."),
     # puntina da appendere: testa tonda e ago
     ("luogo", (206, 84, 52), "..###..|.#####.|.#####.|..###..|...#...|...#...|...#..."),
+    # libro del tutorial
+    ("guida", (64, 112, 214), ".#####.|##.#..#|##.#.##|##.#..#|##.#.##|##.#..#|.#####."),
 ]
+# Frecce della guida: 8 direzioni, dalla freccia dritta in avanti in senso orario. L'ordine e' quello di HudCanvas.Icon.
+ARROW_UP = ["...#...", "..###..", ".#####.", "#.###.#", "..###..", "..###..", "..###.."]
+ARROW_DIAGONAL = ["..#####", "...####", "..#.###", ".###.##", "###..#.", "##.....", "#......"]
+
+
+def _rotate(art):
+    return ["".join(art[6 - x][y] for x in range(7)) for y in range(7)]
+
+
+_up, _ne = ARROW_UP, ARROW_DIAGONAL
+for _name, _art in zip(("avanti", "avanti-destra", "destra", "indietro-destra", "indietro", "indietro-sinistra",
+                        "sinistra", "avanti-sinistra"),
+                       (_up, _ne, _rotate(_up), _rotate(_ne), _rotate(_rotate(_up)), _rotate(_rotate(_ne)),
+                        _rotate(_rotate(_rotate(_up))), _rotate(_rotate(_rotate(_ne))))):
+    ICONS.append(("freccia-" + _name, (230, 132, 38), "|".join(_art)))
 
 # Colori delle scritte: indice = componente blu del colore riservato (254, 253, indice).
 # (254, 251, indice) = stessa tinta ma al centro dello schermo (l'orologio in alto).

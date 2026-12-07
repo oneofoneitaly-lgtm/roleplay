@@ -27,13 +27,19 @@ SC = ROOT / "scirocca"
 MC = ROOT / "minecraft"
 TEX = "scirocca:item/medievale"
 ATLAS = 64  # larghezza della texture a tessere (4 colonne da 16)
-ATLAS_H = 80  # altezza (5 righe)
+ATLAS_H = 128  # altezza (8 righe)
 
 # ------------------------------------------------------------------ tessere
 
 TILES = ["lama", "acciaio", "ferro_scuro", "ottone", "cuoio", "legno_chiaro", "legno_scuro", "rosso",
          "oro", "corda", "lama_legno", "argento", "moneta", "lingotto", "tela", "borchia", "cuoio_liscio",
-         "lama_diamante", "diamante"]
+         "lama_diamante", "diamante", "pietra", "carbone", "carbone_vegetale", "ferro_grezzo", "oro_grezzo",
+         "rame_grezzo", "lingotto_ferro", "lingotto_oro", "lingotto_rame", "smeraldo", "lapislazzuli",
+         "polvere_rossa"]
+
+
+EXTRA_TILES = {"pietra", "carbone", "carbone_vegetale", "ferro_grezzo", "oro_grezzo", "rame_grezzo", "lingotto_ferro",
+               "lingotto_oro", "lingotto_rame", "smeraldo", "lapislazzuli", "polvere_rossa"}
 
 
 def tile_region(name):
@@ -63,6 +69,8 @@ def _fill(image, base, spread, seed, vertical=False, streak=0):
 
 
 def make_tile(name):
+    if name in EXTRA_TILES:
+        return make_extra_tile(name)
     image = Image.new("RGBA", (16, 16))
     px = image.putpixel
     if name == "lama":
@@ -156,6 +164,72 @@ def make_tile(name):
         _fill(image, (96, 100, 112), 6, 16)
         d = ImageDraw.Draw(image)
         d.ellipse([3, 3, 12, 12], fill=(206, 212, 222, 255), outline=(60, 62, 70, 255))
+    return image
+
+
+def _speckle(image, color, count, seed):
+    rng = _noise(seed)
+    for _ in range(count):
+        x, y = rng.randint(1, 14), rng.randint(1, 14)
+        image.putpixel((x, y), color + (255,))
+        if rng.random() < 0.5 and x < 15:
+            image.putpixel((x + 1, y), color + (255,))
+
+
+def _ingot_tile(image, base, light, dark):
+    _fill(image, base, 8, 31)
+    d = ImageDraw.Draw(image)
+    d.rectangle([2, 3, 13, 12], outline=dark + (255,))
+    d.line([(4, 5), (11, 5)], fill=light + (255,))
+    d.line([(4, 10), (11, 10)], fill=dark + (255,))
+    d.rectangle([6, 6, 9, 9], fill=tuple(int(c * 0.88) for c in base) + (255,))
+
+
+def make_extra_tile(name):
+    image = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(image)
+    if name == "pietra":
+        _fill(image, (126, 126, 130), 10, 41, streak=3)
+        d.line([(2, 4), (8, 6)], fill=(84, 84, 90, 255))
+        d.line([(9, 11), (14, 9)], fill=(84, 84, 90, 255))
+        _speckle(image, (170, 170, 176), 10, 42)
+    elif name == "carbone":
+        _fill(image, (34, 34, 40), 7, 43)
+        _speckle(image, (96, 98, 110), 14, 44)
+        d.line([(0, 0), (15, 0)], fill=(70, 72, 84, 255))
+    elif name == "carbone_vegetale":
+        _fill(image, (56, 44, 42), 7, 45, vertical=True, streak=4)
+        _speckle(image, (110, 90, 82), 10, 46)
+        d.line([(3, 0), (3, 15)], fill=(32, 26, 26, 255))
+        d.line([(10, 0), (10, 15)], fill=(32, 26, 26, 255))
+    elif name == "ferro_grezzo":
+        _fill(image, (122, 114, 108), 9, 47)
+        _speckle(image, (224, 168, 128), 22, 48)
+    elif name == "oro_grezzo":
+        _fill(image, (122, 114, 108), 9, 49)
+        _speckle(image, (252, 222, 70), 24, 50)
+    elif name == "rame_grezzo":
+        _fill(image, (122, 114, 108), 9, 51)
+        _speckle(image, (214, 112, 64), 18, 52)
+        _speckle(image, (84, 188, 150), 6, 53)
+    elif name == "lingotto_ferro":
+        _ingot_tile(image, (206, 210, 220), (248, 250, 255), (120, 126, 140))
+    elif name == "lingotto_oro":
+        _ingot_tile(image, (240, 194, 60), (255, 238, 140), (170, 120, 24))
+    elif name == "lingotto_rame":
+        _ingot_tile(image, (210, 118, 74), (250, 178, 130), (130, 66, 38))
+    elif name == "smeraldo":
+        _fill(image, (38, 188, 92), 10, 54, vertical=True, streak=3)
+        d.line([(0, 0), (15, 0)], fill=(190, 255, 210, 255))
+        d.line([(0, 15), (15, 15)], fill=(18, 110, 52, 255))
+        d.line([(4, 3), (4, 12)], fill=(120, 240, 160, 255))
+    elif name == "lapislazzuli":
+        _fill(image, (36, 66, 168), 12, 55)
+        _speckle(image, (206, 224, 255), 12, 56)
+        d.line([(0, 15), (15, 15)], fill=(20, 36, 110, 255))
+    elif name == "polvere_rossa":
+        _fill(image, (190, 22, 22), 10, 57)
+        _speckle(image, (255, 96, 70), 20, 58)
     return image
 
 
@@ -263,17 +337,21 @@ BLOCKLIKE = {
     "head": {"rotation": [0, 0, 0], "translation": [0, 13, 0], "scale": [1, 1, 1]},
 }
 
-# Scudo: lo scudo di serie ha il centro sull'angolo del blocco (0,0,0) e queste trasformazioni: il modello
-# viene quindi centrato sullo zero (vedi shield()) cosi' le stesse trasformazioni lo mettono nel braccio giusto.
-SHIELD_DISPLAY = {
-    "thirdperson_righthand": {"rotation": [0, 90, 0], "translation": [10, 6, -4], "scale": [1, 1, 1]},
-    "thirdperson_lefthand": {"rotation": [0, 90, 0], "translation": [10, 6, 12], "scale": [1, 1, 1]},
-    "firstperson_righthand": {"rotation": [0, 180, 5], "translation": [-10, 2, -10], "scale": [1.25, 1.25, 1.25]},
-    "firstperson_lefthand": {"rotation": [0, 180, 5], "translation": [10, 0, -10], "scale": [1.25, 1.25, 1.25]},
-    "gui": {"rotation": [15, -25, -5], "translation": [2, 3, 0], "scale": [0.65, 0.65, 0.65]},
-    "ground": {"rotation": [0, 0, 0], "translation": [4, 4, 2], "scale": [0.25, 0.25, 0.25]},
-    "fixed": {"rotation": [0, 180, 0], "translation": [-2, 4, -5], "scale": [0.5, 0.5, 0.5]},
+# Scudo, tenuto come uno scudo: la faccia decorata davanti, in piedi, vicino al corpo (rotazione [90,0,180] in terza
+# persona: senza, il piatto restava orizzontale e sporgeva in avanti come un vassoio). Destra e sinistra uguali.
+_SHIELD_BASE = {
+    "gui": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.95, 0.95, 0.95]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
+    "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7], "scale": [1, 1, 1]},
+    "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
 }
+_TP = {"rotation": [90, 0, 180], "translation": [0, 5, 1], "scale": [0.9, 0.9, 0.9]}
+_FP = {"rotation": [0, 180, 0], "translation": [0, 3, 0], "scale": [0.8, 0.8, 0.8]}
+_FP_BLOCK = {"rotation": [0, 180, 0], "translation": [0, 7, 0], "scale": [0.9, 0.9, 0.9]}
+SHIELD_DISPLAY = {**_SHIELD_BASE, "thirdperson_righthand": _TP, "thirdperson_lefthand": _TP,
+                  "firstperson_righthand": _FP, "firstperson_lefthand": _FP}
+SHIELD_BLOCK_DISPLAY = {**_SHIELD_BASE, "thirdperson_righthand": _TP, "thirdperson_lefthand": _TP,
+                        "firstperson_righthand": _FP_BLOCK, "firstperson_lefthand": _FP_BLOCK}
 
 
 # ------------------------------------------------------------------ armi
@@ -331,20 +409,7 @@ def sword_diamond():
     ]
 
 
-def centered(elements, k=1.3):
-    """Sposta gli elementi con il centro sullo zero e li ingrandisce in larghezza e altezza (non nello spessore)."""
-    for element in elements:
-        for key in ("from", "to"):
-            x, y, z = element[key]
-            element[key] = [round((x - 8) * k, 3), round((y - 8) * k, 3), round(z - 8 + 0.5, 3)]
-    return elements
-
-
 def shield():
-    return centered(_shield_parts())
-
-
-def _shield_parts():
     return [
         box(3, 8, 7, 13, 15, 9, "rosso", sides={"east": "legno_scuro", "west": "legno_scuro", "up": "legno_scuro",
                                                  "down": "legno_scuro", "south": "rosso", "north": "legno_chiaro"}),
@@ -502,6 +567,116 @@ def pouch():
     ]
 
 
+# ------------------------------------------------------------------ piccone, ascia e materiali
+
+def _handle(wood="legno_scuro", bright="legno_chiaro"):
+    sides = {"east": bright, "west": bright, "up": bright, "down": wood}
+    d = True
+    return [
+        box(6.8, -2.2, 6.8, 9.2, 0.4, 9.2, "ottone", diagonal=d),                             # pomo
+        box(7.1, 0.4, 7.1, 8.9, 4.8, 8.9, "cuoio", diagonal=d),                              # impugnatura
+        box(7.2, 4.8, 7.3, 8.8, 12.8, 8.7, wood, sides=sides, diagonal=d),                    # manico
+        box(6.9, 5.0, 6.95, 9.1, 5.7, 9.05, "cuoio", diagonal=d),                            # legatura
+    ]
+
+
+def pickaxe(head, edge, bright):
+    d = True
+    sides = {"east": bright, "west": bright, "up": bright, "down": edge}
+    return _handle() + [
+        box(6.6, 12.0, 6.9, 9.4, 14.2, 9.1, "ferro_scuro", diagonal=d),                      # bocchetta
+        box(5.0, 13.0, 7.1, 11.0, 15.0, 8.9, head, sides=sides, diagonal=d),                 # testa centrale
+        box(3.2, 12.2, 7.2, 5.0, 14.4, 8.8, head, sides=sides, diagonal=d),                  # bracci che scendono
+        box(11.0, 12.2, 7.2, 12.8, 14.4, 8.8, head, sides=sides, diagonal=d),
+        box(2.0, 10.6, 7.3, 3.4, 12.8, 8.7, head, sides=sides, diagonal=d),
+        box(12.6, 10.6, 7.3, 14.0, 12.8, 8.7, head, sides=sides, diagonal=d),
+        box(1.4, 9.0, 7.45, 2.4, 11.0, 8.55, edge, diagonal=d),                              # punte
+        box(13.6, 9.0, 7.45, 14.6, 11.0, 8.55, edge, diagonal=d),
+        box(6.9, 14.9, 7.4, 9.1, 15.5, 8.6, "ottone", diagonal=d),                           # fregio
+    ]
+
+
+def axe(head, edge, bright):
+    d = True
+    sides = {"east": bright, "west": bright, "up": bright, "down": edge}
+    return _handle() + [
+        box(6.6, 10.6, 6.9, 9.4, 14.6, 9.1, "ferro_scuro", diagonal=d),                      # bocchetta
+        box(9.4, 11.2, 7.25, 12.2, 15.2, 8.75, head, sides=sides, diagonal=d),                # corpo della lama
+        box(12.2, 9.8, 7.4, 13.6, 16.8, 8.6, edge, sides={"east": edge, "west": edge}, diagonal=d),  # filo
+        box(13.6, 10.4, 7.5, 14.2, 16.0, 8.5, edge, diagonal=d),
+        box(5.0, 11.6, 7.15, 6.6, 14.0, 8.85, "ferro_scuro", diagonal=d),                    # dorso
+        box(6.9, 14.6, 7.4, 9.1, 15.4, 8.6, "ottone", diagonal=d),
+    ]
+
+
+def lump(tile, light=None):
+    top = {"up": light or tile}
+    return [
+        box(3.4, 2.6, 4.0, 9.4, 8.2, 9.8, tile, sides=top),
+        box(8.0, 2.6, 6.0, 13.0, 7.2, 11.6, tile, sides=top),
+        box(5.2, 7.0, 6.4, 10.6, 11.6, 11.8, tile, sides=top),
+        box(7.2, 5.8, 3.6, 11.6, 9.6, 8.4, tile, sides=top),
+        box(2.8, 2.6, 8.4, 6.8, 5.8, 12.4, tile, sides=top),
+    ]
+
+
+def ingot_of(tile):
+    return [
+        box(3, 3.5, 5.5, 13, 7, 10.5, tile),
+        box(4.2, 7, 6.3, 11.8, 8.8, 9.7, tile),
+    ]
+
+
+def diamond_gem(tile, light):
+    return [
+        box(6.6, 1.8, 6.9, 9.4, 3.2, 9.1, tile),
+        box(5.4, 3.2, 6.7, 10.6, 5.2, 9.3, tile),
+        box(4.0, 5.2, 6.5, 12.0, 8.2, 9.5, tile),
+        box(3.0, 8.2, 6.5, 13.0, 10.0, 9.5, tile, sides={"up": light}),
+        box(4.6, 10.0, 6.6, 11.4, 11.6, 9.4, light),
+        box(6.0, 11.6, 6.8, 10.0, 12.4, 9.2, light),
+    ]
+
+
+def emerald_gem():
+    return [
+        box(5.6, 2.2, 6.8, 10.4, 3.4, 9.2, "smeraldo"),
+        box(4.6, 3.4, 6.6, 11.4, 12.6, 9.4, "smeraldo"),
+        box(5.6, 12.6, 6.8, 10.4, 13.8, 9.2, "smeraldo"),
+        box(6.4, 5.0, 9.4, 9.6, 11.0, 9.7, "smeraldo", sides={"south": "diamante"}),
+    ]
+
+
+def lapis_nugget():
+    return [
+        box(3.6, 2.4, 4.4, 8.6, 6.6, 9.4, "lapislazzuli"),
+        box(7.8, 2.4, 6.4, 12.6, 5.8, 11.2, "lapislazzuli"),
+        box(5.2, 6.4, 6.0, 9.8, 10.2, 10.6, "lapislazzuli"),
+        box(9.0, 5.4, 4.0, 12.4, 8.4, 7.4, "lapislazzuli"),
+    ]
+
+
+def redstone_pile():
+    t = "polvere_rossa"
+    return [
+        box(3.0, 1.6, 4.0, 8.0, 3.0, 8.4, t),
+        box(7.0, 1.6, 6.0, 13.0, 3.4, 10.8, t),
+        box(4.4, 1.6, 8.0, 9.4, 3.8, 12.2, t),
+        box(5.8, 3.0, 6.2, 9.4, 5.2, 9.2, t),
+        box(8.6, 3.2, 8.0, 11.6, 4.6, 10.6, t),
+        box(9.4, 1.6, 3.4, 12.6, 2.8, 6.8, t),
+    ]
+
+
+TOOL_HEADS = {
+    "wooden": ("legno_chiaro", "legno_scuro", "legno_chiaro"),
+    "stone": ("pietra", "ferro_scuro", "pietra"),
+    "iron": ("argento", "acciaio", "argento"),
+    "golden": ("oro", "ottone", "oro"),
+    "diamond": ("diamante", "lama_diamante", "diamante"),
+}
+
+
 # ------------------------------------------------------------------ definizioni degli oggetti
 
 def item_def(name, namespace="scirocca"):
@@ -518,6 +693,7 @@ MODELS = {
     "spada_ferro": (sword_iron, HAND_SWORD, "front"),
     "spada_diamante": (sword_diamond, HAND_SWORD, "front"),
     "scudo": (shield, SHIELD_DISPLAY, "front"),
+    "scudo_parata": (shield, SHIELD_BLOCK_DISPLAY, "front"),
     "arco": (lambda: bow(0), HAND_BOW, "front"),
     "arco_teso_0": (lambda: bow(0.8), HAND_BOW, "front"),
     "arco_teso_1": (lambda: bow(1.9), HAND_BOW, "front"),
@@ -530,6 +706,25 @@ MODELS = {
     "lingotto": (ingot, BLOCKLIKE, "side"),
     "sacchetto": (pouch, BLOCKLIKE, "side"),
 }
+for _name, (_head, _edge, _bright) in TOOL_HEADS.items():
+    MODELS[f"piccone_{_name}"] = (lambda h=_head, e=_edge, b=_bright: pickaxe(h, e, b), HAND_SWORD, "front")
+    MODELS[f"ascia_{_name}"] = (lambda h=_head, e=_edge, b=_bright: axe(h, e, b), HAND_SWORD, "front")
+MATERIALS = {
+    "coal": ("carbone_pezzo", lambda: lump("carbone", "carbone_vegetale")),
+    "charcoal": ("carbone_vegetale", lambda: lump("carbone_vegetale", "carbone")),
+    "raw_iron": ("ferro_grezzo", lambda: lump("ferro_grezzo")),
+    "raw_gold": ("oro_grezzo", lambda: lump("oro_grezzo")),
+    "raw_copper": ("rame_grezzo", lambda: lump("rame_grezzo")),
+    "iron_ingot": ("ferro_lingotto", lambda: ingot_of("lingotto_ferro")),
+    "gold_ingot": ("oro_lingotto", lambda: ingot_of("lingotto_oro")),
+    "copper_ingot": ("rame_lingotto", lambda: ingot_of("lingotto_rame")),
+    "diamond": ("diamante_gemma", lambda: diamond_gem("diamante", "lama_diamante")),
+    "emerald": ("smeraldo_gemma", emerald_gem),
+    "lapis_lazuli": ("lapislazzuli_pezzo", lapis_nugget),
+    "redstone": ("polvere_rossa_mucchio", redstone_pile),
+}
+for _vanilla, (_name, _builder) in MATERIALS.items():
+    MODELS[_name] = (_builder, BLOCKLIKE, "side")
 
 
 def write_models():
@@ -539,10 +734,18 @@ def write_models():
     overrides = {"wooden_sword": "spada_legno", "iron_sword": "spada_ferro", "diamond_sword": "spada_diamante", "iron_helmet": "elmo_ferro",
                  "iron_chestplate": "corazza_ferro", "iron_leggings": "gambali_ferro",
                  "iron_boots": "schinieri_ferro"}
+    for kind, ours_kind in (("pickaxe", "piccone"), ("axe", "ascia")):
+        for material in TOOL_HEADS:
+            overrides[f"{material}_{kind}"] = f"{ours_kind}_{material}"
+    for vanilla, (ours, _) in MATERIALS.items():
+        overrides[vanilla] = ours
     for vanilla, ours in overrides.items():
         write_json(MC / "items" / f"{vanilla}.json", item_def(ours))
     # scudo (anche in parata)
-    write_json(MC / "items" / "shield.json", item_def("scudo"))
+    write_json(MC / "items" / "shield.json", {"model": {
+        "type": "minecraft:condition", "property": "minecraft:using_item",
+        "on_false": {"type": "minecraft:model", "model": "scirocca:item/scudo"},
+        "on_true": {"type": "minecraft:model", "model": "scirocca:item/scudo_parata"}}})
     # arco: a riposo e tre fasi di tensione
     write_json(MC / "items" / "bow.json", {"model": {
         "type": "minecraft:condition", "property": "minecraft:using_item",

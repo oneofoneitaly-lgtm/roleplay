@@ -154,7 +154,8 @@ public final class Main extends JavaPlugin implements SciroccaApi {
         modules.register(new MestieriModule(city, jobs));
         modules.register(new CommerceModule(city, jobs));
         modules.register(new WorkModule(city, jobs, vips));
-        modules.register(new ZeccaModule(city, jobs));
+        ZeccaModule zecca = new ZeccaModule(city, jobs);
+        modules.register(zecca);
         modules.register(new GuidaModule(city, jobs));
         modules.register(new PouchModule(city, jobs));
         modules.register(new RegrowModule(city));
@@ -169,13 +170,18 @@ public final class Main extends JavaPlugin implements SciroccaApi {
         StableModule stables = new StableModule(city, vips, rigs);
         modules.register(stables);
         // Cosmetici 3D messi da parte finche' non hanno le texture: modules.register(new CosmeticsModule(city, rigs)).
-        modules.register(new NpcModule(city, stables, vips, null));
+        NpcModule npcs = new NpcModule(city, stables, vips, null);
+        modules.register(npcs);
+        zecca.setNpcSmith(npcs::isNear_fabbro);
         modules.register(new IdentityModule(city));
         modules.register(new FiliereModule(city, jobs));
         modules.register(new GangModule(city, gangs, places));
         RegionModule regions = new RegionModule(city);
         modules.register(regions);
-        modules.register(new HudModule(city, jobs, gangs, regions));
+        HudModule hud = new HudModule(city, jobs, gangs, regions);
+        modules.register(hud);
+        modules.register(new it.adryh.scirocca.core.barter.BarterModule(city));
+        modules.register(new it.adryh.scirocca.core.tutorial.TutorialModule(city, jobs, hud, npcs, places));
         modules.register(new EssentialsModule(city, vips));
         modules.register(new AnticheatModule(city));
         modules.register(new PackModule(city));

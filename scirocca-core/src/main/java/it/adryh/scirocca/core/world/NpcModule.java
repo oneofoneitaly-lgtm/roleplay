@@ -90,7 +90,38 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
     private record Placed(String id, String type, String world, double x, double y, double z, float yaw) {
     }
 
+    /** I tipi che hanno una skin propria (tools/skin_npc.py). */
+    private static final java.util.Set<String> SKINNED = java.util.Set.of("fabbro", "attrezzi", "oste", "contadino",
+            "stalliere", "stalliere-noleggio", "banchiere", "guida", "notaio", "anagrafe", "vip", "sarto", "maestro");
+
     private final StableModule stables;
+
+    /** Dove stanno gli NPC di un tipo (per il tutorial e per la forgia delle monete). */
+    public List<Location> locations(String typeId) {
+        List<Location> result = new ArrayList<>();
+        for (Placed p : placed.values()) {
+            World world = Bukkit.getWorld(p.world());
+            if (p.type().equals(typeId) && world != null) {
+                result.add(new Location(world, p.x(), p.y(), p.z(), p.yaw(), 0f));
+            }
+        }
+        return result;
+    }
+
+    /** Per la zecca: c'e' un fabbro NPC vicino all'incudine. */
+    public boolean isNear_fabbro(Location at, Double radius) {
+        return isNear("fabbro", at, radius);
+    }
+
+    /** Vero se c'e' un NPC di quel tipo entro {@code radius} blocchi dal punto. */
+    public boolean isNear(String typeId, Location at, double radius) {
+        for (Location spot : locations(typeId)) {
+            if (spot.getWorld() == at.getWorld() && spot.distanceSquared(at) <= radius * radius) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     private final it.adryh.scirocca.core.vip.VipModule vips;
 
@@ -282,6 +313,13 @@ public final class NpcModule implements SciroccaModule, Listener, TabExecutor {
                 npc.customName(SmallCapsText.of(MM.deserialize(type.name())));
                 npc.setCustomNameVisible(true);
                 npc.getPersistentDataContainer().set(key, PersistentDataType.STRING, p.id());
+                if (SKINNED.contains(type.id()) && city.theme().iconsEnabled()) {
+                    // La skin originale del mestiere (resource pack: textures/entity/npc/<tipo>.png).
+                    npc.setProfile(io.papermc.paper.datacomponent.item.ResolvableProfile.resolvableProfile()
+                            .skinPatch(skin -> skin.body(net.kyori.adventure.key.Key.key("scirocca",
+                                    "entity/npc/" + type.id())))
+                            .build());
+                }
             }));
         }
     }

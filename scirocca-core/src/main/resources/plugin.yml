@@ -167,6 +167,14 @@ commands:
     description: "Dono reale dal tesoro"
     usage: "/dono <giocatore> <importo>"
     permission: scirocca.cittadino
+  tutorial:
+    description: "Il tutorial di Scirocca"
+    usage: "/tutorial"
+    permission: scirocca.cittadino
+  baratto:
+    description: "Scambia oggetti con un altro giocatore"
+    usage: "/baratto <nick> | accetta | rifiuta"
+    permission: scirocca.cittadino
   deposita:
     description: "Deposita i lingotti forgiati in banca"
     usage: "/deposita"

@@ -47,11 +47,17 @@ public final class ZeccaModule implements SciroccaModule, Listener {
     private long ingotCents;
     private boolean soloForge;
     private int soloFee;
+    /** Un fabbro NPC vicino all'incudine vale come un fabbro giocatore (la sua commissione non va a nessuno). */
+    private java.util.function.BiPredicate<Location, Double> npcSmith = (at, range) -> false;
 
     public ZeccaModule(City city, JobService jobs) {
         this.city = city;
         this.jobs = jobs;
         this.coins = new Coins(city.plugin());
+    }
+
+    public void setNpcSmith(java.util.function.BiPredicate<Location, Double> npcSmith) {
+        this.npcSmith = npcSmith;
     }
 
     @Override
@@ -130,13 +136,14 @@ public final class ZeccaModule implements SciroccaModule, Listener {
         }
         event.setCancelled(true);
         Player smith = nearestSmith(block.getLocation(), player);
-        if (smith == null && !soloForge) {
+        boolean npcForge = smith == null && npcSmith.test(block.getLocation(), radius);
+        if (smith == null && !npcForge && !soloForge) {
             fail(player, "Serve un fabbro vicino all'incudine per forgiare le monete.");
             return;
         }
         int total = coins.count(player.getInventory(), false);
         boolean ownWork = smith != null && smith.equals(player);
-        int percent = smith == null ? soloFee : feePercent;
+        int percent = smith == null && !npcForge ? soloFee : feePercent;
         int ingots = 0;
         int fee = 0;
         for (int n = total / perIngot; n >= 1; n--) {

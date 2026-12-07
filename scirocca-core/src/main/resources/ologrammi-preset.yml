@@ -60,3 +60,28 @@ preset:
     - "<gray>La citta' che non si raffredda mai"
     - "<white>Parla con la Guida del regno"
     - "<yellow>Scrivi /guida"
+  # ---- Segnali per le strade (si mettono con /ologramma preset <nome> e si cambia il testo con /ologramma riga) ----
+  bivio:
+    - "<gold><bold>BIVIO"
+    - "<white>↑ Avanti: <gray>CAMBIA NOME REGNO"
+    - "<white>← Sinistra: <gray>CAMBIA NOME REGNO"
+    - "<white>→ Destra: <gray>CAMBIA NOME REGNO"
+  strada-regno:
+    - "<gold><bold>REGNO DI ..."
+    - "<gray>Capitale a 300 blocchi"
+    - "<yellow>Strada reale: viaggia con cautela"
+  strada-sosta:
+    - "<#B8722C><bold>POSTO DI SOSTA"
+    - "<gray>Fermati, abbevera il cavallo"
+    - "<white>Briganti nei boschi: viaggia in gruppo"
+  strada-pericolo:
+    - "<red><bold>ATTENZIONE"
+    - "<gray>Zona di briganti"
+    - "<white>La guardia reale pattuglia di giorno"
+  strada-lanterna:
+    - "<yellow><bold>LANTERNA"
+    - "<gray>La strada e' sicura fino qui"
+  strada-confine:
+    - "<red><bold>CONFINE"
+    - "<gray>Da qui in poi: regno di ..."
+    - "<yellow>Rispetta le leggi del luogo"

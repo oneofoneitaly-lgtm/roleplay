@@ -84,6 +84,8 @@ public final class HudModule implements SciroccaModule, Listener {
     private final Map<UUID, Long> balances = new HashMap<>();
     private final Map<UUID, BossBar> screens = new HashMap<>();
     private final Map<UUID, Component> corners = new HashMap<>();
+    /** Pannello del tutorial (destra) e freccia (centro in alto), scritti dal TutorialModule. */
+    private final Map<UUID, Component> guides = new HashMap<>();
     /** Data, banca e lavoro in alto al centro: si rifanno a ogni aggiornamento lento. */
     private final Map<UUID, Component> tops = new HashMap<>();
     /** Letta dal thread della chat: deve essere concorrente. */
@@ -176,6 +178,7 @@ public final class HudModule implements SciroccaModule, Listener {
         }
         screens.clear();
         corners.clear();
+        guides.clear();
         tops.clear();
         boards.clear();
         balances.clear();
@@ -200,6 +203,7 @@ public final class HudModule implements SciroccaModule, Listener {
             player.hideBossBar(screen);
         }
         corners.remove(player.getUniqueId());
+        guides.remove(player.getUniqueId());
         tops.remove(player.getUniqueId());
         boards.remove(player.getUniqueId());
         balances.remove(player.getUniqueId());
@@ -373,6 +377,7 @@ public final class HudModule implements SciroccaModule, Listener {
     private void showScreen(Player player) {
         Component content = Component.empty()
                 .append(corners.getOrDefault(player.getUniqueId(), Component.empty()))
+                .append(guides.getOrDefault(player.getUniqueId(), Component.empty()))
                 .append(tops.getOrDefault(player.getUniqueId(), Component.empty()))
                 .append(bars(player))
                 .append(place(player));
@@ -386,6 +391,56 @@ public final class HudModule implements SciroccaModule, Listener {
             // Se non è cambiato niente non parte nessun pacchetto.
             bar.name(content);
         }
+    }
+
+
+    /**
+     * Il pannello del tutorial: tre righe a destra (titolo, cosa fare, dettaglio) e, se {@code arrow} e' da 0 a 7,
+     * una freccia al centro sotto la riga in alto con la distanza (0 = avanti, poi in senso orario).
+     */
+    public void showGuide(UUID id, String title, String first, String second, int arrow, String distance) {
+        int width = 124;
+        Component content = Component.empty();
+        content = content.append(runs(HudCanvas.row(HudCanvas.Icon.GUIDE, List.of(new Text(title, Tint.GIALLO)), width),
+                Key.key("scirocca", "hud_2")));
+        content = content.append(runs(HudCanvas.row(null, List.of(new Text(first, Tint.WHITE)), width + 11),
+                Key.key("scirocca", "hud_3")));
+        if (second != null && !second.isEmpty()) {
+            content = content.append(runs(HudCanvas.row(null, List.of(new Text(second, Tint.GRAY)), width + 11),
+                    Key.key("scirocca", "hud_4")));
+        }
+        if (arrow >= 0) {
+            List<Text> label = distance == null || distance.isEmpty() ? List.of(new Text("VAI", Tint.WHITE))
+                    : List.of(new Text(distance, Tint.WHITE));
+            Key font = Key.key("scirocca", "hud_1");
+            for (Run run : HudCanvas.centered(HudCanvas.Icon.arrow(arrow), label)) {
+                content = content.append(glyphs(run, font, run.tint().centerMarker()));
+            }
+        }
+        guides.put(id, content);
+        refreshNow(id);
+    }
+
+    /** Toglie il pannello del tutorial. */
+    public void clearGuide(UUID id) {
+        if (guides.remove(id) != null) {
+            refreshNow(id);
+        }
+    }
+
+    private void refreshNow(UUID id) {
+        Player player = Bukkit.getPlayer(id);
+        if (player != null && screens.containsKey(id)) {
+            showScreen(player);
+        }
+    }
+
+    private static Component runs(List<Run> runs, Key font) {
+        Component result = Component.empty();
+        for (Run run : runs) {
+            result = result.append(glyphs(run, font, run.tint().marker()));
+        }
+        return result;
     }
 
     /** Aggiornamento veloce: vita e colpi devono seguire il gioco. */
