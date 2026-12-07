@@ -546,13 +546,12 @@ public final class HudModule implements SciroccaModule, Listener {
 
     /**
      * Le righe sotto il clan, solo quando servono: pena in prigione, monete in tasca, obiettivo del mestiere,
-     * affitto della casa, cavalcatura. Durante il tutorial non compaiono (il pannello del tutorial occupa il posto).
+     * affitto della casa, cavalcatura. Col tutorial attivo scendono sotto il suo pannello.
      */
     private Component status(Player player) {
         UUID id = player.getUniqueId();
-        if (guides.containsKey(id)) {
-            return Component.empty();
-        }
+        // Col pannello del tutorial a destra (righe 2-4) lo stato scende sotto, con al massimo due righe.
+        boolean tutorial = guides.containsKey(id);
         List<Object[]> lines = new ArrayList<>();
         long jail = jailSource.applyAsLong(id);
         if (jail > 0) {
@@ -577,10 +576,11 @@ public final class HudModule implements SciroccaModule, Listener {
                     ? name + " " + span(Math.max(0, ride.endsAt() - System.currentTimeMillis())) : name, Tint.AZZURRO});
         }
         Component result = Component.empty();
-        for (int i = 0; i < lines.size() && i < 5; i++) {
+        int first = tutorial ? 5 : 2;
+        for (int i = 0; i < lines.size() && i < 7 - first; i++) {
             Object[] line = lines.get(i);
             result = result.append(runs(HudCanvas.row((Icon) line[0], List.of(new Text((String) line[1], (Tint) line[2])), 96),
-                    Key.key("scirocca", "hud_" + (2 + i))));
+                    Key.key("scirocca", "hud_" + (first + i))));
         }
         return result;
     }
